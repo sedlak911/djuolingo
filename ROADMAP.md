@@ -33,6 +33,10 @@
 - export ověřený v rekordboxu 7.3.0, návod upřesněný: import smaže staré hot cues a u songu, který v kolekci už je, se rekordbox ptá
 - angličtina bez zbytků češtiny; test hledá české texty přímo v kódu, na stránkách i v oknech po kliknutí
 
+## 1.6.2 (hotovo)
+- web na GitHub Pages: úvodní stránka, appka v prohlížeči a ZIP
+- Feedback otevře nový issue na GitHubu s předvyplněným textem, kopírování a soubor zůstaly
+
 ## 1.7 (hotovo)
 - celý kód anglicky, i názvy souborů a adresy stránek; staré odkazy fungují. České zůstaly jen texty v appce a id uložená v postupu
 - Moje songy: tlačítko „Nahradit cvičné tracky“ ukáže, kdo koho zastoupí, a jde to vrátit
