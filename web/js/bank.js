@@ -1,25 +1,25 @@
-/* Zásoba krátkých cvičení. U výběrů je první možnost správná. Kreslí je exercises.js, do cesty je přidává content5.js. */
+/* Bank of short exercises. In choices the first option is the right one. Drawn by exercises.js, added to the path by content5.js. */
 (function (root) {
   'use strict';
   const T = (key, e, v, n) => ({ n, key, e, v: !!v });
   const q = (now, opts, why, sec) => ({ now, opts, ok: 0, why, sec: sec || 8 });
   const c = (ask, opts, why) => ({ q: ask, opts, ok: 0, why });
 
-  root.CVICENI = [
-    { id: 'vyber', name: 'Rychlá volba', items: [
-      q(T('8A', 3, 0, 'Tramvaj'), [T('9A', 3, 0, 'Kabel'), T('2A', 3, 0, 'Sklo'), T('8A', 5, 0, 'Buchar')], 'Kabel je soused a energie sedí.'),
-      q(T('4A', 2, 1, 'Šálek'), [T('5A', 2, 0, 'Deštník'), T('4A', 2, 1, 'Hlas'), T('11A', 2, 0, 'Zámek')], 'Hraje vokál, tak ber track bez něj.'),
-      q(T('6A', 4, 0, 'Beton'), [T('6B', 4, 1, 'Výtah'), T('1A', 4, 0, 'Plot'), T('6A', 1, 0, 'Peřina')], 'Stejné číslo, druhé písmeno sedí.'),
-      q(T('12A', 4, 0, 'Jiskra'), [T('1A', 5, 0, 'Blesk'), T('3A', 4, 0, 'Guma'), T('12A', 2, 0, 'Mlha')], 'Po 12 jde na wheelu 1.'),
-      q(T('1A', 3, 0, 'Molo'), [T('12A', 2, 0, 'Loďka'), T('6A', 3, 0, 'Vrták'), T('1A', 5, 0, 'Siréna')], 'O jedna níž a energie jen o stupeň.'),
-      q(T('10B', 3, 1, 'Refrén'), [T('11B', 4, 0, 'Sprint'), T('10B', 3, 1, 'Sbor'), T('5B', 3, 0, 'Kámen')], 'Soused bez vokálu.', 7),
-      q(T('3A', 5, 0, 'Reaktor'), [T('3A', 4, 0, 'Turbína'), T('8A', 5, 0, 'Kladivo'), T('2A', 2, 0, 'Deka')], 'Stejný key je nejjistější.', 6),
-      q(T('7B', 2, 0, 'Louka'), [T('8B', 3, 0, 'Vítr'), T('2B', 2, 0, 'Kov'), T('7B', 5, 0, 'Bouřka')], 'O jedna výš, energie o stupeň.', 6)
+  root.EXERCISES = [
+    { id: 'pick', name: 'Rychlá volba', items: [
+      q(T('8A', 3, 0, 'Tramway'), [T('9A', 3, 0, 'Cable'), T('2A', 3, 0, 'Glass'), T('8A', 5, 0, 'Steam Hammer')], 'Cable je soused a energie sedí.'),
+      q(T('4A', 2, 1, 'Teacup'), [T('5A', 2, 0, 'Umbrella'), T('4A', 2, 1, 'Voice'), T('11A', 2, 0, 'Castle')], 'Hraje vokál, tak ber track bez něj.'),
+      q(T('6A', 4, 0, 'Concrete'), [T('6B', 4, 1, 'Elevator'), T('1A', 4, 0, 'Picket Fence'), T('6A', 1, 0, 'Duvet')], 'Stejné číslo, druhé písmeno sedí.'),
+      q(T('12A', 4, 0, 'Spark'), [T('1A', 5, 0, 'Lightning'), T('3A', 4, 0, 'Rubber'), T('12A', 2, 0, 'Haze')], 'Po 12 jde na wheelu 1.'),
+      q(T('1A', 3, 0, 'Pier'), [T('12A', 2, 0, 'Rowboat'), T('6A', 3, 0, 'Drill'), T('1A', 5, 0, 'Siren')], 'O jedna níž a energie jen o stupeň.'),
+      q(T('10B', 3, 1, 'Hook Line'), [T('11B', 4, 0, 'Sprint'), T('10B', 3, 1, 'Choir'), T('5B', 3, 0, 'Stone')], 'Soused bez vokálu.', 7),
+      q(T('3A', 5, 0, 'Reactor'), [T('3A', 4, 0, 'Turbine'), T('8A', 5, 0, 'Hammer'), T('2A', 2, 0, 'Blanket')], 'Stejný key je nejjistější.', 6),
+      q(T('7B', 2, 0, 'Meadow'), [T('8B', 3, 0, 'Wind'), T('2B', 2, 0, 'Metal'), T('7B', 5, 0, 'Thunderstorm')], 'O jedna výš, energie o stupeň.', 6)
     ] },
 
-    /* Obrázek dvou waveform, 32 taktů. low/voc = [od, do] kde je basa / vokál, drop = takt dropu,
-       off = posun dob B v dobách, level = výška vlny (1 = normální, nad 1 ořezaná). */
-    { id: 'vlna', name: 'Najdi chybu na waveformě', items: [
+    /* Picture of two waveforms, 32 bars. low/voc = [from, to] where the bass / vocal is, drop = bar of the drop,
+       off = beat offset of B in beats, level = wave height (1 = normal, above 1 is clipped). */
+    { id: 'wave', name: 'Najdi chybu na waveformě', items: [
       { a: { low: [1, 33] }, b: { low: [9, 33] }, opts: ['Dvě basy naráz', 'B je mimo doby', 'Vše je v pořádku', 'A je moc nahlas'], ok: 0, why: 'Modrá je nahoře i dole. Jeden LOW musí být dole.' },
       { a: { low: [1, 17] }, b: { low: [17, 33], off: 0.5 }, opts: ['B je mimo doby', 'Dvě basy naráz', 'Vše je v pořádku', 'Díra bez basy'], ok: 0, why: 'Čáry kicků se nepotkají. Popostrč B jogem.' },
       { a: { low: [1, 17] }, b: { low: [25, 33] }, opts: ['Díra bez basy', 'Dvě basy naráz', 'Dva vokály', 'Vše je v pořádku'], ok: 0, why: '8 taktů nehraje basa nikdo. Prohoď ji naráz.' },
@@ -30,8 +30,8 @@
       { a: { low: [1, 25], drop: 1 }, b: { low: [17, 33], drop: 17 }, opts: ['Dvě basy naráz', 'B je moc nahlas', 'Dva vokály', 'Vše je v pořádku'], ok: 0, why: 'Od taktu 17 do 25 hrají obě basy.' }
     ] },
 
-    /* Hraje track od taktu from, po hear taktech ztichne. Zmáčkni PLAY na začátku taktu target. */
-    { id: 'potme', name: 'Počítej potmě', items: [
+    /* The track plays from bar `from` and goes silent after `hear` bars. Press PLAY at the start of bar `target`. */
+    { id: 'dark', name: 'Počítej potmě', items: [
       { track: 'A', from: 25, hear: 4, target: 33, say: 'Po tichu přijde drop. Trefíš ho?' },
       { track: 'B', from: 21, hear: 8, target: 33, say: 'Čtyři takty potmě do dropu.' },
       { track: 'A', from: 57, hear: 4, target: 65, say: 'Kdy začne breakdown?' },
@@ -42,8 +42,8 @@
       { track: 'B', from: 17, hear: 4, target: 33, say: 'Skoro celý build-up bez zvuku.' }
     ] },
 
-    /* V taktu at se něco změní na kanálu 1. Odpověď: sáhni na stejný ovladač (a správným směrem). */
-    { id: 'knoflik', name: 'Kdo to pohnul?', items: [
+    /* At bar `at` something changes on channel 1. Answer: touch the same control (and in the right direction). */
+    { id: 'knob', name: 'Kdo to pohnul?', items: [
       { track: 'A', from: 33, at: 3, ctl: 'low1', to: -1, why: 'Zmizel kick a basa. To byl LOW.' },
       { track: 'B', from: 33, at: 3, ctl: 'mid1', to: -1, why: 'Zmizelo tělo snare a melodie. MID.' },
       { track: 'A', from: 97, at: 3, ctl: 'hi1', to: -1, why: 'Zmizely činely. HI.' },
@@ -53,8 +53,8 @@
       { track: 'B', from: 105, at: 3, ctl: 'fxon', to: 1, why: 'Zvuk se začal opakovat. Echo.' }
     ] },
 
-    /* 1 takt = 16 kroků (0 až 15). Kick = levý pad A, snare = levý pad B. */
-    { id: 'rytmus', name: 'Dohraj rytmus', items: [
+    /* 1 bar = 16 steps (0 to 15). Kick = left pad A, snare = left pad B. */
+    { id: 'rhythm', name: 'Dohraj rytmus', items: [
       { name: 'Jen kick', bpm: 100, kick: [0, 8], snare: [] },
       { name: 'Jen snare na 2 a 4', bpm: 100, kick: [], snare: [4, 12] },
       { name: 'Raz a dva', bpm: 100, kick: [0], snare: [4, 12] },
@@ -65,8 +65,8 @@
       { name: 'Základní, rychleji', bpm: 140, kick: [0, 10], snare: [4, 12] }
     ] },
 
-    /* ok: true = pravda */
-    { id: 'blesk', name: 'Blesk: pravda, nebo ne?', items: [
+    /* ok: true = true statement */
+    { id: 'blitz', name: 'Blesk: pravda, nebo ne?', items: [
       { s: 'Dvě basy naráz zní čistě.', ok: false, why: 'Vzniká bahno. Jeden LOW dolů.' },
       { s: 'DnB fráze má často 16 taktů.', ok: true, why: 'Na svém tracku si to ale spočítej.' },
       { s: '8A a 9A spolu sedí.', ok: true, why: 'Jsou to sousedé.' },
@@ -79,7 +79,7 @@
       { s: 'Echo out spojí i tracky, co k sobě nejdou.', ok: true, why: 'Proto je to skvělá záchrana.' }
     ] },
 
-    { id: 'situace', name: 'Co na to použít?', items: [
+    { id: 'situation', name: 'Co na to použít?', items: [
       c('Keys se hádají a musíš odejít teď.', ['Echo out', 'Dlouhý EQ blend', 'Double drop'], 'Krátký odchod schová i špatný key.'),
       c('Dva liquidy se sedícími keys a máš čas.', ['EQ blend', 'Echo out', 'Drop swap'], 'Dlouhý blend melodiím sluší.'),
       c('Chceš překvapit dropem z jiného tracku.', ['Drop swap', 'Filter out přes celý set', 'Loop na 4 doby'], 'Připravíš 16 taktů předem a prohodíš na dropu.'),
@@ -90,7 +90,7 @@
       c('Mícháš v intru a outru a chceš hlavní jistotu.', ['Bass swap', 'Scratch', 'Double drop'], 'Tohle je tvůj hlavní transition.')
     ] },
 
-    { id: 'dal', name: 'Co se stane teď?', items: [
+    { id: 'next', name: 'Co se stane teď?', items: [
       c('A hraje, ty zmáčkneš CUE.', ['Skočí na cue bod a zastaví', 'Uloží hot cue', 'Zrychlí'], 'Na tracku, co jde ven, ho nemačkej.'),
       c('Zapneš 4 BEAT loop a zmáčkneš CALL doleva.', ['Loop bude mít 2 doby', 'Loop bude mít 8 dob', 'Loop skončí'], 'Doleva půlí.'),
       c('Fader B je dole a zmáčkneš CUE kanálu 2.', ['B slyšíš jen ve sluchátkách', 'B začne hrát lidem', 'B se zastaví'], 'Tak si ho zkontroluješ předem.'),
@@ -101,8 +101,8 @@
       c('V BEAT JUMP zmáčkneš pad 6.', ['Skok o 4 doby dopředu', 'Skok o 4 doby zpátky', 'Loop na 6 dob'], 'Liché zpátky, sudé dopředu.')
     ] },
 
-    /* Obrázek mixážáku ukazuje goal. Ovladače, které v goal nejsou, se nehlídají. */
-    { id: 'obrazek', name: 'Nastav to podle obrázku', items: [
+    /* The mixer picture shows `goal`. Controls that are not in goal are not checked. */
+    { id: 'copy', name: 'Nastav to podle obrázku', items: [
       { name: 'B připravený', goal: { low2: -1, fader2: 0 }, start: { fader2: 1 }, why: 'Takhle začíná skoro každý transition.' },
       { name: 'Basa prohozená', goal: { low1: -1, low2: 0 }, start: { low2: -1 }, why: 'Hraje basa z B.' },
       { name: 'Začátek EQ blendu', goal: { low2: -1, hi2: -0.7, mid2: -0.7, fader2: 0 }, start: { fader2: 1 }, why: 'B přijde potichu a po kouskách.' },
@@ -113,8 +113,8 @@
       { name: 'Uklizený pult', goal: { hi1: 0, mid1: 0, low1: 0, cfx1: 0 }, start: { hi1: -0.6, mid1: 0.5, low1: -1, cfx1: 0.8 }, why: 'Před dalším trackem vždycky vrať na střed.' }
     ] },
 
-    /* layout: popisek na padu 1 až 8. Po show vteřinách popisky zmizí. ask = popisky, které máš zmáčknout v pořadí. */
-    { id: 'pamet', name: 'Paměť padů', items: [
+    /* layout: labels on pads 1 to 8. They disappear after `show` seconds. ask = labels to press, in this order. */
+    { id: 'memory', name: 'Paměť padů', items: [
       { layout: ['Začátek', '16 před dropem', 'Drop', 'Outro'], ask: ['Drop'], show: 4 },
       { layout: ['Začátek', '16 před dropem', 'Drop', 'Outro'], ask: ['16 před dropem', 'Drop'], show: 4 },
       { layout: ['Intro', 'Vokál', 'Drop', 'Loop'], ask: ['Loop', 'Drop'], show: 4 },
@@ -126,9 +126,9 @@
     ] }
   ];
 
-  /* bank.draw('vyber') vrátí další cvičení toho typu; dokud se nevystřídají všechna, nic se neopakuje */
-  const KIND = { vyber: ['pick', 'Rychle: co pustíš dál?'], vlna: ['wave', 'Co je tady špatně?'], potme: ['dark', ''], knoflik: ['knob', 'Kdo to pohnul?'], rytmus: ['rhythm', ''], blesk: ['blitz', 'Pravda, nebo ne?'], situace: ['choice', ''], dal: ['choice', ''], obrazek: ['copy', ''], pamet: ['mem', 'Zapamatuj si pady'] }, bags = {};
+  /* bank.draw('pick') returns the next exercise of that type; nothing repeats until all of them had a turn */
+  const KIND = { pick: ['pick', 'Rychle: co pustíš dál?'], wave: ['wave', 'Co je tady špatně?'], dark: ['dark', ''], knob: ['knob', 'Kdo to pohnul?'], rhythm: ['rhythm', ''], blitz: ['blitz', 'Pravda, nebo ne?'], situation: ['choice', ''], next: ['choice', ''], copy: ['copy', ''], memory: ['mem', 'Zapamatuj si pady'] }, bags = {};
   const make = (id, it) => { const [k, q] = KIND[id], n = it.target - it.from; return { ...it, k, q: it.q || q || (k === 'dark' ? `Zmáčkni PLAY přesně za ${n} taktů` : k === 'copy' ? `Nastav to podle obrázku: ${it.name}` : it.name) }; };
-  root.BANK = { types: Object.keys(KIND), get: (id, i) => make(id, root.CVICENI.find(c => c.id === id).items[i]), draw(id) {
-    const all = root.CVICENI.find(c => c.id === id).items; if (id === 'blesk') return make(id, { items: all.slice().sort(() => Math.random() - .5).slice(0, 6) }); const b = bags[id] && bags[id].length ? bags[id] : bags[id] = all.map((_, i) => i); return make(id, all[b.splice(Math.floor(Math.random() * b.length), 1)[0]]); } };
+  root.BANK = { types: Object.keys(KIND), get: (id, i) => make(id, root.EXERCISES.find(c => c.id === id).items[i]), draw(id) {
+    const all = root.EXERCISES.find(c => c.id === id).items; if (id === 'blitz') return make(id, { items: all.slice().sort(() => Math.random() - .5).slice(0, 6) }); const b = bags[id] && bags[id].length ? bags[id] : bags[id] = all.map((_, i) => i); return make(id, all[b.splice(Math.floor(Math.random() * b.length), 1)[0]]); } };
 })(typeof window !== 'undefined' ? window : globalThis);

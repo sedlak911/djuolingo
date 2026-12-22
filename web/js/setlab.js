@@ -1,11 +1,11 @@
-/* Stavba setu: hrací plocha úkolu (SETLAB) a stránka #sety. Pravidla a úkoly jsou v sets.js. */
+/* Set builder: the board of a task (SETLAB) and the #sets page. Rules and tasks are in sets.js. */
 (function () {
   'use strict';
-  const A = window.APP, S = window.SETY, { h } = window.W, { btn, hw } = A, COL = window.SimU.CUE_COL, L8 = 'ABCDEFGH';
+  const A = window.APP, S = window.SETS, { h } = window.W, { btn, hw } = A, COL = window.SimU.CUE_COL, L8 = 'ABCDEFGH';
   const dots = n => { const e = h('i', 'lab-e'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `Energie ${n} z 5`); for (let i = 1; i <= 5; i++) e.append(h('u', i <= n ? 'on' : '')); return e; };
   const card = (t, tag, k, ext) => { const b = h(tag, 'lab-c'); if (k != null) { const l = h('b', 'lab-k', L8[k]); l.style.background = COL[k]; b.append(l); } const x = h('div'), n = h('b', '', t.n), s = h('span', '', [t.key, t.v ? 'vokál' : '', ext && ext(t)].filter(Boolean).join(', ')); n.dataset.raw = 1; x.append(n, s, dots(t.e)); b.append(x); return b; };
 
-  /* cb: done(vysvětlení) po splnění, bad() po chybě. Vrací press(id) pro pult. */
+  /* cb: done(explanation) when solved, bad() after a mistake. Returns press(id) for the controller. */
   window.SETLAB = (host, task, cb) => {
     const brief = h('p', 'lab-b', task.brief), say = h('p', 'lab-s'), T = {}; say.setAttribute('role', 'status'); host.append(brief); let over = false; const tell = (t, c) => { say.textContent = t; say.className = 'lab-s ' + (c || ''); }, win = t => { over = true; tell('Sedí.', 'good'); cb.done(t); }; const pad = id => { const m = id.match(/^([LR])\.pad(\d)$/); return m && [m[1], +m[2] - 1]; };
     T.set = () => {
@@ -37,15 +37,15 @@
     const press = T[task.type](); return { press, task, round: T.round };
   };
 
-  /* ---- stránka ---- */
+  /* ---- page ---- */
   const ok = () => A.S.checks.sety = A.S.checks.sety || [];
-  window.PAGES = window.PAGES || {}; window.PAGES.sety = id => {
-    const p = h('div', 'page wide lab'), MI = window.FLXMIDI; let task = id === 'nahodny' ? S.random() : S.TASKS.find(t => t.id === id); A.main.replaceChildren(p);
+  window.PAGES = window.PAGES || {}; window.PAGES.sets = id => {
+    const p = h('div', 'page wide lab'), MI = window.FLXMIDI; let task = id === 'random' ? S.random() : S.TASKS.find(t => t.id === id); A.main.replaceChildren(p);
     if (!task) {
-      const n = S.TASKS.filter((t, i) => ok()[i]).length; p.append(h('h1', '', 'Stavba setu'), h('p', 'lead', n ? `Máš ${n} z ${S.TASKS.length}. Náhodný set je pokaždé jiný.` : 'Skládej tracky za sebe podle key, energie a nálady. Začni Rozjezdem.')); const g = h('div', 'lab-t'), add = (t, i) => { const b = h('button', 'lab-i' + (ok()[i] ? ' ok' : '')); b.append(h('b', '', t.name), h('span', '', t.brief.split(/(?<=[.!?]) /)[0])); b.onclick = () => A.go('sety/' + t.id); g.append(b); }; S.TASKS.forEach(add); add({ id: 'nahodny', name: 'Náhodný set', brief: 'Pokaždé jiné tracky a jiná křivka.' }, -1); p.append(g); return () => {};
+      const n = S.TASKS.filter((t, i) => ok()[i]).length; p.append(h('h1', '', 'Stavba setu'), h('p', 'lead', n ? `Máš ${n} z ${S.TASKS.length}. Náhodný set je pokaždé jiný.` : 'Skládej tracky za sebe podle key, energie a nálady. Začni Rozjezdem.')); const g = h('div', 'lab-t'), add = (t, i) => { const b = h('button', 'lab-i' + (ok()[i] ? ' ok' : '')); b.append(h('b', '', t.name), h('span', '', t.brief.split(/(?<=[.!?]) /)[0])); b.onclick = () => A.go('sets/' + t.id); g.append(b); }; S.TASKS.forEach(add); add({ id: 'random', name: 'Náhodný set', brief: 'Pokaždé jiné tracky a jiná křivka.' }, -1); p.append(g); return () => {};
     }
     const hd = h('div', 'sng-h'), i = S.TASKS.indexOf(task), nx = S.TASKS[i + 1], host = h('div', 'lab-h'), ft = h('div', 'row lab-f'); hd.append(h('h1', '', task.name), btn('Všechny úkoly', '', () => A.go('sety'))); p.append(hd, host, ft);
-    const lab = window.SETLAB(host, task, { bad() {}, done(why) { if (i >= 0) { ok()[i] = true; A.save(); } const go = i < 0 ? btn('Další náhodný', 'pri huge', () => window.dispatchEvent(new HashChangeEvent('hashchange'))) : btn(nx ? `Další: ${nx.name}` : 'Náhodný set', 'pri huge', () => A.go('sety/' + (nx ? nx.id : 'nahodny'))); ft.replaceChildren(window.sloth('happy'), h('p', 'lead', why), hw(go, 'load2')); go.focus({ preventScroll: true }); } }); window.SETLAB.cur = lab;
+    const lab = window.SETLAB(host, task, { bad() {}, done(why) { if (i >= 0) { ok()[i] = true; A.save(); } window.SFX.play('win'); window.CLUB.confetti(60); window.REW.did('sets'); const go = i < 0 ? btn('Další náhodný', 'pri huge', () => window.dispatchEvent(new HashChangeEvent('hashchange'))) : btn(nx ? `Další: ${nx.name}` : 'Náhodný set', 'pri huge', () => A.go('sets/' + (nx ? nx.id : 'random'))); ft.replaceChildren(window.sloth('happy'), h('p', 'lead', why), hw(go, 'load2')); go.focus({ preventScroll: true }); } }); window.SETLAB.cur = lab;
     const f = (t, id2) => { if (t === 'press') lab.press(id2); }, key = e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const n = '12345678'.indexOf(e.key), c = '+ěščřžýá'.indexOf(e.key), k = e.key.length === 1 ? Math.max(n, c) : -1; if (k >= 0) lab.press('L.pad' + (k + 1)); if (e.key === 'Backspace') { const b = host.querySelector('[data-hw=load1]'); if (b) b.click(); } }; MI.listeners.add(f); addEventListener('keydown', key); return () => { MI.listeners.delete(f); removeEventListener('keydown', key); };
   };
 })();

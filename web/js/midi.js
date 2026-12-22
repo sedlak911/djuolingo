@@ -1,6 +1,6 @@
-/* Propojení se skutečným pultem přes Web MIDI (Chrome, Edge). FLX4 je popsaný tady, ostatní v pulty.js, nebo si je uživatel naučí sám (learn.js).
-   Na obrazovce je pořád FLX4 a zprávy z jiného pultu se překládají na jeho ovladače.
-   Čísla zpráv odpovídají veřejně popsanému MIDI rozhraní FLX4. */
+/* Connection to a real controller over Web MIDI (Chrome, Edge). The FLX4 is described here, others are in controllers.js, or the user teaches them to the app (learn.js).
+   The screen always shows the FLX4 and messages from another controller are translated to its controls.
+   The message numbers follow the publicly documented MIDI interface of the FLX4. */
 (function () {
   'use strict';
   const M = window.FLXMIDI = { state: 'off', name: '', phys: {}, view: null, last: '', listeners: new Set(), stateFns: new Set(), flip: false };
@@ -22,7 +22,7 @@
 
   const knob = o => { if (sh.L || sh.R || (o && o.shift)) emit('help'); else return true; };
   const turn = (dir, shifted) => { if (shifted || sh.L || sh.R) { emit('nav', 'browse', dir); return; } emit('turn', 'browse', dir); emit('press', 'browse', null, { turn: true }); emit('release', 'browse'); };
-  /* jiný pult: map = { press, shift, abs, pads, jog, touch, turn, led }, klíče jsou "stav:číslo" šestnáctkově */
+  /* another controller: map = { press, shift, abs, pads, jog, touch, turn, led }, keys are "status:number" in hex */
   const hex = v => v.toString(16).toUpperCase().padStart(2, '0'), rel = (m, x) => (m === 'center64' ? x - 64 : x < 64 ? x : x - 128);
   function other(map, d) {
     const st = d[0] & 0xF0, x = d[2]; if (st === 0x90 || st === 0x80) {
@@ -63,18 +63,18 @@
     else if (map[n - 32]) { const id = map[n - 32]; if (msb[id] === undefined) return; clearTimeout(lsbT[id]); value(id, (msb[id] << 7) + x); }
   };
 
-  /* ---- světla na pultu ---- */
+  /* ---- lights on the controller ---- */
   let LED = {}; const LED4 = LED; ['L', 'R'].forEach((S, c) => { for (const n in BTN) if (![0x51, 0x53].includes(+n)) LED[`${S}.${BTN[n]}`] = [0x90 + c, +n]; for (let i = 0; i < 8; i++) LED[`${S}.pad${i + 1}`] = [c ? 0x99 : 0x97, i]; }); LED.ch1 = [0x90, 0x54]; LED.ch2 = [0x91, 0x54]; LED.fxon = [0x94, 0x47];
   const tx = a => { try { if (out && M.state === 'on') out.send(a); } catch (e) {} };
   M.led = (id, on) => { if (!LED[id]) return; on = !!on; if (leds[id] === on) return; leds[id] = on; if (!blinkIds.includes(id)) tx([...LED[id], on ? 127 : 0]); };
   M.blink = ids => { blinkIds.forEach(id => { if (!ids.includes(id)) tx([...LED[id], leds[id] ? 127 : 0]); }); blinkIds = ids.filter(id => LED[id]); };
   M.dark = () => { M.blink([]); for (const id in LED) { leds[id] = false; tx([...LED[id], 0]); } };
 
-  /* ---- připojení ---- */
+  /* ---- connection ---- */
   M.supported = () => !!navigator.requestMIDIAccess;
   async function pick() {
     if (!acc) return;
-    const all = m => [...m.values()].filter(p => p.state !== 'disconnected' && !/through|loopback|synth/i.test(p.name || '')), four = p => /FLX4/i.test(p.name || ''), own = M.learned(), prof = p => own.find(q => q.name === p.name) || (four(p) ? null : (window.PULTY || []).find(q => new RegExp(q.match, 'i').test(p.name || ''))), ins = all(acc.inputs);
+    const all = m => [...m.values()].filter(p => p.state !== 'disconnected' && !/through|loopback|synth/i.test(p.name || '')), four = p => /FLX4/i.test(p.name || ''), own = M.learned(), prof = p => own.find(q => q.name === p.name) || (four(p) ? null : (window.CONTROLLERS || []).find(q => new RegExp(q.match, 'i').test(p.name || ''))), ins = all(acc.inputs);
     const i = ins.find(four) || ins.find(prof), map = i ? prof(i) || null : null, f = m => all(m).find(p => p.name === i.name) || all(m).find(p => four(i) ? four(p) : map && map.match && new RegExp(map.match, 'i').test(p.name)); M.other = i ? null : ins[0] || null;
     if (!i && M.other) { if (inp) inp.onmidimessage = null; inp = out = null; M.map = null; stop(); M.name = M.other.name; setState('other'); return; }
     if (!i) { if (inp) inp.onmidimessage = null; inp = out = null; stop(); setState('none'); return; }
@@ -84,11 +84,11 @@
     stop(); if (map && map.init) map.init.forEach(a => { if (a[0] !== 0xF0 || acc.sysexEnabled) tx(a); }); const ping = () => { if (!map && acc.sysexEnabled) tx([0xF0, 0x00, 0x40, 0x05, 0x00, 0x00, 0x04, 0x05, 0x00, 0x50, 0x02, 0xF7]); }; ping(); alive = setInterval(ping, 200);
     blinkT = setInterval(() => { blinkOn = !blinkOn; blinkIds.forEach(id => tx([...LED[id], blinkOn ? 127 : 0])); }, 260);
   }
-  /* naučené pulty: [{ name, press, abs, … }] */
+  /* learned controllers: [{ name, press, abs, … }] */
   M.learned = () => { try { return JSON.parse(localStorage.getItem('dj-midi')) || []; } catch (e) { return []; } };
   M.learn = map => { const L = M.learned().filter(q => q.name !== map.name).concat(map); try { localStorage.setItem('dj-midi', JSON.stringify(L)); } catch (e) {} return pick(); };
   M.unlearn = name => { try { localStorage.setItem('dj-midi', JSON.stringify(M.learned().filter(q => q.name !== name))); } catch (e) {} return pick(); };
-  /* při učení poslouchej syrové zprávy; vrací funkci, která to ukončí */
+  /* while learning, listen to raw messages; returns a function that ends it */
   M.listen = async f => { const p = M.state === 'on' ? null : M.other; if (p) { try { await p.open(); } catch (e) { return null; } p.onmidimessage = e => M.handle(e.data); } M.raw = f; return () => { M.raw = null; if (p && inp !== p) p.onmidimessage = null; }; };
   function stop() { clearInterval(alive); clearInterval(blinkT); }
   M.connect = async function () {
@@ -98,6 +98,6 @@
   };
   M.fake = map => { M.phys = {}; M.map = map || null; M.name = map ? map.name : 'test'; setState('on'); };
   addEventListener('pagehide', () => { if (M.state === 'on') M.dark(); });
-  // Podruhé se připojí sám, když už má povolení.
+  // The second time it connects by itself, if it already has permission.
   M.auto = async () => { try { if (localStorage.getItem('flx4-auto') !== '1' || !M.supported()) return; const p = await navigator.permissions.query({ name: 'midi', sysex: true }); if (p.state === 'granted') M.connect(); } catch (e) {} };
 })();

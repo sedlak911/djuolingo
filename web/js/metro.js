@@ -1,4 +1,4 @@
-/* Metronom: widget W.metro (v lekci i na stránce #metronom). Ťukání měří, jak přesně držíš tempo. */
+/* Metronome: the W.metro widget (in a lesson and on the #metronome page). Tapping measures how steadily you keep the tempo. */
 (function () {
   'use strict';
   const U = window.SimU, A = window.APP, MI = window.FLXMIDI, { h } = window.W, { btn } = A;
@@ -20,5 +20,5 @@
     const l = (t, id) => { if (t !== 'press') return; if (/play$/.test(id)) on ? stop() : start(); if (/pad\d$/.test(id)) hit(); }, key = e => { if (e.code !== 'Space' || /INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) return; e.preventDefault(); if (!e.repeat) hit(); }; MI.listeners.add(l); addEventListener('keydown', key);
     return () => { stop(); MI.listeners.delete(l); removeEventListener('keydown', key); };
   };
-  window.PAGES.metronom = () => { const p = h('div', 'page'), d = h('div'); p.append(h('h1', '', 'Metronom'), h('p', 'lead', 'Ťukej mezerníkem, myší nebo padem. Bez metronomu ti změřím tempo songu, který posloucháš.'), d); A.main.replaceChildren(p); return window.W.metro(d); };
+  window.PAGES.metronome = () => { const p = h('div', 'page'), d = h('div'); p.append(h('h1', '', 'Metronom'), h('p', 'lead', 'Ťukej mezerníkem, myší nebo padem. Bez metronomu ti změřím tempo songu, který posloucháš.'), d); A.main.replaceChildren(p); return window.W.metro(d); };
 })();

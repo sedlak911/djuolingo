@@ -12,7 +12,7 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/sets.js`, `setlab.js` | Stavba setu: pravidla, zadání a stránka |
 | `web/js/metro.js` | metronom |
 | `web/js/midi.js` | propojení s pultem přes Web MIDI, cizí pult překládá na ovladače FLX4 |
-| `web/js/pulty.js`, `learn.js` | čísla MIDI devíti dalších pultů a učení neznámého pultu |
+| `web/js/controllers.js`, `learn.js` | čísla MIDI devíti dalších pultů a učení neznámého pultu |
 | `web/js/helper.js` | nápověda, jak appku ovládat jen pultem |
 | `web/js/sim.js`, `flx4.js` | simulátor a nákres pultu |
 | `web/js/moment.js` | obrázek, co v danou chvíli dělá která ruka |
@@ -26,7 +26,12 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/hands.js` | ovládání bez myši (LOAD 1, LOAD 2, otočný knoflík) |
 | `web/js/songs.js` | rozbor vlastních songů, výběr cvičných tracků |
 | `web/js/synth.js`, `tracks2.js` | dvanáct cvičných tracků složených kódem |
+| `web/js/rewards.js`, `club.js` | úkoly, úspěchy, hodnosti, žetony, opakování po dnech; Můj klub |
+| `web/js/animals.js`, `sloth.js` | zvířátka v klubu a lenochod |
+| `web/js/sfx.js` | zvuky tlačítek, odpovědí a odměn |
 | `web/js/news.js` | Co je nového a autoři |
+| `web/practice-tracks/` | dvanáct cvičných MP3 k importu do rekordboxu |
+| `web/README.txt` | návod pro toho, kdo ZIP dostane |
 | `tools/` | pomocné skripty |
 
 ## Skripty
@@ -37,6 +42,10 @@ Spouštěj je z kořene projektu.
 - `node tools/wav.js` a potom `python tools/mp3.py` znovu vyrobí cvičné MP3 (potřebuje `pip install lameenc mutagen`)
 - `node tools/test/run.mjs` otestuje jog, uložení a přenos postupu, ovládání bez myši a songy (potřebuje Node 22+ a Chrome)
 - `node tools/test/run.mjs u1a u4x` nechá robota projít vybrané lekce přes MIDI zprávy
+
+- `node tools/test/translations.mjs` vypíše texty bez angličtiny
+
+Kód je anglicky, texty v appce česky. Id lekcí, misí v taháku a klíče v úložišti zůstaly, jak byly, drží se na nich uložený postup.
 
 Testy posílají napodobené MIDI zprávy. Ostatní pulty než FLX4 zatím nikdo nezkusil naostro. Export je ověřený v rekordboxu 7.3.0.
 

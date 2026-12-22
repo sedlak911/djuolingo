@@ -1,10 +1,10 @@
-/* Ukázka transitionu se zvukem: skutečný mixážák ze simulátoru, za knoflíky točí plán. */
+/* Transition demo with sound: the real mixer from the simulator, the plan turns the knobs. */
 (function () {
   'use strict';
   const U = window.SimU, BAR = U.BAR, SO = window.Songs, OFF = -.7, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  /* konec tracku A: od outra, u kratšího outra o pár osmitaktí dřív */
+  /* end of track A: from the outro, with a shorter outro a few eight-bar blocks earlier */
   const tail = m => { let t = m.outro; while (m.total - t < 32) t -= 8; return t; }, cut = { a: m => m.outro - 8, b: m => m.drop, on: 9, fa: m => m.outro - 8 >= m.drop, fb: m => m.total - m.drop >= 12 };
-  /* a, b = takt, na kterém track začne; on = takt plánu, kdy se pouští B; fa, fb = hodí se song? v = křivky ovladačů */
+  /* a, b = bar where the track starts; on = bar of the plan where B is started; fa, fb = does the song fit? v = control curves */
   const D = {
     basy: { a: tail, b: m => m.intro || 0, on: 1, fa: m => tail(m) >= m.drop, fb: m => m.drop - (m.intro || 0) >= 16, v: { fader1: [[25, 1], [33, 0]], fader2: [[1, 0], [16, 1]], low1: [[17, 0], [17, -1]], low2: [[17, -1], [17, 0]] } },
     eq3: { v: { fader1: [[27, 1], [33, 0]], fader2: [[1, 0], [9, 1]], hi1: [[9, 0], [9, OFF]], hi2: [[9, OFF], [9, 0]], low1: [[17, 0], [17, -1]], low2: [[17, -1], [17, 0]], mid1: [[25, 0], [25, OFF]], mid2: [[25, OFF], [25, 0]] } },
@@ -16,7 +16,7 @@
   }; D.eq3 = { ...D.basy, ...D.eq3 };
   const REST = { trim1: 0, trim2: 0, hi1: 0, hi2: 0, mid1: 0, mid2: 0, low1: 0, low2: 0, cfx1: 0, cfx2: 0, fader1: 1, fader2: 1, fx: 0 };
   const at = (p, b) => { let q = p[0]; if (b < q[0]) return q[1]; for (const n of p) { if (n[0] <= b) q = n; else return q[1] + (n[1] - q[1]) * (b - q[0]) / (n[0] - q[0]); } return q[1]; };
-  /* kde má co stát na taktu b */
+  /* where everything should be at bar b */
   const vals = (id, b) => { const o = { ...REST }, v = D[id].v; for (const k in v) o[k] = at(v[k], b); return o; };
   let cur = null;
   class Demo {

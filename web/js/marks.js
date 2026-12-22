@@ -1,4 +1,4 @@
-/* Průvodce značkami vlastního songu: pustí každé místo a zeptá se, jestli sedí. Podle značek jedou mise, ukázky i Freestyle. */
+/* Marker guide for your own song: plays every place and asks whether it fits. Missions, demos and Freestyle all run on the markers. */
 (function () {
   'use strict';
   const A = window.APP, U = window.SimU, G = window.Songs, { h } = window.W, { btn, hw } = A;
@@ -14,7 +14,7 @@
     const bar = () => 240 / s.bpm, total = () => Math.floor((s.dur - s.t0) / bar() + .05), save = () => { clearTimeout(save.t); save.t = setTimeout(() => G.save(s), 300); };
     const hd = h('div', 'sng-h'), del = btn('Odebrat', '', () => { if (del.dataset.a) { stop(); G.remove(s); ctx.gone(); } else { del.dataset.a = 1; del.textContent = 'Opravdu odebrat?'; } }), nm = h('h2', '', s.name); nm.dataset.raw = 1; hd.append(nm, del);
     const wv = h('div', 'sng-w'), cv = h('canvas'), head = h('i', 'sng-p'), mk = {}, wz = h('div', 'mk'); wv.append(cv, head); head.hidden = true; box.append(hd, wv, wz);
-    /* pořadí značek musí zůstat: intro, drop, drop 2, outro */
+    /* the order of the markers has to hold: intro, drop, drop 2, outro */
     const put = (k, v) => { v = Math.round(v); if (k === 'intro') v = Math.max(0, Math.min(v, s.drop - 8)); if (k === 'drop') v = Math.max(1, Math.min(v, (s.drop2 || s.outro) - 4)); if (k === 'drop2') v = Math.max(s.drop + 4, Math.min(v, s.outro - 4)); if (k === 'outro') v = Math.max((s.drop2 || s.drop) + 4, Math.min(v, total() - 1)); s[k] = v; if (s.intro > s.drop - 8) s.intro = Math.max(0, s.drop - 8); save(); paint(); };
     MK.forEach(([k, n, c]) => { const b = h('button', 'sng-m', n); b.dataset.k = n; b.style.background = c; mk[k] = b; wv.append(b); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); const R = cv.getBoundingClientRect(); b.onpointermove = ev => put(k, ((ev.clientX - R.left) / R.width * s.dur - s.t0) / bar()); b.onpointerup = () => { b.onpointermove = null; const i = Q.findIndex(q => q.k === k); if (step === i) again(); }; }; b.onkeydown = e => { if (e.key === 'ArrowLeft') put(k, s[k] - 1); if (e.key === 'ArrowRight') put(k, s[k] + 1); }; });
     cv.onclick = e => { const R = cv.getBoundingClientRect(); play(Math.max(0, (e.clientX - R.left) / R.width * s.dur), 32 * bar()); };
@@ -24,16 +24,16 @@
       MK.forEach(([k]) => { mk[k].hidden = s[k] == null; mk[k].classList.toggle('cur', step >= 0 && Q[step].k === k); if (s[k] != null) mk[k].style.left = (s.t0 + s[k] * bar()) / s.dur * 100 + '%'; }); const w2 = wz.querySelector('.mk-w'); if (w2 && step > 0 && s[Q[step].k] != null) w2.textContent = `Takt ${s[Q[step].k] + 1}`;
     }
     function stop() { run++; cancelAnimationFrame(raf); ns.forEach(n => { try { n.stop(); } catch (e) {} }); ns = []; on = false; pos = null; head.hidden = true; const b = wz.querySelector('.mk-p'); if (b) b.textContent = step < 0 ? 'Poslechnout' : heard ? 'Pustit znovu' : 'Pustit'; }
-    /* from a len v sekundách songu; tick(from, to) vrátí kliky [čas, výška, hlasitost] */
+    /* from and len in seconds of the song; tick(from, to) returns clicks [time, pitch, volume] */
     async function play(from, len, ticks = [], end) {
       stop(); const me = ++run, ac = U.audio(); ac.resume(); let b; try { b = await G.decode(s); } catch (e) { const q = wz.querySelector('.mk-s'); if (q) q.textContent = 'Song se nepodařilo načíst.'; return; } if (dead || me !== run) return; on = true; const t = ac.currentTime + .1, src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .6; src.buffer = b; src.connect(g); g.connect(ac.vol); src.start(t, from, len); ns.push(src);
       ticks.forEach(([x, f, v]) => { if (x < from - .01 || x > from + len) return; const at = t + x - from, o = ac.createOscillator(), q = ac.createGain(), d = f > 2200 ? .35 : .05; o.frequency.value = f; q.gain.setValueAtTime(v, at); q.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(q); q.connect(ac.vol); o.start(at); o.stop(at + d + .01); ns.push(o); });
       const pb = wz.querySelector('.mk-p'); if (pb) pb.textContent = 'Zastavit'; head.hidden = false; const loop = () => { raf = requestAnimationFrame(loop); pos = from + Math.max(0, ac.currentTime - t); head.style.left = pos / s.dur * 100 + '%'; if (pos > from + len) { stop(); if (end) end(); } }; loop();
     }
     const beats = (a, b) => { const o = [], bt = bar() / 4; for (let k = Math.ceil((a - s.t0) / bt - .01); k * bt + s.t0 < b; k++) o.push([s.t0 + k * bt, ((k % 4) + 4) % 4 === 0 ? 2000 : 1100, .5]); return o; };
-    /* kliky celou cestu ke značce: takty výš, poslední čtyři doby hlasitěji, značka cinkne */
+    /* clicks all the way to the marker: bars higher, the last four beats louder, the marker rings */
     const lead = () => window.SET.get('lead') || 4, into = (f, m) => { const o = [[m, 2600, .6]], bt = bar() / 4; for (let i = 1; m - i * bt >= f - .01; i++) o.push([m - i * bt, i % 4 ? 1100 : 1500, i < 5 ? .38 : .2]); return o; };
-    /* Poslechnout: projde všechny značky za sebou */
+    /* Listen: goes through all markers one after another */
     function tour(i = 0) { const L = MK.filter(([k]) => s[k] != null), tx = wz.querySelector('.mk-s'), M = L[i]; MK.forEach(([k]) => mk[k].classList.toggle('cur', !!M && k === M[0])); if (!M) { paint(); return; } const m = s.t0 + s[M[0]] * bar(), f = Math.max(0, m - 4 * bar()); if (tx) tx.textContent = `Teď: ${M[1]}, takt ${s[M[0]] + 1}. Cinkne přesně na značce.`; play(f, m - f + 4 * bar(), into(f, m), () => tour(i + 1)); }
     function again() {
       const k = Q[step].k; heard = true; paint(); if (k === 'beat') { const f = Math.max(0, s.t0 + Math.max(0, s.drop - lead()) * bar()), n = (lead() + 8) * bar(); play(f, n, beats(f, f + n)); return; }
@@ -54,13 +54,13 @@
         const mv = d => btn((d > 0 ? '+' : '−') + Math.abs(d), '', () => { put(q.k, s[q.k] + d); again(); }), tap = btn('Teď!', 'mk-x', () => { if (pos == null) { again(); return; } put(q.k, (pos - .12 - s.t0) / bar()); again(); }); r2.append(h('span', '', 'Nesedí? Posuň o takty:'), mv(-8), mv(-1), h('b', 'mk-w', ''), mv(1), mv(8), h('span', '', 'nebo klikni do vlny a v tu chvíli zmáčkni'), tap);
       } paint();
     }
-    /* ve kterých tahácích má song hrát a na které straně */
+    /* in which cheat sheets the song plays, and on which side */
     function uses() {
       const d = h('details', 'mk-u'), g = h('div', 'mk-ug'), D = window.DEMO.RECIPES, m = { intro: s.intro || 0, drop: s.drop, drop2: s.drop2 || s.drop, outro: s.outro, total: total() }; d.append(h('summary', '', 'Vybrat taháky, ve kterých hraje'), g); d.open = Object.values(G.use).some(u => u.includes(s.id)); window.CONTENT.RECIPES.forEach(r => { const x = h('div', 'mk-ur'); x.append(h('span', '', r.name)); ['L', 'P'].forEach((t, i) => { const q = h('button', 'sng-d d' + i, t), ok = !!(i ? D[r.id].fb : D[r.id].fa)(m); q.disabled = !ok; q.title = ok ? (i ? 'Hraje jako B' : 'Hraje jako A') : 'Na tohle má song málo taktů'; q.setAttribute('aria-label', `${r.name}: ${q.title}`); const up = () => q.setAttribute('aria-pressed', !!(G.use[r.id] && G.use[r.id][i] === s.id)); up(); q.onclick = () => { G.setUse(r.id, i, s.id); [...g.querySelectorAll('.sng-d')].forEach(b => b.up()); }; q.up = up; x.append(q); }); g.append(x); }); return d;
     }
     function sum() {
       const todo = G.list.find(x => !x.ok && x !== s), i = G.deck.indexOf(s.id), m = [s.intro ? `intro na taktu ${s.intro + 1}` : '', `drop na taktu ${s.drop + 1}`, s.drop2 ? `druhý na ${s.drop2 + 1}` : '', `outro na ${s.outro + 1}`].filter(Boolean).join(', '); wz.append(h('h3', '', 'Song je připravený'), h('p', 'mk-s', `${s.bpm} BPM, ${m}. ${i < 0 ? 'Aby hrál místo cvičného, dej mu vlevo L nebo P.' : `V misích a ukázkách hraje ${i ? 'vpravo jako B' : 'vlevo jako A'}.`}`)); const r = h('div', 'row');
-      if (todo) r.append(hw(btn('Další song', 'pri huge', () => ctx.go(todo.id)), 'load2')); r.append(btn('Poslechnout', 'mk-p ' + (todo ? 'huge' : 'pri huge'), () => { if (on) { stop(); paint(); return; } heard = false; tour(); }), btn('Tahák', 'huge', () => { const r = Object.keys(G.use).find(k => G.use[k].includes(s.id)); if (!r && G.deck.indexOf(s.id) < 0) G.assign(1, s.id); A.go('tahak/' + (r || 'drop')); }), btn('Freestyle', 'huge', () => A.go('freestyle')), btn('Projít značky znovu', '', () => { step = 0; view(); })); wz.append(r, uses(), h('p', 'mut', s.rb ? 'Grid a cues jsou z rekordboxu. Klikni do vlny a poslechni si kterékoli místo.' : 'Klikni do vlny a poslechni si kterékoli místo. Značky můžeš chytit a posunout.'));
+      if (todo) r.append(hw(btn('Další song', 'pri huge', () => ctx.go(todo.id)), 'load2')); r.append(btn('Poslechnout', 'mk-p ' + (todo ? 'huge' : 'pri huge'), () => { if (on) { stop(); paint(); return; } heard = false; tour(); }), btn('Tahák', 'huge', () => { const r = Object.keys(G.use).find(k => G.use[k].includes(s.id)); if (!r && G.deck.indexOf(s.id) < 0) G.assign(1, s.id); A.go('cheatsheet/' + (r || 'drop')); }), btn('Freestyle', 'huge', () => A.go('freestyle')), btn('Projít značky znovu', '', () => { step = 0; view(); })); wz.append(r, uses(), h('p', 'mut', s.rb ? 'Grid a cues jsou z rekordboxu. Klikni do vlny a poslechni si kterékoli místo.' : 'Klikni do vlny a poslechni si kterékoli místo. Značky můžeš chytit a posunout.'));
     }
     view(); requestAnimationFrame(paint); return { stop: () => stop(), kill() { stop(); dead = true; } };
   };

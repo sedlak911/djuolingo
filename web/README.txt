@@ -16,7 +16,7 @@ No internet needed. Your progress is saved in the browser.
 New version: open it in the same browser and your progress is there.
 Another browser or computer: Settings in the menu on the left, Move progress.
 
-The treninkove-tracky folder has twelve practice tracks (174 BPM).
+The practice-tracks folder has twelve practice tracks (174 BPM).
 Import them into rekordbox and practise the same things as in DJUOLINGO.
 
 Something broken, or got an idea? Write it into Feedback at the bottom left and send it.
@@ -41,7 +41,7 @@ Internet není potřeba. Postup se ukládá v prohlížeči.
 Nová verze: otevři ji ve stejném prohlížeči a postup tam bude.
 Jiný prohlížeč nebo počítač: v menu vlevo Nastavení, část Přenést postup.
 
-Ve složce treninkove-tracky je dvanáct cvičných tracků (174 BPM), od liquidu po jungle.
+Ve složce practice-tracks je dvanáct cvičných tracků (174 BPM), od liquidu po jungle.
 Naimportuj je do rekordboxu a trénuj to samé co v DJUOLINGO.
 
 Něco nefunguje nebo tě něco napadlo? Napiš to do Feedbacku vlevo dole a pošli ho.

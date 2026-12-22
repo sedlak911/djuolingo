@@ -1,10 +1,10 @@
-/* DDJ-FLX4 jako klikací SVG. Rozmístění odpovídá skutečnému pultu. */
+/* DDJ-FLX4 as a clickable SVG. The layout matches the real controller. */
 (function () {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const D = 608; // posun pravého decku
+  const D = 608; // offset of the right deck
 
-  // Popisky všech prvků: [název, co dělá, co dělá se SHIFT]
+  // Labels of all controls: [name, what it does, what it does with SHIFT]
   const deckInfo = {
     in: ['IN', 'Začátek vlastního loopu.', 'Doladění začátku loopu'],
     out: ['OUT', 'Konec vlastního loopu. Loop se hned rozjede.', 'Doladění konce loopu'],
@@ -203,8 +203,8 @@
       g.addEventListener('wheel', e => { if (!this.opt.live) return; e.preventDefault(); const d = e.deltaY > 0 ? -.12 : .12; this.spin(id, d); this.emit('jog', id, d); }, { passive: false });
     }
     set(id, v) { const g = this.parts[id]; if (g && g._set) g._set(v); if (this.picked) this.picked[id] = false; }
-    /* Vstup ze skutečného pultu. V simulátoru platí soft takeover jako v rekordboxu:
-       knoflík začne fungovat, až projde přes hodnotu na obrazovce. */
+    /* Input from the real controller. In the simulator soft takeover works like in rekordbox:
+       a knob starts working once it passes the value on the screen. */
     external(type, id, v, o) {
       const g = this.parts[id]; if (!g || !this.svg.isConnected) return;
       if (type === 'press') g.classList.add('down'); if (type === 'release') g.classList.remove('down');
@@ -215,7 +215,7 @@
       if (type === 'jog') this.spin(id, v);
       this.emit(type, id, v, o);
     }
-    /* Kolečko na obrazovce jde vždycky s rukou. V simulátoru ho točí simulátor podle tracku. */
+    /* The jog wheel on the screen always follows the hand. In the simulator it is turned by the simulator, following the track. */
     spin(id, d) { if (!this.opt.takeover) this.parts[id]._turn(d); }
     light(id, on) { const g = this.parts[id]; if (g) g.classList.toggle('on', !!on); }
     pad(id, letter, color) { const g = this.parts[id], f = g.querySelector('.face'); if (g._k === letter + color) return; g._k = letter + color; g._t.textContent = letter || ''; f.setAttribute('fill', color || '#1d1e1f'); f.setAttribute('stroke', color || '#ff9a3d'); }
@@ -223,7 +223,7 @@
     highlight(ids = []) {
       const key = ids.join(); if (this._hk === key) return; this._hk = key; this.hl.innerHTML = ''; if (window.FLXMIDI) window.FLXMIDI.blink(ids);
       ids.forEach(id => { const g = this.parts[id]; if (!g) return; if (g._c) el('circle', { cx: g._c[0], cy: g._c[1], r: g._c[2] + 3 }, this.hl); else { const r = g._r; el('rect', { x: r[0] - 3, y: r[1] - 3, width: r[2] + 6, height: r[3] + 6, rx: 6 }, this.hl); } });
-      /* dvě věci naráz: která ruka vezme co */
+      /* two things at once: which hand takes what */
       const two = ids.map(id => /^(trim|hi|mid|low|cfx|fader)([12])$/.exec(id)); if (ids.length === 2 && two.every(Boolean) && two[0][2] !== two[1][2]) ids.forEach((id, i) => { const g = this.parts[id], l = two[i][2] === '1', c = g._c ? [g._c[0], g._c[1], g._c[2]] : [g._r[0] + g._r[2] / 2, g._r[1] + g._r[3] / 2, g._r[2] / 2], x = c[0] + (l ? -1 : 1) * (c[2] + 17); el('circle', { cx: x, cy: c[1], r: 12, class: 'hnd' }, this.hl); const t = el('text', { x, y: c[1] + 5, class: 'hndt' }, this.hl); t.textContent = l ? 'L' : 'P'; });
       this.svg.classList.toggle('dim', false);
     }

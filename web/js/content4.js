@@ -1,20 +1,20 @@
-/* Hudební základy, ochutnávka dropu, míchání v breakdownu a další techniky. Vkládá se do stávajících lekcí a cesty. */
+/* Music basics, a taste of the drop, mixing in the breakdown and more techniques. Inserted into the existing lessons and path. */
 (function () {
   'use strict';
   const C = window.CONTENT, { LESSONS, MISSIONS, RECIPES } = C, { startAt } = C.fn, { BEAT } = window.SimU, D = window.DEMO.RECIPES, B = window.BANK;
 
-  /* ---- společné kroky misí ---- */
+  /* ---- shared mission steps ---- */
   const swapped = s => s.get('low1') < -.7 && s.get('low2') > -.25, bDrop = s => s.get('fader1') < .1 && s.get('low2') > -.25;
-  /* krok, který musí přijít ve správnou chvíli: hlídá pozdě i brzo. ok: () => false je nutné, jinak by ho přehrávač přeskočil. */
+  /* a step that has to come at the right moment: watches for late and early. ok: () => false is needed, otherwise the player would skip it. */
   const onTime = (clock, at, cond, okText, early = .5, late = .75) => ({ ok: () => false, count: s => at - clock(s), tick(s) {
     const t = clock(s); if (t > at + late) return { fail: 'Moc pozdě. Tahle změna patří na začátek fráze.' };
     if (cond(s)) return t < at - early ? { fail: 'Moc brzo. Tahle změna patří na začátek fráze.' } : { ok: okText || 'Přesně na frázi.' }; } });
   const onBar = (i, bar, cond, okText, early, late) => onTime(s => s.bar(i), bar, cond, okText, early, late);
-  /* vlastní songy: [taktů před kotvou, taktů po ní, nejmíň taktů před dropem B]; bez toho mise jede vždy na cvičných trackách */
+  /* own songs: [bars before the anchor, bars after it, minimum bars before the drop of B]; without it the mission always runs on practice tracks */
   const fit = (id, f) => { const M = MISSIONS[id]; M.fit = (m, i) => { if (!f) return false; if (i) return m.drop - (m.intro || 0) >= f[2] && m.total - m.drop >= 32; const a = { 33: m.drop, 97: m.drop2, 129: m.outro }[M.anchor]; return a - f[0] >= 0 && a + f[1] <= m.total; }; };
   Object.assign(C.fn, { swapped, bDrop, onTime, onBar, fit });
 
-  /* ---- plány ---- */
+  /* ---- plans ---- */
   const prep = 'LOW B úplně doleva, fader B dolů, SYNC zapnutý.';
   RECIPES.push(
     { id: 'tease', name: 'Teasing', when: 'Drop swap s ochutnávkou. Lidi na chvíli uslyší, co přijde.', bars: 24, t0: 1,
@@ -42,7 +42,7 @@
     pauza: { 0: pre, 1: { p: ['pad.A', 0, 1, 'pad A na decku B'] }, 2: slow, 11: { l: ['mid.a', 0, -.5, 'MID A na půlku'] }, 17: { p: ['low.b', -1, 0, 'LOW B na střed'], n: 'Hraje A v breakdownu basu? Tak ji prohoď naráz.' }, 25: { l: ['fader.a', 1, 0, 'fader A pomalu dolů'], n: 'Máš na to 8 taktů.' } },
     dlouhy: { 0: { p: ['low.b', 0, -1, 'LOW B úplně doleva'], n: 'TRIM uber na obou kanálech taky předem.' }, 1: padB, 9: slow, 25: { l: ['low.a', 0, -1, 'LOW A doleva'], p: ['low.b', -1, 0, 'LOW B na střed'] }, 30: { l: ['fader.a', 1, 0, 'fader A dolů'], n: 'Za 3 takty začíná A breakdown.' } } });
 
-  /* ---- mise ---- */
+  /* ---- missions ---- */
   const setup = bar => s => { s.decks[0].p0 = s.at(0, bar); s.val('low2', -1); s.val('fader2', 0); s.decks[1].sync = true; }, on = s => s.get('fader2') > .85, off = s => s.get('fader2') < .12;
   const go = (t, sub) => ({ t, sub, hl: ['L.play'], check: 1, ok: s => s.decks[0].playing }), last = (bar, say) => ({ t: 'Na nule: fader 1 dolů a LOW 2 na střed!', sub: 'Levá fader 1, pravá LOW 2.', hl: ['fader1', 'low2'], ...onBar(0, bar, bDrop), say });
   Object.assign(MISSIONS, {
@@ -63,7 +63,7 @@
       { t: 'Počkej si na drop.', hl: [], count: s => 33 - s.bar(1), ok: s => s.bar(1) >= 33.5, say: 'Dlouhý transition bez jediné hádky.' }] } });
   fit('tease', [22, 16, 16]); fit('half', [6, 24, 16]); fit('pauza', null);
 
-  /* ---- lekce ---- */
+  /* ---- lessons ---- */
   C.PHASES.push(['Pro pokročilé', 'od 13. týdne']);
   const mis = m => ({ type: 'mission', m }), task = 'Projdi misi v simulátoru', big = (a, at, b, bt) => ({ type: 'big', a, at, b, bt }), cards = (...items) => ({ type: 'cards', items }), checks = (id, items) => ({ type: 'checks', id, items });
   LESSONS.splice(LESSONS.findIndex(l => l.id === 'cteni'), 0, { id: 'doba', name: 'Metronom', goal: 'Udržíš dobu, i když nic neklepe.', phase: 0, steps: [
@@ -97,22 +97,22 @@
       { h: 'Ze 174 na 140', p: 'Dlouhý blend nejde. Udělej echo out a B pusť bez SYNC.', why: 'Kdybys nechal SYNC zapnutý, track ze 140 poletí na 174. Halftime track má pořád 174, jen působí pomaleji, a ten smícháš normálně.', v: { type: 'plan', id: 'echo' } }]);
     LESSONS.forEach((l, i) => { l.i = i; });
   };
-  const en = LESSONS.find(l => l.id === 'energie'); en.steps.push({ h: 'Teď naostro', p: 'Patnáct úkolů a náhodné sety. Rozjezd, vrchol, zavíračka i cizí pult.', v: { type: 'link', label: 'Otevřít Stavbu setu', to: 'sety' } });
+  const en = LESSONS.find(l => l.id === 'energie'); en.steps.push({ h: 'Teď naostro', p: 'Patnáct úkolů a náhodné sety. Rozjezd, vrchol, zavíračka i cizí pult.', v: { type: 'link', label: 'Otevřít Stavbu setu', to: 'sets' } });
 
-  /* ---- cesta ---- */
-  const press = (q, ids, why) => ({ k: 'press', q, ids: [].concat(ids), why }), ch = (q, opts, why) => ({ k: 'choice', q, opts, why }), order = (q, items, why) => ({ k: 'order', q, items, why }), m = (id, q) => ({ k: 'mission', m: id, q }), bank = t => ({ k: 'bank', t }), lab = id => ({ k: 'setup', id, q: window.SETY.TASKS.find(t => t.id === id).name });
+  /* ---- path ---- */
+  const press = (q, ids, why) => ({ k: 'press', q, ids: [].concat(ids), why }), ch = (q, opts, why) => ({ k: 'choice', q, opts, why }), order = (q, items, why) => ({ k: 'order', q, items, why }), m = (id, q) => ({ k: 'mission', m: id, q }), bank = t => ({ k: 'bank', t }), lab = id => ({ k: 'setup', id, q: window.SETS.TASKS.find(t => t.id === id).name });
   const tap = (q, bpm, kick, o) => ({ k: 'rhythm', q, bpm, kick, snare: [], lane: 1, ...o }), node = (id, name, ...ex) => ({ id, name, ex, add: 1 }), all = [0, 4, 8, 12], P = window.PATH, after = (name, u) => P.splice(P.findIndex(x => x.name === name) + 1, 0, u);
   const u = (name, sub, les, ...nodes) => ({ name, sub, les, nodes });
-  after('Výběr tracků', u('Stavba setu', 'Tracky, které na sebe navážou', 'energie', node('s1a', 'První set', ch('Čím set nejčastěji začíná?', ['Klidnějším trackem', 'Nejsilnějším trackem', 'Dvěma vokály'], 'Když začneš vrcholem, nemáš kam jít.'), bank('vyber'), lab('rozjezd')), node('s1b', 'Najdi chybu', lab('spatny'), bank('vyber'), lab('oprava')), node('s1c', 'Klidné ruce', bank('vyber'), lab('dlouhe'))));
+  after('Výběr tracků', u('Stavba setu', 'Tracky, které na sebe navážou', 'energie', node('s1a', 'První set', ch('Čím set nejčastěji začíná?', ['Klidnějším trackem', 'Nejsilnějším trackem', 'Dvěma vokály'], 'Když začneš vrcholem, nemáš kam jít.'), bank('pick'), lab('warmup')), node('s1b', 'Najdi chybu', lab('wrongone'), bank('pick'), lab('repair')), node('s1c', 'Klidné ruce', bank('pick'), lab('longblends'))));
   P.unshift(u('Hudební základy', 'Doba, takt a tempo v ruce', 'doba',
     node('z1a', 'Doba', tap('Ťukej na každou dobu', 90, all), ch('Co říká BPM?', ['Kolik dob je za minutu', 'Jak je track nahlas', 'Kolik má taktů'], 'Větší číslo, rychlejší track.'), tap('Ťukej na každou dobu, teď rychleji', 120, all), ch('DnB má kolem 174 BPM. Kolik dob je to za vteřinu?', ['Skoro tři', 'Jedna', 'Deset'], '174 děleno 60 je 2,9.')),
     node('z1b', 'První doba', ch('Kolik dob má takt?', ['4', '3', '16'], 'Skoro veškerá taneční hudba počítá do čtyř.'), tap('Ťukni jen na první dobu', 110, [0]), order('Seřaď od nejkratšího', ['Doba', 'Takt', 'Fráze'], '4 doby jsou takt, 16 taktů je fráze.'), tap('Ťukni na druhou a čtvrtou dobu', 100, [4, 12])),
     node('z1c', 'Drž tempo', tap('Metronom ztichne, ty ťukej dál', 100, all, { mute: true }), ch('Metronom ztichl a ty nevíš, kde jsi. Co pomůže?', ['Počítat nahlas a klepat nohou', 'Zrychlit, ať to doženu', 'Přestat'], 'Tělo drží tempo líp než hlava.'), tap('Čtyři takty potichu', 120, all, { mute: true, play: 4 })),
-    node('z1d', 'Kick a snare', { ...B.get('rytmus', 0) }, { ...B.get('rytmus', 1) }, ch('Kde bývá v DnB snare?', ['Na 2. a 4. době', 'Na 1. a 3. době', 'Jen na 1. době'], 'Kick na jedničku, snare na dvě a čtyři.'), { ...B.get('rytmus', 2) }, { ...B.get('rytmus', 3) }),
-    node('z1x', 'Potmě', bank('potme'), bank('rytmus'), bank('potme'))));
-  P.push(u('Vedení setu', 'Rozjezd, vrchol, zavíračka', 'energie', node('s2a', 'Hlavní čas', bank('situace'), bank('vyber'), lab('vrchol')), node('s2b', 'Podle křivky', bank('vyber'), lab('krivka')), node('s2c', 'Převezmi pult', bank('situace'), lab('stridani')), node('s2d', 'Unavený parket', bank('dal'), lab('unava')), node('s2e', 'Čím to spojíš?', bank('situace'), lab('technika')), node('s2x', 'Zavíračka', bank('vyber'), lab('zaver'))),
-    u('Napětí', 'Ochutnávka a půlka dropu', 'napeti', node('t1a', 'Teasing', ch('Jaký LOW má B při ochutnávce?', ['Úplně dole', 'Na středu', 'Úplně nahoře'], 'Jinak zní dvě basy.'), ch('Kolik ochutnávek stačí?', ['Jedna nebo dvě', 'Osm', 'Každou dobu jedna'], 'Víc už nikoho nepřekvapí.'), bank('potme'), m('tease', 'Dvě ochutnávky a drop')), node('t1b', 'Půlka dropu', order('Seřaď půlku dropu', ['A dropne a ty pustíš pad B', 'Fader B pomalu nahoru', 'Fader A dolů a LOW B na střed'], '16 taktů od začátku do konce.'), bank('knoflik'), m('half', 'Z dropu rovnou do dropu')), node('t1c', 'V breakdownu', ch('Proč je breakdown dobré místo na míchání?', ['Hraje tam málo věcí a většinou žádná basa', 'Je tam největší energie', 'Lidi neposlouchají'], 'Zato si hlídej melodie a vokály.'), bank('vlna'), m('pauza', 'Dlouhý transition v breakdownu'))));
-  /* do starších lekcí po jednom nebo dvou pestřejších cvičeních, mise zůstává poslední */
-  const ADD = { u1b: ['obrazek'], u1c: ['pamet'], u2a: ['potme', 'rytmus'], u2b: ['potme'], u3a: ['vyber'], u3b: ['vyber'], u4a: ['obrazek', 'vlna'], u4b: ['vlna', 'dal'], u5a: ['pamet', 'blesk'], u5b: ['pamet', 'dal'], u6a: ['knoflik', 'knoflik'], u6b: ['obrazek'], u6c: ['knoflik'], u7a: ['blesk'], u7b: ['situace'], u7c: ['situace'], u8a: ['obrazek', 'vlna'], u8b: ['obrazek'], u9a: ['rytmus', 'blesk'] };
+    node('z1d', 'Kick a snare', { ...B.get('rhythm', 0) }, { ...B.get('rhythm', 1) }, ch('Kde bývá v DnB snare?', ['Na 2. a 4. době', 'Na 1. a 3. době', 'Jen na 1. době'], 'Kick na jedničku, snare na dvě a čtyři.'), { ...B.get('rhythm', 2) }, { ...B.get('rhythm', 3) }),
+    node('z1x', 'Potmě', bank('dark'), bank('rhythm'), bank('dark'))));
+  P.push(u('Vedení setu', 'Rozjezd, vrchol, zavíračka', 'energie', node('s2a', 'Hlavní čas', bank('situation'), bank('pick'), lab('peak')), node('s2b', 'Podle křivky', bank('pick'), lab('curve')), node('s2c', 'Převezmi pult', bank('situation'), lab('handover')), node('s2d', 'Unavený parket', bank('next'), lab('breather')), node('s2e', 'Čím to spojíš?', bank('situation'), lab('techniques')), node('s2x', 'Zavíračka', bank('pick'), lab('closing'))),
+    u('Napětí', 'Ochutnávka a půlka dropu', 'napeti', node('t1a', 'Teasing', ch('Jaký LOW má B při ochutnávce?', ['Úplně dole', 'Na středu', 'Úplně nahoře'], 'Jinak zní dvě basy.'), ch('Kolik ochutnávek stačí?', ['Jedna nebo dvě', 'Osm', 'Každou dobu jedna'], 'Víc už nikoho nepřekvapí.'), bank('dark'), m('tease', 'Dvě ochutnávky a drop')), node('t1b', 'Půlka dropu', order('Seřaď půlku dropu', ['A dropne a ty pustíš pad B', 'Fader B pomalu nahoru', 'Fader A dolů a LOW B na střed'], '16 taktů od začátku do konce.'), bank('knob'), m('half', 'Z dropu rovnou do dropu')), node('t1c', 'V breakdownu', ch('Proč je breakdown dobré místo na míchání?', ['Hraje tam málo věcí a většinou žádná basa', 'Je tam největší energie', 'Lidi neposlouchají'], 'Zato si hlídej melodie a vokály.'), bank('wave'), m('pauza', 'Dlouhý transition v breakdownu'))));
+  /* one or two more varied exercises for each older lesson, the mission stays last */
+  const ADD = { u1b: ['copy'], u1c: ['memory'], u2a: ['dark', 'rhythm'], u2b: ['dark'], u3a: ['pick'], u3b: ['pick'], u4a: ['copy', 'wave'], u4b: ['wave', 'next'], u5a: ['memory', 'blitz'], u5b: ['memory', 'next'], u6a: ['knob', 'knob'], u6b: ['copy'], u6c: ['knob'], u7a: ['blitz'], u7b: ['situation'], u7c: ['situation'], u8a: ['copy', 'wave'], u8b: ['copy'], u9a: ['rhythm', 'blitz'] };
   P.forEach(x => x.nodes.forEach(n => { const l = n.ex, i = l[l.length - 1].k === 'mission' ? l.length - 1 : l.length; (ADD[n.id] || []).forEach((t, k) => l.splice(i + k, 0, bank(t))); }));
 })();

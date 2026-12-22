@@ -1,4 +1,4 @@
-/* DJUOLINGO: cesta a cvičení. První možnost u výběru je vždycky ta správná, pořadí se míchá samo. */
+/* DJUOLINGO: the path and its exercises. The first option of a choice is always the right one, the order gets shuffled. */
 (function () {
   'use strict';
   const press = (q, ids, why, hint) => ({ k: 'press', q, ids: [].concat(ids), why, hint }), seq = (q, ids, why) => ({ k: 'seq', q, ids, why }), set = (q, goal, why, start) => ({ k: 'set', q, goal, why, start: start || {} });
@@ -34,7 +34,7 @@
     { name: 'Výběr tracků', sub: 'Co k sobě pasuje', les: 'vyber', nodes: [
       node('u3a', 'Camelot', [ch('Která dvojice sedí nejlíp?', ['8A a 8A', '8A a 3B', '8A a 2A'], 'Stejný key je nejjistější.'), key(), key(), ch('Co znamená 5A vedle 5B?', ['Sedí, jen se změní nálada', 'Vůbec nesedí', 'Jiné BPM'], 'A je moll, B je dur.'), key(), ch('Po 12A jde o jedna výš…', ['1A', '13A', '12B'], 'Camelot wheel jde dokola.')]),
       node('u3b', 'BPM a beatgrid', [
-        ch('Rekordbox ukazuje u DnB tracku 87 BPM. Co s tím?', ['V GRID EDIT dát × 2', 'Nechat to být', 'Track smazat'], '87 je přesně polovina ze 174.'), spot('Klikni na špatně změřený track', 'seznam', 1025, 211, [[0, 105, 1025, 15]], 'Runaway má 87 místo 174.'), ch('SYNC zní rozjetě. Co zkontroluješ první?', ['Beatgrid', 'Master level', 'Sluchátka'], 'SYNC slepě věří beatgridu.'),
+        ch('Rekordbox ukazuje u DnB tracku 87 BPM. Co s tím?', ['V GRID EDIT dát × 2', 'Nechat to být', 'Track smazat'], '87 je přesně polovina ze 174.'), spot('Klikni na špatně změřený track', 'list', 1025, 211, [[0, 105, 1025, 15]], 'Runaway má 87 místo 174.'), ch('SYNC zní rozjetě. Co zkontroluješ první?', ['Beatgrid', 'Master level', 'Sluchátka'], 'SYNC slepě věří beatgridu.'),
         pairs(['174 BPM', 'DnB'], ['128 BPM', 'house'], ['87 BPM', 'DnB špatně změřené'], ['Beatgrid', 'čáry na dobách']), ch('Track A má vokál. Jaký B vybereš?', ['Bez vokálu', 'Taky s vokálem', 'Je to jedno'], 'Dva hlasy naráz se perou.')]),
       node('u3c', 'Oči a uši', [ear('drift'), ch('Snare z A a B zní jako dvě rychle za sebou. Co to je?', ['Tracky nejsou srovnané', 'Moc basy', 'Špatný key'], 'Popostrč jeden z nich.'), ear('drift'), key(), ear('drift')])] },
 
@@ -60,9 +60,9 @@
       node('u6c', 'Filtr', [set('CFX 1 doprava: nech jen výšky', { cfx1: .9 }, 'Doprava mizí basy.'), set('CFX 1 zpátky na střed', { cfx1: 0 }, 'Zapomenutý filtr je klasická chyba.', { cfx1: .9 }), ch('CFX úplně doleva. Co uslyšíš?', ['Jen basy', 'Jen činely', 'Ticho'], 'Doleva se zavírají výšky.'), mis('filtr', 'Odejdi z A filtrem')])] },
 
     { name: 'Loops a efekty', sub: 'Záchrana i ozdoba', les: 'smycky', nodes: [
-      node('u7a', 'Loops', [press('Track vlevo končí! Zapni loop', 'L.beat4', '4 doby bicích ti koupí čas.'), press('Zkrať ho na 2 doby', 'L.callL', 'CALL doleva = půlka.'), press('Prodluž ho zpátky', 'L.callR', 'CALL doprava = dvojnásobek.'), ch('Kde loop zní nejlíp?', ['Tam, kde hrají jen bicí', 'Uprostřed vokálu', 'Na konci dropu'], 'Vokál dokola začne rychle otravovat.'), mis('smycka', 'Zachraň konec tracku')]),
+      node('u7a', 'Loops', [press('Track vlevo končí! Zapni loop', 'L.beat4', '4 doby bicích ti koupí čas.'), press('Zkrať ho na 2 doby', 'L.callL', 'CALL doleva = půlka.'), press('Prodluž ho zpátky', 'L.callR', 'CALL doprava = dvojnásobek.'), ch('Kde loop zní nejlíp?', ['Tam, kde hrají jen bicí', 'Uprostřed vokálu', 'Na konci dropu'], 'Vokál dokola začne rychle otravovat.'), mis('looprescue', 'Zachraň konec tracku')]),
       node('u7b', 'Echo out', [press('Zapni BEAT FX', 'fxon', 'Velké tlačítko vpravo dole v mixážáku.'), order('Seřaď echo out', ['Vybrat ECHO a kanál A', 'Poslední takt: FX zapnout', 'Fader A dolů, pustit B', 'FX vypnout'], 'Ozvěna dozní sama.'), ch('Kdy se echo out hodí nejvíc?', ['Když tracky k sobě nejdou', 'V každém transitionu', 'Nikdy'], 'Umí spojit i různá tempa a keys.'), mis('echo', 'Echo out na čas')]),
-      node('u7c', 'Záchranka', [ch('Mix se rozjel. Co první?', ['Fader B dolů, A hraje dál', 'Zastavit oba', 'Zesílit'], 'Jeden čistý track je lepší než dva rozjeté.'), press('Přepni pravé pady na BEAT JUMP', 'R.mode3', 'Liché pady zpátky, sudé dopředu.'), press('Skoč vpravo o 4 doby dopředu', 'R.pad6', 'Pad 6 = +4 doby.'), mis('skok', 'Oprav track puštěný o takt pozdě')])] },
+      node('u7c', 'Záchranka', [ch('Mix se rozjel. Co první?', ['Fader B dolů, A hraje dál', 'Zastavit oba', 'Zesílit'], 'Jeden čistý track je lepší než dva rozjeté.'), press('Přepni pravé pady na BEAT JUMP', 'R.mode3', 'Liché pady zpátky, sudé dopředu.'), press('Skoč vpravo o 4 doby dopředu', 'R.pad6', 'Pad 6 = +4 doby.'), mis('beatjump', 'Oprav track puštěný o takt pozdě')])] },
 
     { name: 'Double drop', sub: 'Dva dropy naráz', les: 'doubledrop', nodes: [
       node('u8a', 'Pravidla', [ch('Kolik bas hraje při double dropu?', ['Jedna', 'Dvě', 'Žádná'], 'Druhý LOW je celou dobu dole.'), set('Uber TRIM na obou kanálech', { trim1: -.3, trim2: -.3 }, 'Stačí trochu. Dva dropy jsou nahlas.', {}), ch('Jaká dvojice se hodí?', ['Jeden jednoduchý a jeden výrazný drop', 'Dva složité', 'Dva s vokálem'], 'Jinak se přetlačují.'), key(), order('Seřaď double drop', ['TRIM trochu dolů', 'Pad B, 16 taktů před dropem', 'Oba dropy naráz', 'Prohodit basy', 'Stáhnout A'], 'Stejný začátek jako drop swap.')]),
@@ -71,7 +71,7 @@
 
     { name: 'Bez SYNC', sub: 'Jen ty a uši', les: 'rucne', nodes: [
       node('u9a', 'Kdo utíká?', [ear('drift'), ch('B je napřed. Co uděláš?', ['Přibrzdím ho jogem', 'Popoženu ho', 'Zvednu fader'], 'Strč za hranu kolečka proti směru.'), ch('Srovnáš to jogem, ale za chvíli zase ujede. Co je špatně?', ['Tempo', 'Key', 'Hlasitost'], 'Jog opraví polohu, TEMPO rychlost.'), ear('drift'), press('Zrychli pravý track', 'R.tempo', 'TEMPO dolů = rychleji.'), ear('drift')]),
-      node('u9b', 'S pomocí očí', [mis('manual', 'Srovnej to ručně')]), node('u9x', 'Naslepo', [mis('naslepo', 'Srovnej to jen ušima')])] }
+      node('u9b', 'S pomocí očí', [mis('manual', 'Srovnej to ručně')]), node('u9x', 'Naslepo', [mis('byear', 'Srovnej to jen ušima')])] }
   ];
   window.PATHNODES = window.PATH.flatMap((u, i) => u.nodes.map(n => (n.unit = i, n)));
 })();

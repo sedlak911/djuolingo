@@ -1,8 +1,8 @@
-/* Co udělá která ruka v jednu chvíli. Nikdy víc než dvě věci: jedna levá, jedna pravá. */
+/* What each hand does at one moment. Never more than two things: one left, one right. */
 (function () {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg', K = { hi: 40, mid: 88, low: 136, cfx: 184 }, CH = { a: 190, b: 310 }, FY = 226, FH = 76;
-  /* [ovladač, odkud, kam, popis]; ovladač: low.a = LOW kanálu A, fader.b, pad.B = pad B na decku B, fx */
+  /* [control, from, to, label]; control: low.a = LOW of channel A, fader.b, pad.B = pad B on deck B, fx */
   const ACT = {
     basy: { 0: { p: ['low.b', 0, -1, 'LOW B úplně doleva'], l: ['fader.b', 1, 0, 'fader B dolů'], n: 'Tohle máš hotové dávno předem.' }, 1: { p: ['pad.A', 0, 1, 'pad A na decku B'], n: 'Potom tou samou rukou pomalu zvedej fader B.' }, 17: { l: ['low.a', 0, -1, 'LOW A doleva'], p: ['low.b', -1, 0, 'LOW B na střed'], n: 'Prsty polož na knoflíky už takt předem.' }, 25: { l: ['fader.a', 1, 0, 'fader A pomalu dolů'], n: 'Máš na to 8 taktů.' } },
     drop: { 0: { p: ['low.b', 0, -1, 'LOW B úplně doleva'], l: ['fader.b', 1, 0, 'fader B dolů'], n: 'Tohle máš hotové dávno předem.' }, 1: { p: ['pad.B', 0, 1, 'pad B na decku B'] }, 2: { p: ['fader.b', 0, 1, 'fader B pomalu nahoru'], n: 'Máš na to 11 taktů.' }, 17: { l: ['fader.a', 1, 0, 'fader A dolů'], p: ['low.b', -1, 0, 'LOW B na střed'], n: 'LOW A nech být, basa z A zmizí s faderem. Nestíháš? Nejdřív fader A, hned potom LOW B. Kousek bez basy nikdo nepozná, dvě basy ano.' } },
@@ -12,7 +12,7 @@
     filtr: { 0: { p: ['fader.b', 0, 1, 'fader B nahoru'], n: 'B stojí, takže ho nikdo neuslyší.' }, 1: { l: ['cfx.a', 0, 1, 'CFX A pomalu doprava'] }, 9: { l: ['fader.a', 1, 0, 'fader A dolů'], p: ['pad.C', 0, 1, 'pad na decku B'], n: 'Pravá první, levá hned za ní.' }, 11: { l: ['cfx.a', 1, 0, 'CFX A na střed'] } },
     double: { 0: { p: ['low.b', 0, -1, 'LOW B úplně doleva'], n: 'TRIM uber na obou kanálech taky předem.' }, 1: { p: ['pad.B', 0, 1, 'pad B na decku B'] }, 2: { p: ['fader.b', 0, 1, 'fader B pomalu nahoru'], n: 'Máš na to 11 taktů.' }, 33: { l: ['low.a', 0, -1, 'LOW A doleva'], p: ['low.b', -1, 0, 'LOW B na střed'] }, 41: { l: ['fader.a', 1, 0, 'fader A dolů'] } }
   };
-  /* další techniky si pohyby doplní samy */
+  /* other techniques fill in their movements themselves */
   function moment(host, id) {
     const { h } = window.W, A = ACT[id]; if (!A) return null; const box = h('div', 'mom'), pic = h('div', 'mom-p'), tx = h('div', 'mom-t'); box.append(pic, tx); host.append(box); let cur = null, refs = {}, live = false, cn;
     const E = (p, t, a, x) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; p.append(e); return e; };
@@ -28,7 +28,7 @@
       const pad = Object.keys(use).find(k => k.startsWith('pad.')); ['A', 'B', 'C', 'D'].forEach((l, i) => { const u = pad === 'pad.' + l, x = 392 + i * 40; const g = E(s, 'g', { class: 'm-pd' + (u ? ' on' : '') }); E(g, 'rect', { x, y: 262, width: 34, height: 34, rx: 6, class: u ? 'pr' : '' }); E(g, 'text', { x: x + 17, y: 285 }, l); if (u) { E(s, 'path', { d: `M${x + 17} 232V256`, class: 'm-ln p' }); E(s, 'circle', { cx: x + 17, cy: 212, r: 21, class: 'm-hd p' }); E(s, 'text', { x: x + 17, y: 219, class: 'm-hl' }, 'P'); } });
       const u = use.fx, g = E(s, 'g', { class: 'm-pd' + (u ? ' on' : '') }); refs.fx = E(g, 'circle', { cx: 492, cy: 96, r: 20, class: u ? 'pr' : '' }); E(s, 'text', { x: 492, y: 136, class: 'm-n' }, 'BEAT FX'); if (u) { E(s, 'circle', { cx: 492, cy: 40, r: 21, class: 'm-hd p' }); E(s, 'text', { x: 492, y: 47, class: 'm-hl' }, u.t); E(s, 'path', { d: 'M492 62V74', class: 'm-ln p' }); }
     }
-    /* za jízdy: ovladače stojí tam, kde právě jsou, a odpočet jde s hudbou. left = dob do kroku */
+    /* while playing: the controls stand where they really are and the countdown follows the music. left = beats to the step */
     const drive = (v, left, hit) => { for (const k in v) { const e = refs[k]; if (!e) continue; if (k === 'fx') e.classList.toggle('lit', !!v[k]); else e.style.transform = /^fader/.test(k) ? `translateY(${(1 - v[k]) * FH}px)` : `rotate(${v[k] * 135}deg)`; } const t = hit ? 'TEĎ' : left > 0 && left <= 3 ? String(Math.ceil(left)) : ''; if (cn && cn.dataset.t !== t) { cn.dataset.t = t; cn.textContent = t; } const p = pic.querySelector('.m-pd.on rect'); if (p) p.classList.toggle('lit', !!hit); };
     const show = (bar, run = false) => { const a = A[bar] || (run ? { n: 'Teď nic nedělej, jen poslouchej.' } : null); if (cur === bar && live === run) return; cur = bar; live = run; box.classList.toggle('live', run); box.classList.toggle('none', !a); if (!a) { pic.replaceChildren(); tx.replaceChildren(); return; } draw(a); tx.replaceChildren(); cn = h('div', 'mom-c'); if (!run) ['3', '2', '1', 'TEĎ'].forEach((t, i) => cn.append(h('b', 'c' + i, t))); tx.append(cn); [['l', 'Levá ruka'], ['p', 'Pravá ruka']].forEach(([k, t]) => { if (!a[k]) return; const p = h('p', 'mom-h ' + k); p.append(h('b', '', t), h('span', '', a[k][3])); tx.append(p); }); if (a.n) tx.append(h('p', 'mom-n', a.n)); if (a.l && a.p && bar > 0 && !run) tx.append(h('p', 'mom-n dry', 'Zkus si to párkrát nasucho podle odpočtu.')); };
     return { show, drive, has: b => !!A[b], best: Number(Object.keys(A).find(b => b > 0 && A[b].l && A[b].p) ?? Object.keys(A)[0]) };

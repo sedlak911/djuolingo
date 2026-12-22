@@ -1,4 +1,4 @@
-/* Naučení neznámého pultu: appka řekne, čím pohnout, a zapamatuje si, jakou MIDI zprávu to poslalo. */
+/* Learning an unknown controller: the app says what to move and remembers which MIDI message it sent. */
 (function () {
   'use strict';
   const { h } = window.W, A = window.APP, MI = window.FLXMIDI, { btn } = A, hx = v => v.toString(16).toUpperCase().padStart(2, '0');

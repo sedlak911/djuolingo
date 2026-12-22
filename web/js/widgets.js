@@ -1,9 +1,9 @@
-/* Malé interaktivní kousky: kolo tónin, počítání frází, hledačka na pultu, plán transitionu. */
+/* Small interactive pieces: the Camelot wheel, phrase counting, find it on the controller, the transition plan. */
 (function () {
   'use strict';
   const U = window.SimU, h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
-  /* ---------- Kolo tónin ---------- */
+  /* ---------- Camelot wheel ---------- */
   const KEYS = { '1A': 'As moll', '1B': 'H dur', '2A': 'Es moll', '2B': 'Fis dur', '3A': 'B moll', '3B': 'Des dur', '4A': 'F moll', '4B': 'As dur', '5A': 'C moll', '5B': 'Es dur', '6A': 'G moll', '6B': 'B dur', '7A': 'D moll', '7B': 'F dur', '8A': 'A moll', '8B': 'C dur', '9A': 'E moll', '9B': 'G dur', '10A': 'H moll', '10B': 'D dur', '11A': 'Fis moll', '11B': 'A dur', '12A': 'Cis moll', '12B': 'E dur' };
   const wrap = n => (n + 11) % 12 + 1;
   function relation(from, to) {
@@ -34,7 +34,7 @@
     pick(cur); return () => {};
   }
 
-  /* ---------- Počítání frází ---------- */
+  /* ---------- Phrase counting ---------- */
   function phrase(host, opt = {}) {
     host.classList.add('phrase'); let src, g, t0, raf, dead = false, hits = 0, pressed = new Set(); const FROM = 25, MARKS = [33, 49, 65];
     const go = h('button', 'btn pri', 'Pustit track'), grid = h('div', 'pgrid'), big = h('div', 'pbig', '1'), now = h('button', 'btn huge', 'Nová fráze!'), msg = h('p', 'pmsg', 'Pusť track a sleduj, jak se plní 16 taktů.');
@@ -54,7 +54,7 @@
     return () => { dead = true; stop(); removeEventListener('keydown', key); };
   }
 
-  /* ---------- Najdi to na pultu ---------- */
+  /* ---------- Find it on the controller ---------- */
   function find(host, opt = {}) {
     host.classList.add('find'); const Q = opt.list, bar = h('div', 'find-q'), box = h('div', 'find-hw'); host.append(bar, box); let i = 0, miss = 0, base = {}, jt = 0;
     const f = new window.FLX4(box, { tipDelay: 1e9, on: (t, id, v) => { if (t === 'value' && window.FLXMIDI.state === 'on') { base[id] = base[id] ?? v; if (Math.abs(v - base[id]) < .2) return; base = {}; t = 'press'; } if (t === 'jog') { if (performance.now() - jt < 700) return; jt = performance.now(); t = 'press'; } if (t !== 'press' || i >= Q.length || (/shift$/.test(id) && !Q[i][1].includes(id))) return; const ok = Q[i][1].includes(id); f.flash(id, ok); if (ok) { i++; miss = 0; f.highlight([]); show(); } else { miss++; const n = window.FLX4info(id)[0]; note.textContent = `To je ${n}.`; if (miss >= 2) f.highlight(Q[i][1]); } } });
@@ -63,7 +63,7 @@
     show(); return () => {};
   }
 
-  /* ---------- Plán transitionu: časová osa, která umí běžet s tebou ---------- */
+  /* ---------- Transition plan: a timeline that can run along with you ---------- */
   function plan(host, r, opt = {}) {
     host.classList.add('plan'); const N = r.bars, W = 1000, rows = r.rows, RH = 46, NS = 'http://www.w3.org/2000/svg';
     const head = h('div', 'plan-now'), do1 = h('b', '', r.steps[0].do), nxt = h('span', '', ''), ctl = h('div', 'plan-ctl'), btn = h('button', 'btn pri', r.go || 'Teď jsem pustil B'), bl = h('label', '', 'BPM '), bi = h('input'); bi.type = 'number'; bi.value = 174; bi.min = 80; bi.max = 200; bi.id = 'bpm-' + r.id; bl.append(bi); const dm = h('button', 'btn pri', 'Přehrát ukázku'); ctl.append(dm, btn, bl); btn.classList.remove('pri'); const tx = h('div', 'plan-tx'); tx.append(do1, nxt); head.append(tx, ctl);
@@ -84,7 +84,7 @@
     btn.onclick = () => { if (t0 != null) { reset(); return; } dm.disabled = true; nm.hidden = true; t0 = performance.now(); btn.textContent = 'Zastavit'; run(); }; reset(); if (host.dataset) host.demo = demo; return () => { dead = true; cancelAnimationFrame(raf); demo.stop(); };
   }
 
-  /* ---------- Poslechové kvízy ---------- */
+  /* ---------- Listening quizzes ---------- */
   function ear(host, o) {
     host.classList.add('ear'); let nodes = [], dead = false, ans = null, okn = 0, off = 0, busy = false; const NEED = 4;
     const sc = h('p', 'ear-s', `0 ze ${NEED}`), play = h('button', 'btn pri huge', 'Pustit ukázku'), row = h('div', 'ear-o'), msg = h('p', 'fb', o.intro); msg.setAttribute('role', 'status');
@@ -97,13 +97,13 @@
   const EAR = {};
   EAR.eq = { intro: 'Nejdřív uslyšíš 2 takty celé, potom 4 takty s jedním staženým knoflíkem.', ask: 'Co po dvou taktech zmizelo?', opts: [['low', 'LOW'], ['mid', 'MID'], ['hi', 'HI']], why: { low: 'Zmizel kick a basa.', mid: 'Zmizelo tělo snare a melodie.', hi: 'Zmizely činely, zvuk se zatlumil.' },
     start(ac, d, a) { const f = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), t = ac.currentTime + .05; [f, f2].forEach(x => { x.type = { low: 'lowshelf', mid: 'peaking', hi: 'highshelf' }[a]; x.frequency.value = { low: 180, mid: 1000, hi: 3500 }[a]; x.Q.value = .5; x.gain.setValueAtTime(0, t); x.gain.setValueAtTime(-22, t + 2 * U.BAR); }); f.connect(f2); f2.connect(ac.vol); return [srcAt(ac, d[Math.random() < .5 ? 'A' : 'B'].buf, U.bars(33), 6 * U.BAR, t, f)]; } };
-  EAR.drift = { intro: 'Soustřeď se na snare. Jeden úder, nebo dva těsně za sebou?', ask: 'Jak je na tom B (vpravo)?', opts: [['pred', 'B je napřed'], ['ok', 'Sedí'], ['poz', 'B je pozadu']], why: { pred: 'Snare vpravo přišla dřív. Přibrzdi ho jogem.', ok: 'Obě snare splynuly v jednu.', poz: 'Snare vpravo přišla později. Popožeň ho jogem.' }, make: a => a === 'ok' ? 0 : (a === 'pred' ? 1 : -1) * (.05 + Math.random() * .035),
+  EAR.drift = { intro: 'Soustřeď se na snare. Jeden úder, nebo dva těsně za sebou?', ask: 'Jak je na tom B (vpravo)?', opts: [['ahead', 'B je napřed'], ['ok', 'Sedí'], ['behind', 'B je pozadu']], why: { ahead: 'Snare vpravo přišla dřív. Přibrzdi ho jogem.', ok: 'Obě snare splynuly v jednu.', behind: 'Snare vpravo přišla později. Popožeň ho jogem.' }, make: a => a === 'ok' ? 0 : (a === 'ahead' ? 1 : -1) * (.05 + Math.random() * .035),
     start(ac, d, a, off) { const t = ac.currentTime + .05, mk = p => { const n = ac.createStereoPanner(), l = ac.createBiquadFilter(); l.type = 'highpass'; l.frequency.value = 160; n.pan.value = p; l.connect(n); n.connect(ac.vol); return l; }; return [srcAt(ac, d.A.buf, U.bars(33), 6 * U.BAR, t, mk(-.9)), srcAt(ac, d.B.buf, U.bars(33) + off, 6 * U.BAR, t, mk(.9))]; } };
   const eqquiz = (host, opt) => ear(host, { ...EAR.eq, ...opt }), drift = (host, opt) => ear(host, { ...EAR.drift, ...opt });
 
-  /* ---------- Skládačka setu ---------- */
+  /* ---------- Set puzzle ---------- */
   function setb(host, opt = {}) {
-    host.classList.add('setb'); const T = [['Ranní vlak', '4A', 2, 1], ['Mlha', '5A', 3, 0], ['Výtah', '6B', 3, 1], ['Beton', '6A', 4, 0], ['Sirény', '7A', 5, 0], ['Kouř', '4B', 2, 0], ['Taxi', '7B', 4, 1], ['Podchod', '8A', 5, 0], ['Rozhledna', '5B', 1, 0], ['Panel', '11A', 4, 0]]; let set = [];
+    host.classList.add('setb'); const T = [['Morning Train', '4A', 2, 1], ['Haze', '5A', 3, 0], ['Elevator', '6B', 3, 1], ['Concrete', '6A', 4, 0], ['Sirens', '7A', 5, 0], ['Smoke', '4B', 2, 0], ['Taxi', '7B', 4, 1], ['Underpass', '8A', 5, 0], ['Lookout Tower', '5B', 1, 0], ['Panel', '11A', 4, 0]]; let set = [];
     const line = h('div', 'sb-l'), pool = h('div', 'sb-p'), msg = h('p', 'fb', 'Klikni na první track. Začni klidně.'), un = h('button', 'btn', 'Vrátit poslední'); msg.setAttribute('role', 'status'); un.onclick = () => { set.pop(); draw(); }; host.append(line, pool, msg, un);
     const judge = (a, b) => { const bad = [], r = relation(a[1], b[1]); if (r[0] === 'no') bad.push(`${a[1]} a ${b[1]} se budou hádat`); if (Math.abs(a[2] - b[2]) > 2) bad.push('energie skáče moc'); if (a[3] && b[3]) bad.push('dva vokály po sobě, hlídej překryv'); return bad; };
     const card = (t, c) => { const b = h(c === 'slot' ? 'div' : 'button', 'sb-c'); b.append(h('b', '', t[0]), h('span', '', `${t[1]}${t[3] ? ', vokál' : ''}`)); const e = h('i'); e.title = `Energie ${t[2]} z 5`; for (let i = 1; i <= 5; i++) e.append(h('u', i <= t[2] ? 'on' : '')); b.append(e); return b; };

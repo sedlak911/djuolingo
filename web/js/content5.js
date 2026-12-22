@@ -1,25 +1,25 @@
-/* Mise pro pokročilé: dlouhé mixy, dropy, loopy a zkouška. */
+/* Advanced missions: long mixes, drops, loops and the final exam. */
 (function () {
   'use strict';
   const C = window.CONTENT, { LESSONS, MISSIONS } = C, { startAt, swapped, bDrop, onTime, onBar, fit } = C.fn, { BEAT, BAR } = window.SimU;
   const now = () => window.SimU.audio().currentTime;
 
-  /* ---- pomocníci ---- */
+  /* ---- helpers ---- */
   const back = s => s.get('low2') < -.7 && s.get('low1') > -.25;
-  const dob = n => { n = Math.abs(n); return n === 1 ? '1 dobu' : n < 5 ? `${n} doby` : `${n} dob`; };
-  const miss = o => ({ fail: `O ${dob(o)} ${o > 0 ? 'pozdě' : 'brzo'}. Fráze by se nepotkaly.` });
-  /* puštění decku i padem n ve chvíli, kdy je druhý deck na místě out(s) (v sekundách) */
+  const beatWord = n => { n = Math.abs(n); return n === 1 ? '1 dobu' : n < 5 ? `${n} doby` : `${n} dob`; };
+  const miss = o => ({ fail: `O ${beatWord(o)} ${o > 0 ? 'pozdě' : 'brzo'}. Fráze by se nepotkaly.` });
+  /* starting deck i, also with pad n, at the moment when the other deck is at out(s) (in seconds) */
   const startOn = (i, n, out) => ({
     event(s, e) { if (e.d !== i || (e.k !== 'hot' && e.k !== 'play')) return; const side = i ? 'pravý' : 'levý';
       if (e.k !== 'hot' || e.n !== n) return { fail: `Chci ${side} pad ${'ABCDEFGH'[n]}.` };
       const d = s.decks[i], o = Math.round(((s.decks[1 - i].pos() - out(s)) - (d.pos() - d.cues[n])) / BEAT); return o ? miss(o) : { ok: 'Přesně na jedničku!' }; },
     tick(s) { if (s.decks[1 - i].pos() > out(s) + 1.2 * BAR) return { fail: 'Fráze ti utekla. Zkus to znovu.' }; },
     count: s => (out(s) - s.decks[1 - i].pos()) / BAR });
-  /* po checkpointu uprostřed mise se hrající deck zase rozjede sám */
+  /* after a checkpoint in the middle of a mission the playing deck starts again by itself */
   const resume = i => s => { const d = s.decks[i]; if (!d.playing) d.start(d.p0); };
   const drop2Cue = (s, i) => { s.decks[i].cues[6] = s.decks[i].track.m.drop2 * BAR; };
 
-  /* hodiny pro mise, kde se poloha tracku skáče nebo točí v loopu */
+  /* clock for missions where the track position jumps or runs in a loop */
   let T = 0; const since = () => (now() - T) / BAR;
   const jump = (bars, n) => ({ count: () => bars - since(), hl: [`L.pad${n + 1}`],
     event(s, e) { if (e.d !== 0 || e.k !== 'hot') return; if (e.n !== n) return { fail: `Chci levý pad ${'ABCDEFGH'[n]}.` }; const o = Math.round((since() - bars) * 4); return o ? miss(o) : { ok: 'Sedí na jedničku.' }; },
@@ -39,7 +39,7 @@
       { t: 'Nesahej na nic a počkej si na drop.', hl: [], count: s => 33 - s.bar(1), ok: s => s.bar(1) >= 33.5, say: 'Celý EQ blend. Nikdo nepozná, kde skončil jeden track a začal druhý.' }] },
 
     /* 2 */
-    dvaza: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 75); s.val('low2', -1); s.val('fader2', 0); s.decks[1].sync = true; }, steps: [
+    twodrops: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 75); s.val('low2', -1); s.val('fader2', 0); s.decks[1].sync = true; }, steps: [
       { t: 'Pusť levý track. Dneska dva drop swapy po sobě.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad B.', hl: ['R.pad2'], ...startAt(81, 17, 1) },
       { t: 'Zvedej fader 2 nahoru.', hl: ['fader2'], count: s => 97 - s.bar(0), ok: s => s.get('fader2') > .9 },
@@ -52,7 +52,7 @@
       { t: 'Na nule: LOW 1 na střed a fader 2 dolů!', sub: 'Levá LOW 1, pravá fader 2.', hl: ['low1', 'fader2'], ...onBar(1, 65, s => s.get('fader2') < .1 && s.get('low1') > -.25), say: 'Tam a zpátky. Tohle už je kus setu.' }] },
 
     /* 3 */
-    troj: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 93); s.val('low2', -1); s.decks[1].sync = true; }, steps: [
+    tripleswap: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 93); s.val('low2', -1); s.decks[1].sync = true; }, steps: [
       { t: 'Uber TRIM 1 i TRIM 2 kousek doleva.', sub: 'Dva dropy jsou nahlas.', hl: ['trim1', 'trim2'], ok: s => s.get('trim1') < -.08 && s.get('trim2') < -.08 },
       { t: 'Pusť levý track.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad C.', sub: 'Oba dropy naráz. Basa zatím jen z A.', hl: ['R.pad3'], ...startAt(97, 33, 2) },
@@ -61,7 +61,7 @@
       { t: 'Na nule střih: fader 1 dolů a LOW 2 na střed!', sub: 'Levá fader 1, pravá LOW 2.', hl: ['fader1', 'low2'], ...onBar(0, 121, bDrop), say: 'Double drop, dvě předání basy a čistý střih.' }] },
 
     /* 4 */
-    filtrswap: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 75); s.val('low2', -1); s.val('fader2', 0); s.decks[1].sync = true; }, steps: [
+    filterswap: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 75); s.val('low2', -1); s.val('fader2', 0); s.decks[1].sync = true; }, steps: [
       { t: 'Pusť levý track. Jde do build-upu.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad B.', hl: ['R.pad2'], ...startAt(81, 17, 1) },
       { t: 'Zvedej fader 2 nahoru.', sub: 'Máš na to 8 taktů.', hl: ['fader2'], count: s => 89 - s.bar(0), ok: s => s.get('fader2') > .9 },
@@ -83,7 +83,7 @@
       { t: 'Hned fader 1 dolů!', hl: ['fader1'], ok: s => s.get('fader1') < .1, tick: () => since() > 4 ? { fail: 'Loop hrál přes drop moc dlouho.' } : null, say: 'Loop roll do cizího dropu. Tohle lidi slyší.' }] },
 
     /* 6 */
-    vrstva: { anchor: 129, setup(s) { s.decks[0].p0 = s.at(0, 109); s.val('low2', -1); s.val('fader2', 0); s.decks[1].sync = true; }, steps: [
+    layer: { anchor: 129, setup(s) { s.decks[0].p0 = s.at(0, 109); s.val('low2', -1); s.val('fader2', 0); s.decks[1].sync = true; }, steps: [
       { t: 'Pusť levý track. Intro z B si dneska natáhneš.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad A.', sub: 'A má ještě 16 taktů dropu.', hl: ['R.pad1'], ...startAt(113, 1, 0) },
       { t: 'Zvedej fader 2 nahoru. LOW 2 nech dole.', hl: ['fader2'], count: s => 121 - s.bar(0), ok: s => s.get('fader2') > .9 },
@@ -98,7 +98,7 @@
       { t: 'Počkej si na drop.', hl: [], count: s => 33 - s.bar(1), ok: s => s.bar(1) >= 33.5, say: 'Intro trvalo tak dlouho, jak bylo potřeba. Drop přišel na frázi.' }] },
 
     /* 7 */
-    strihy: { anchor: 33, setup(s) { s.decks[0].p0 = s.at(0, 29); s.val('xf', -1); s.decks[1].sync = true; }, steps: [
+    cuts: { anchor: 33, setup(s) { s.decks[0].p0 = s.at(0, 29); s.val('xf', -1); s.decks[1].sync = true; }, steps: [
       { t: 'Pusť levý track.', sub: 'Crossfader je úplně vlevo, takže B zatím neuslyšíš.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad C.', sub: 'Oba dropy poběží vedle sebe.', hl: ['R.pad3'], ...startAt(33, 33, 2) },
       { t: 'Na nule crossfader úplně doprava.', sub: 'Rychlým pohybem, ne pomalu.', hl: ['xf'], ...onBar(0, 37, s => s.get('xf') > .9, 'B!', .5, .5) },
@@ -109,7 +109,7 @@
       { t: 'Na nule: fader 1 dolů a crossfader na střed.', sub: 'Levá fader 1, pravá crossfader. Dvojklik ho vrátí na střed.', hl: ['fader1', 'xf'], ...onBar(0, 49, s => s.get('fader1') < .1 && Math.abs(s.get('xf')) < .15, 'Čisto.', .5, 1), say: 'Střihy crossfaderem na frázi. A po sobě máš uklizeno.' }] },
 
     /* 8 */
-    rychly: { anchor: 33, setup(s) { s.decks[0].p0 = s.at(0, 45); s.decks[1].sync = true; drop2Cue(s, 0); drop2Cue(s, 1); }, steps: [
+    quickmix: { anchor: 33, setup(s) { s.decks[0].p0 = s.at(0, 45); s.decks[1].sync = true; drop2Cue(s, 0); drop2Cue(s, 1); }, steps: [
       { t: 'Pusť levý track. Každých 16 taktů bude hrát něco jiného.', sub: 'Na padu G máš u obou tracků druhý drop.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad C.', hl: ['R.pad3'], ...startAt(49, 33, 2) },
       { t: 'Hned fader 1 dolů!', hl: ['fader1'], ok: s => s.get('fader1') < .1, tick: s => s.bar(1) > 35 ? { fail: 'Dvě basy moc dlouho. Fader musí dolů hned.' } : null },
@@ -125,7 +125,7 @@
       { t: 'Hned fader 1 dolů!', hl: ['fader1'], ok: s => s.get('fader1') < .1, say: 'Čtyři dropy za necelou minutu a půl. To je rychlý mix.' }] },
 
     /* 9 */
-    zpozdeni: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 81); s.val('fader2', .9); s.val('low2', -1); s.decks[1].sync = true; }, steps: [
+    late: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 81); s.val('fader2', .9); s.val('low2', -1); s.decks[1].sync = true; }, steps: [
       { t: 'Pusť levý track.', sub: 'B se pustí sám, ale schválně špatně.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'B je pozadu o 6 dob. Zapni vpravo BEAT JUMP.', sub: 'Do dropu máš 16 taktů.', hl: ['R.mode3'], enter: s => { const d = s.decks[1]; d.start(d.cues[1] + (s.decks[0].pos() - s.at(0, 81)) - 6 * BEAT); }, ok: s => s.decks[1].mode === 3 },
       { t: 'Doskoč to. Které dva pady dají dohromady 6 dob?', sub: 'Liché skáčou zpátky, sudé dopředu.', hl: [], count: s => 93 - s.bar(0),
@@ -134,7 +134,7 @@
       { t: 'Na nule: fader 1 dolů a LOW 2 na střed!', sub: 'Levá fader 1, pravá LOW 2.', hl: ['fader1', 'low2'], ...onBar(0, 97, bDrop), say: 'Chyba opravená a drop swap na čas. Venku nikdo nic neslyšel.' }] },
 
     /* 10 */
-    bezsync: { anchor: 129, setup(s) { s.decks[0].p0 = s.at(0, 121); s.decks[1].native = 172; s.val('low2', -1); s.val('fader2', 0); }, steps: [
+    nosync: { anchor: 129, setup(s) { s.decks[0].p0 = s.at(0, 121); s.decks[1].native = 172; s.val('low2', -1); s.val('fader2', 0); }, steps: [
       { t: 'SYNC dneska nezapínej. Dotáhni TEMPO vpravo na 174 BPM.', sub: 'Dokud B stojí, máš klid.', hl: ['R.tempo'], live: s => ({ v: (s.decks[1].bpm() - 174) / 3, txt: `${s.decks[1].bpm().toFixed(2)} BPM → chceš 174.00` }), ok: s => !s.decks[1].sync && Math.abs(s.decks[1].bpm() - 174) < .1, hold: .6 },
       { t: 'Pusť levý track.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad A.', hl: ['R.pad1'], count: s => 129 - s.bar(0),
@@ -146,7 +146,7 @@
       { t: 'Stahuj fader 1 dolů.', hl: ['fader1'], count: s => 161 - s.bar(0), ok: s => s.get('fader1') < .06, say: 'Celý transition bez SYNC.' }] },
 
     /* 11 */
-    zongler: { anchor: 33, setup(s) { s.decks[0].p0 = s.at(0, 41); s.val('fader2', 0); drop2Cue(s, 0); }, steps: [
+    juggler: { anchor: 33, setup(s) { s.decks[0].p0 = s.at(0, 41); s.val('fader2', 0); drop2Cue(s, 0); }, steps: [
       { t: 'Pusť levý track.', sub: 'Budeš skákat mezi prvním a druhým dropem. Pad C je první, pad G druhý.', hl: ['L.play'], check: 1,
         event(s, e) { if (e.d !== 0) return; if (e.k === 'hot') return { fail: 'Začni tlačítkem PLAY.' }; if (e.k === 'play' && s.decks[0].playing) { T = now(); return { ok: 'Počítej po osmi.' }; } } },
       { t: 'Na nule zmáčkni levý pad G.', ...jump(8, 6) },
@@ -155,7 +155,7 @@
       { t: 'Na nule pad C.', ...jump(24, 2), say: 'Dva dropy z jednoho tracku a ani jeden skok vedle.' }] },
 
     /* 12 */
-    zkouska: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 75); }, steps: [
+    exam: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 75); }, steps: [
       { t: 'Zkouška: drop swap bez nápovědy. Připrav B.', sub: 'Víš, co udělat.', hl: [], ok: s => s.get('low2') < -.85 && s.get('fader2') < .04 && s.decks[1].sync },
       { t: 'Pusť A.', hl: [], check: 1, ok: s => s.decks[0].playing },
       { t: 'Pusť B ve správnou chvíli.', sub: 'Oba dropy musí vyjít naráz.', ...startAt(81, 17, 1), hl: [], count: undefined },
@@ -166,51 +166,51 @@
   };
   Object.assign(MISSIONS, NEW);
 
-  const FIT = { dlouhy: [8, 31, 24], dvaza: [22, 0, 16], troj: [4, 32, 8], filtrswap: [22, 16, 16], roll: [6, 4, 16], strihy: [4, 24, 8], zpozdeni: [16, 8, 20], bezsync: [8, 31, 24], zkouska: [22, 16, 16] };
+  const FIT = { dlouhy: [8, 31, 24], twodrops: [22, 0, 16], tripleswap: [4, 32, 8], filterswap: [22, 16, 16], roll: [6, 4, 16], cuts: [4, 24, 8], late: [16, 8, 20], nosync: [8, 31, 24], exam: [22, 16, 16] };
   for (const id in NEW) fit(id, FIT[id]);
 
-  /* ---- lekce ---- */
+  /* ---- lessons ---- */
   const mis = m => ({ type: 'mission', m }), task = 'Projdi misi v simulátoru';
   const les = (id, name, goal, steps) => LESSONS.push({ id, name, goal, phase: 4, steps: steps.map(([h, p, m, why]) => ({ h, p, why, task, v: mis(m) })) });
   les('dlouhemixy', 'Dlouhé mixy', 'Udržíš dva tracky pohromadě celé minuty.', [
     ['Blend od začátku do konce', 'Výšky, basy, středy. Každých 8 taktů jedna výměna.', 'dlouhy', 'Sedne na liquid a melodické tracky. Vždycky jedna ruka bere z A a druhá přidává do B.'],
-    ['Tam a zpátky', 'Dva drop swapy po sobě. Mezi nimi připravíš A znovu.', 'dvaza', 'Po prvním swapu se role otočí. SYNC, LOW i fader teď řešíš na levé straně.'],
-    ['Celé bez SYNC', 'Nejdřív tempo, pak fráze, pak doby.', 'bezsync', 'Tempo nastav dřív, než B pustíš. Jogem pak jen dorovnáváš.']]);
+    ['Tam a zpátky', 'Dva drop swapy po sobě. Mezi nimi připravíš A znovu.', 'twodrops', 'Po prvním swapu se role otočí. SYNC, LOW i fader teď řešíš na levé straně.'],
+    ['Celé bez SYNC', 'Nejdřív tempo, pak fráze, pak doby.', 'nosync', 'Tempo nastav dřív, než B pustíš. Jogem pak jen dorovnáváš.']]);
   les('dropy2', 'Dropy pro pokročilé', 'Do dropu umíš přijít třemi způsoby.', [
-    ['Drop swap s filtrem', 'A se před dropem ztenčí, B pak udeří víc.', 'filtrswap', 'Filtr toč plynule. A vrať ho na střed, jinak ti zůstane pro příště.'],
+    ['Drop swap s filtrem', 'A se před dropem ztenčí, B pak udeří víc.', 'filterswap', 'Filtr toč plynule. A vrať ho na střed, jinak ti zůstane pro příště.'],
     ['Loop roll do dropu', 'Zkracuj loop na A a pusť drop z B.', 'roll', 'Zkracuj vždycky na první dobu. Jednou za set stačí.'],
-    ['Double drop až do konce', 'Dvě předání basy a střih.', 'troj', 'Basa hraje po celou dobu jen jedna.']]);
+    ['Double drop až do konce', 'Dvě předání basy a střih.', 'tripleswap', 'Basa hraje po celou dobu jen jedna.']]);
   les('padyaloopy', 'Loopy, pady, crossfader', 'Track si tvaruješ, jak potřebuješ.', [
-    ['Natáhni intro', 'Loop na B drží bicí, dokud nejsi na správné frázi.', 'vrstva', 'Loop dlouhý celé takty frázi neposune uprostřed taktu. Pouštěj ho hned po jedničce.'],
-    ['Skoky mezi dropy', 'Jeden track, dva dropy, čtyři skoky.', 'zongler', 'Pad udrží dobu, ale ne frázi. Tu hlídáš ty.'],
-    ['Střihy crossfaderem', 'Dva dropy a jeden posuvník.', 'strihy', 'Crossfader úplně na straně pustí jen jeden track, takže se basy nepotkají.']]);
+    ['Natáhni intro', 'Loop na B drží bicí, dokud nejsi na správné frázi.', 'layer', 'Loop dlouhý celé takty frázi neposune uprostřed taktu. Pouštěj ho hned po jedničce.'],
+    ['Skoky mezi dropy', 'Jeden track, dva dropy, čtyři skoky.', 'juggler', 'Pad udrží dobu, ale ne frázi. Tu hlídáš ty.'],
+    ['Střihy crossfaderem', 'Dva dropy a jeden posuvník.', 'cuts', 'Crossfader úplně na straně pustí jen jeden track, takže se basy nepotkají.']]);
   les('zkousky', 'Pod tlakem', 'Chybu opravíš a transition dáš i bez nápovědy.', [
-    ['Zachraň pozdní start', 'B je pozadu a drop se blíží.', 'zpozdeni', '6 dob jsou dva skoky: 4 a 2.'],
-    ['Rychlý mix', 'Každých 16 taktů jiný drop.', 'rychly', 'Na přípravu máš 22 vteřin. Zastavit, SYNC, fader.'],
-    ['Zkouška', 'Drop swap bez zvýraznění a bez odpočtu.', 'zkouska', 'Dívej se na čísla taktů ve waveformě.']]);
+    ['Zachraň pozdní start', 'B je pozadu a drop se blíží.', 'late', '6 dob jsou dva skoky: 4 a 2.'],
+    ['Rychlý mix', 'Každých 16 taktů jiný drop.', 'quickmix', 'Na přípravu máš 22 vteřin. Zastavit, SYNC, fader.'],
+    ['Zkouška', 'Drop swap bez zvýraznění a bez odpočtu.', 'exam', 'Dívej se na čísla taktů ve waveformě.']]);
 
   C.TAIL();
 
-  /* ---- cesta ---- */
+  /* ---- path ---- */
   const press = (q, ids, why) => ({ k: 'press', q, ids: [].concat(ids), why }), ch = (q, opts, why) => ({ k: 'choice', q, opts, why }), order = (q, items, why) => ({ k: 'order', q, items, why });
   const pairs = (...items) => ({ k: 'pairs', q: 'Spoj, co patří k sobě', items }), set = (q, goal, why, start) => ({ k: 'set', q, goal, why, start: start || {} }), m = (id, q) => ({ k: 'mission', m: id, q }), node = (id, name, ex) => ({ id, name, ex });
   window.PATH.push(
     { name: 'Dlouhé mixy', sub: 'Vydrž dva tracky pohromadě', les: 'dlouhemixy', nodes: [
       node('v1a', 'EQ blend', [order('Seřaď výměny v EQ blendu', ['Fader B nahoru', 'HI', 'LOW', 'MID', 'Fader A dolů'], 'Od nejméně rušivého pásma přes basy po středy.'), set('Prohoď výšky', { hi1: -1, hi2: 0 }, 'Levá ubírá, pravá vrací.', { hi1: 0, hi2: -1 }), ch('Kolik bas hraje během blendu?', ['Jedna', 'Dvě', 'Obě napůl'], 'I napůl stažené basy se tlučou.'), m('dlouhy', 'Celý EQ blend od začátku do konce')]),
-      node('v1b', 'Tam a zpátky', [ch('Po swapu hraje B. Na kterém decku zapneš SYNC?', ['Na tom, který přichází, tedy na A', 'Na B', 'Na žádném'], 'SYNC patří vždycky na příchozí track.'), order('Seřaď přípravu A po prvním swapu', ['Zastavit A', 'LOW 1 dolů', 'SYNC vlevo', 'Pad B vlevo'], 'Nejdřív ticho, pak nastavení, pak start.'), press('Zapni SYNC na levém decku', 'L.sync', 'Tentokrát vlevo.'), m('dvaza', 'Dva drop swapy po sobě')]),
-      node('v1c', 'Bez SYNC', [order('Seřaď ruční transition', ['Srovnat tempo', 'Pustit B na frázi', 'Dorovnat jogem', 'Zvednout fader', 'Prohodit basy'], 'Tempo, fráze, doby, a teprve pak ven.'), ch('B pomalu ujíždí dopředu. Co opravíš trvale?', ['TEMPO o kousek dolů v BPM', 'Jen popostrčím jogem', 'Stáhnu LOW'], 'Jog opraví polohu, TEMPO rychlost.'), press('Popostrč pravý track', 'R.jog', 'Za boční kroužek.'), m('bezsync', 'Celý transition bez SYNC')])] },
+      node('v1b', 'Tam a zpátky', [ch('Po swapu hraje B. Na kterém decku zapneš SYNC?', ['Na tom, který přichází, tedy na A', 'Na B', 'Na žádném'], 'SYNC patří vždycky na příchozí track.'), order('Seřaď přípravu A po prvním swapu', ['Zastavit A', 'LOW 1 dolů', 'SYNC vlevo', 'Pad B vlevo'], 'Nejdřív ticho, pak nastavení, pak start.'), press('Zapni SYNC na levém decku', 'L.sync', 'Tentokrát vlevo.'), m('twodrops', 'Dva drop swapy po sobě')]),
+      node('v1c', 'Bez SYNC', [order('Seřaď ruční transition', ['Srovnat tempo', 'Pustit B na frázi', 'Dorovnat jogem', 'Zvednout fader', 'Prohodit basy'], 'Tempo, fráze, doby, a teprve pak ven.'), ch('B pomalu ujíždí dopředu. Co opravíš trvale?', ['TEMPO o kousek dolů v BPM', 'Jen popostrčím jogem', 'Stáhnu LOW'], 'Jog opraví polohu, TEMPO rychlost.'), press('Popostrč pravý track', 'R.jog', 'Za boční kroužek.'), m('nosync', 'Celý transition bez SYNC')])] },
     { name: 'Dropy pro pokročilé', sub: 'Filtr, loop roll, double drop', les: 'dropy2', nodes: [
-      node('v2a', 'S filtrem', [set('CFX 1 doprava', { cfx1: .9 }, 'Basy a středy z A mizí.'), ch('Kdy vrátíš CFX na střed?', ['Až je A stažený', 'Uprostřed build-upu', 'Nikdy'], 'Zapomenutý filtr tě dožene v dalším transitionu.'), m('filtrswap', 'Ztenči A a udeř dropem z B')]),
+      node('v2a', 'S filtrem', [set('CFX 1 doprava', { cfx1: .9 }, 'Basy a středy z A mizí.'), ch('Kdy vrátíš CFX na střed?', ['Až je A stažený', 'Uprostřed build-upu', 'Nikdy'], 'Zapomenutý filtr tě dožene v dalším transitionu.'), m('filterswap', 'Ztenči A a udeř dropem z B')]),
       node('v2b', 'Loop roll', [press('Zapni vlevo loop', 'L.beat4', '4 doby.'), press('Zkrať ho na půlku', 'L.callL', 'Šipka doleva.'), order('Seřaď loop roll', ['Loop na 4 doby', 'Na 2 doby', 'Na 1 dobu', 'Drop z B a fader A dolů'], 'Zkracuje se, napětí roste.'), m('roll', 'Loop roll do dropu z B')]),
-      node('v2c', 'Až do konce', [order('Seřaď tenhle double drop', ['TRIM dolů', 'Oba dropy naráz', 'Basa do B', 'Basa zpátky do A', 'Střih na B'], 'Po osmi taktech jedna změna.'), set('Střih: A pryč, B dostane basu', { fader1: 0, low2: 0 }, 'Dvě ruce naráz.', { fader1: 1, low2: -1 }), m('troj', 'Double drop se dvěma předáními')])] },
+      node('v2c', 'Až do konce', [order('Seřaď tenhle double drop', ['TRIM dolů', 'Oba dropy naráz', 'Basa do B', 'Basa zpátky do A', 'Střih na B'], 'Po osmi taktech jedna změna.'), set('Střih: A pryč, B dostane basu', { fader1: 0, low2: 0 }, 'Dvě ruce naráz.', { fader1: 1, low2: -1 }), m('tripleswap', 'Double drop se dvěma předáními')])] },
     { name: 'Loopy a pady', sub: 'Tvaruj track za běhu', les: 'padyaloopy', nodes: [
-      node('v3a', 'Dlouhé intro', [ch('Proč na B loopuješ intro?', ['Aby drop vyšel na správnou frázi', 'Aby byl hlasitější', 'Kvůli key'], 'Loop přidá celé takty.'), press('Zapni vpravo loop', 'R.beat4', 'Loop na příchozím tracku.'), m('vrstva', 'Natáhni intro a pusť ho na frázi')]),
-      node('v3b', 'Skoky', [press('Zmáčkni vlevo pad G', 'L.pad7', 'Spodní řada, třetí zleva.'), press('Zmáčkni vlevo pad C', 'L.pad3', 'Horní řada, třetí zleva.'), ch('Zmáčkneš pad o dobu dřív. Co se stane?', ['Doby sedí, ale fráze je o dobu vedle', 'Nic', 'Track se zastaví'], 'Quantize drží dobu, ne takt.'), m('zongler', 'Skákej mezi dropy')]),
-      node('v3c', 'Crossfader', [press('Sáhni na crossfader', 'xf', 'Vodorovný posuvník dole uprostřed.'), ch('Crossfader úplně vlevo. Co hraje?', ['Jen A', 'Jen B', 'Oba'], 'Strana crossfaderu říká, koho slyšíš.'), m('strihy', 'Střihy na frázi')])] },
+      node('v3a', 'Dlouhé intro', [ch('Proč na B loopuješ intro?', ['Aby drop vyšel na správnou frázi', 'Aby byl hlasitější', 'Kvůli key'], 'Loop přidá celé takty.'), press('Zapni vpravo loop', 'R.beat4', 'Loop na příchozím tracku.'), m('layer', 'Natáhni intro a pusť ho na frázi')]),
+      node('v3b', 'Skoky', [press('Zmáčkni vlevo pad G', 'L.pad7', 'Spodní řada, třetí zleva.'), press('Zmáčkni vlevo pad C', 'L.pad3', 'Horní řada, třetí zleva.'), ch('Zmáčkneš pad o dobu dřív. Co se stane?', ['Doby sedí, ale fráze je o dobu vedle', 'Nic', 'Track se zastaví'], 'Quantize drží dobu, ne takt.'), m('juggler', 'Skákej mezi dropy')]),
+      node('v3c', 'Crossfader', [press('Sáhni na crossfader', 'xf', 'Vodorovný posuvník dole uprostřed.'), ch('Crossfader úplně vlevo. Co hraje?', ['Jen A', 'Jen B', 'Oba'], 'Strana crossfaderu říká, koho slyšíš.'), m('cuts', 'Střihy na frázi')])] },
     { name: 'Pod tlakem', sub: 'Rychlost, záchrana, zkouška', les: 'zkousky', nodes: [
-      node('v4a', 'Záchrana', [pairs(['Pad 2', '1 doba dopředu'], ['Pad 4', '2 doby dopředu'], ['Pad 6', '4 doby dopředu'], ['Pad 8', '8 dob dopředu']), press('Přepni pravé pady na BEAT JUMP', 'R.mode3', 'Tlačítko nad pady.'), m('zpozdeni', 'Oprav pozdní start před dropem')]),
-      node('v4b', 'Rychlý mix', [order('Seřaď přípravu dalšího dropu', ['Zastavit tichý deck', 'SYNC na něm', 'Fader nahoru', 'Pad na frázi', 'Druhý fader dolů'], 'Připravuje se potichu.'), ch('Proč před zvednutím faderu deck zastavíš?', ['Jinak ho lidi uslyší', 'Aby šetřil baterii', 'Není to potřeba'], 'Tichý deck pořád běží.'), m('rychly', 'Čtyři dropy rychle za sebou')]),
-      node('v4x', 'Zkouška', [m('zkouska', 'Drop swap bez nápovědy')])] }
+      node('v4a', 'Záchrana', [pairs(['Pad 2', '1 doba dopředu'], ['Pad 4', '2 doby dopředu'], ['Pad 6', '4 doby dopředu'], ['Pad 8', '8 dob dopředu']), press('Přepni pravé pady na BEAT JUMP', 'R.mode3', 'Tlačítko nad pady.'), m('late', 'Oprav pozdní start před dropem')]),
+      node('v4b', 'Rychlý mix', [order('Seřaď přípravu dalšího dropu', ['Zastavit tichý deck', 'SYNC na něm', 'Fader nahoru', 'Pad na frázi', 'Druhý fader dolů'], 'Připravuje se potichu.'), ch('Proč před zvednutím faderu deck zastavíš?', ['Jinak ho lidi uslyší', 'Aby šetřil baterii', 'Není to potřeba'], 'Tichý deck pořád běží.'), m('quickmix', 'Čtyři dropy rychle za sebou')]),
+      node('v4x', 'Zkouška', [m('exam', 'Drop swap bez nápovědy')])] }
   );
   window.PATHNODES = window.PATH.flatMap((u, i) => u.nodes.map(n => (n.unit = i, n)));
 })();

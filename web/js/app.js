@@ -1,11 +1,11 @@
-/* Navigace, lekce, vizuály a řízení misí. */
+/* Navigation, lessons, visuals and the mission runner. */
 (function () {
   'use strict';
   const { LESSONS, RECIPES, rec, MISSIONS, HELP, GLOSS, SOURCES, PHASES, WEEKS } = window.CONTENT, { h } = window.W, U = window.SimU;
   const rail = document.getElementById('rail'), main = document.getElementById('main');
-  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['sety', 'Stavba setu'], ['freestyle', 'Freestyle']], TOOLS = [['tahak', 'Tahák'], ['metronom', 'Metronom'], ['ovladani', 'Ovládání'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['nastaveni', 'Nastavení'], ['pomoc', 'Nefunguje to'], ['novinky', 'Co je nového']];
+  const MAIN = [['', 'Trénink'], ['controller', 'Můj pult'], ['songs', 'Moje songy'], ['sets', 'Stavba setu'], ['freestyle', 'Freestyle'], ['club', 'Můj klub']], TOOLS = [['cheatsheet', 'Tahák'], ['metronome', 'Metronom'], ['controls', 'Ovládání'], ['camelot', 'Camelot'], ['plan12', '12 týdnů'], ['glossary', 'Slovníček'], ['settings', 'Nastavení'], ['help', 'Nefunguje to'], ['news', 'Co je nového']];
 
-  /* ---- uložený postup ---- */
+  /* ---- saved progress ---- */
   const KEY = 'dnb-navod-1'; let S = { done: {}, step: {}, task: {}, checks: {} };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -14,24 +14,24 @@
   const go = r => { location.hash = r; };
   const btn = (t, c, f) => { const b = h('button', 'btn ' + (c || ''), t); b.onclick = f; return b; };
 
-  /* stejné tlačítko i na pultu, viz hands.js */
+  /* the same button on the controller too, see hands.js */
   const hw = (b, id, t) => { b.dataset.hw = id; b.dataset.hwt = t || { load1: 'LOAD 1', load2: 'LOAD 2', browse: 'stiskni knoflík' }[id]; return b; };
 
-  /* jedna hlasitost pro hudbu i zvuky cvičení */
+  /* one volume for music and exercise sounds */
   function volume() {
     const w = h('div', 'vol'), b = h('button', 'vol-b'), r = h('input'), n = h('span', 'vol-n'); r.type = 'range'; r.min = 0; r.max = 100; r.setAttribute('aria-label', 'Hlasitost'); let last = U.volume() || 35;
     const up = () => { const v = U.volume(); r.value = v; r.style.setProperty('--v', v + '%'); n.textContent = v; b.setAttribute('aria-label', v ? 'Ztlumit' : 'Zapnout zvuk'); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="${v ? (v > 50 ? 'M16 8q3 4 0 8M19 5q5 7 0 14' : 'M16 8q3 4 0 8') : 'M16 9l6 6M22 9l-6 6'}" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>`; };
     r.oninput = () => { U.volume(r.value); if (+r.value) last = +r.value; up(); }; b.onclick = () => { U.volume(U.volume() ? 0 : last); up(); }; up(); w.append(b, r, n); return w;
   }
   function drawRail(cur) {
-    rail.replaceChildren(); const home = h('a', 'brand', ''); home.href = '#'; home.setAttribute('aria-label', 'DJUOLINGO, trénink'); home.append(window.sloth('idle'), window.djLogo()); rail.append(home); const mu = h('ul', 'mainnav'); MAIN.forEach(([id, n]) => { const li = h('li'), a = h('a', (cur || '') === id ? 'cur' : '', n); a.href = '#' + id; if (id === 'pripojit' && window.FLXMIDI.state === 'on') a.append(h('em', 'dot on')); li.append(a); mu.append(li); }); rail.append(mu, h('h2', 'rail-h', 'Teorie'));
+    rail.replaceChildren(); const home = h('a', 'brand', ''); home.href = '#'; home.setAttribute('aria-label', 'DJUOLINGO, trénink'); home.append(window.sloth('idle'), window.djLogo()); rail.append(home); const mu = h('ul', 'mainnav'); MAIN.forEach(([id, n]) => { const li = h('li'), a = h('a', (cur || '') === id ? 'cur' : '', n); a.href = '#' + id; if (id === 'controller' && window.FLXMIDI.state === 'on') a.append(h('em', 'dot on')); if (id === 'club') a.append(window.CLUB.pill(window.REW.balance())); li.append(a); mu.append(li); }); rail.append(mu, h('h2', 'rail-h', 'Teorie'));
     const first = LESSONS.find(l => !S.done[l.id]), cl = LESSONS.find(l => l.id === cur), open = cl ? cl.phase : -1, box = h('div', 'groups');
-    PHASES.forEach(([n, w], p) => { const ls = LESSONS.filter(l => l.phase === p), d = h('details'), s = h('summary'); d.name = 'faze'; d.open = p === open; s.append(h('b', '', n), h('span', '', `${ls.filter(l => S.done[l.id]).length}/${ls.length}`)); s.title = w; d.append(s); const ol = h('ol');
+    PHASES.forEach(([n, w], p) => { const ls = LESSONS.filter(l => l.phase === p), d = h('details'), s = h('summary'); d.name = 'phase'; d.open = p === open; s.append(h('b', '', n), h('span', '', `${ls.filter(l => S.done[l.id]).length}/${ls.length}`)); s.title = w; d.append(s); const ol = h('ol');
       ls.forEach((l, i) => { const li = h('li'), a = h('a', (cur === l.id ? 'cur ' : '') + (S.done[l.id] ? 'done' : '')); a.href = `#${l.id}/${(S.done[l.id] ? 0 : S.step[l.id] || 0) + 1}`; a.append(h('i', '', S.done[l.id] ? '✓' : i + 1), h('span', '', l.name)); if (cur === l.id) a.setAttribute('aria-current', 'page'); li.append(a); ol.append(li); }); d.append(ol); box.append(d); }); rail.append(box);
-    const tb = h('details', 'tb'), ts = h('summary'); tb.name = 'faze'; tb.open = open < 0; ts.append(h('b', '', 'Pomůcky')); const ul = h('ul', 'tools'); tb.append(ts, ul); TOOLS.forEach(([id, n]) => { const li = h('li'), a = h('a', cur === id ? 'cur' : '', n); a.href = '#' + id; if (id === 'novinky' && window.NEWS.fresh()) a.append(h('em', 'dot on')); li.append(a); ul.append(li); }); box.append(tb); rail.append(window.NOTES.button('nt'), volume());
+    const tb = h('details', 'tb'), ts = h('summary'); tb.name = 'phase'; tb.open = open < 0; ts.append(h('b', '', 'Pomůcky')); const ul = h('ul', 'tools'); tb.append(ts, ul); TOOLS.forEach(([id, n]) => { const li = h('li'), a = h('a', cur === id ? 'cur' : '', n); a.href = '#' + id; if (id === 'news' && window.NEWS.fresh()) a.append(h('em', 'dot on')); li.append(a); ul.append(li); }); box.append(tb); rail.append(window.NOTES.button('nt'), volume());
   }
 
-  /* ---- vizuály ---- */
+  /* ---- visuals ---- */
   const V = {
     shot(host, v, done) {
       const f = h('div', 'shot'), box = h('div', 'shot-i'), im = new Image(); im.src = `img/${v.img}.jpg`; im.alt = 'Snímek z rekordboxu'; im.width = v.w; im.height = v.h; box.append(im); box.style.aspectRatio = `${v.w}/${v.h}`; f.style.maxWidth = (v.max || Math.min(1320, v.w * 1.75)) + 'px'; f.append(box);
@@ -69,7 +69,7 @@
     link(host, v) { host.append(btn(v.label, 'pri huge', () => go(v.to))); },
     plan(host, v) { if (v.pre) { const u = h('ul', 'pre'); v.pre.forEach(t => u.append(h('li', '', t))); host.append(u); } const d = h('div'); host.append(d); kill.push(window.W.plan(d, rec(v.id))); },
     cuemap(host) {
-      V.shot(host, { img: 'ctyri-cue', w: 784, h: 204, max: 1200 }, () => {}); const g = h('ul', 'cuemap');
+      V.shot(host, { img: 'four-cues', w: 784, h: 204, max: 1200 }, () => {}); const g = h('ul', 'cuemap');
       [['A', 'Začátek', 'První doba tracku. Odsud pouštíš.'], ['B', '16 taktů před dropem', 'Zkratka pro rychlý vstup.'], ['C', 'Drop', 'Ať vidíš, kam míříš.'], ['D', 'Začátek outra', 'Tady začni pouštět další track.']].forEach(([l, n, t], i) => { const li = h('li'), b = h('b', '', l); b.style.background = U.CUE_COL[i]; const x = h('div'); x.append(h('strong', '', n), h('span', '', t)); li.append(b, x); g.append(li); }); host.append(g);
     },
     phrases(host) {
@@ -80,10 +80,10 @@
     mission(host, v, done) { mission(host, MISSIONS[v.m], done); }
   };
 
-  /* ---- mise ---- */
-  /* s připojeným pultem vynechá rady pro myš a klávesnici */
+  /* ---- missions ---- */
+  /* with a controller connected, leave out tips for mouse and keyboard */
   const hands = s => window.FLXMIDI.state !== 'on' ? s : s.replace(/ \((klávesa )?X\)/g, '').split(/(?<=[.!?]) /).filter(x => !/myš|kláves|Dvojklik/i.test(x)).join(' ');
-  const taktu = n => n === 1 ? 'takt' : n < 5 ? 'takty' : 'taktů';
+  const barWord = n => n === 1 ? 'takt' : n < 5 ? 'takty' : 'taktů';
   function mission(host, M, done, opt = {}) {
     const bar = h('div', 'mis'), num = h('span', 'mis-n'), tx = h('div', 'mis-t'), t = h('b'), sub = h('span'), cnt = h('div', 'mis-c'), again = hw(btn('Znovu', '', () => restart()), 'load1'); tx.append(t, sub); bar.append(num, tx, cnt, again); const box = h('div'); host.append(bar, box); host.classList.add('has-sim'); bar.setAttribute('aria-live', 'polite');
     let i = 0, hold = 0, last = 0, snap = null, state = 'wait', finished = false;
@@ -100,16 +100,16 @@
     function ev(e) { if (state !== 'run') return; const s = M.steps[i]; if (s.event) res(s.event(sim, e)); }
     function tick() {
       const now = performance.now(), dt = Math.min(.3, (now - last) / 1000); last = now; if (state !== 'run') return; const s = M.steps[i];
-      if (s.count) { const c = s.count(sim); let a, b; if (!sim.decks[0].playing && !sim.decks[1].playing) { a = ''; b = 'Pauza'; } else if (c > 1) { a = Math.ceil(c - .001); b = taktu(a) + ' zbývá'; } else if (c > 0) { a = Math.ceil(c * 4 - .001); b = 'poslední takt'; } else { a = '0'; b = 'teď'; } cnt.innerHTML = ''; cnt.append(h('b', '', a), h('span', '', b)); cnt.classList.toggle('soon', c <= 1); }
+      if (s.count) { const c = s.count(sim); let a, b; if (!sim.decks[0].playing && !sim.decks[1].playing) { a = ''; b = 'Pauza'; } else if (c > 1) { a = Math.ceil(c - .001); b = barWord(a) + ' zbývá'; } else if (c > 0) { a = Math.ceil(c * 4 - .001); b = 'poslední takt'; } else { a = '0'; b = 'teď'; } cnt.innerHTML = ''; cnt.append(h('b', '', a), h('span', '', b)); cnt.classList.toggle('soon', c <= 1); }
       if (s.live) { const l = s.live(sim); cnt.innerHTML = ''; const m = h('div', 'needle'), p = h('i'); p.style.left = 50 + Math.max(-1, Math.min(1, l.v)) * 46 + '%'; m.append(p); cnt.append(m, h('span', '', l.txt)); cnt.classList.add('wide'); }
       if (s.tick) { const r = s.tick(sim); if (r) { res(r); return; } }
       if (s.late && sim.bar(0) > s.late + 1.5 && !s.ok(sim)) { fail('Moc pozdě. Tahle změna patří přesně na začátek fráze.'); return; }
       if (s.event && !s.ok) return; const ok = s.ok ? s.ok(sim) : sim.decks.some(d => d.playing); if (!ok) { hold = 0; return; } hold += dt; if (hold < (s.hold || 0)) return;
-      if (s.late) { const e = Math.round(s.late - (sim.bar(0))); next(e >= 2 ? `Fungovalo by to, ale bylo to o ${e} ${taktu(e)} brzo.` : 'Výborně, přesně na frázi.'); return; } next();
+      if (s.late) { const e = Math.round(s.late - (sim.bar(0))); next(e >= 2 ? `Fungovalo by to, ale bylo to o ${e} ${barWord(e)} brzo.` : 'Výborně, přesně na frázi.'); return; } next();
     }
   }
 
-  /* ---- stránky ---- */
+  /* ---- pages ---- */
   function lesson(l, n) {
     const st = l.steps[n], key = `${l.id}.${n}`, li = LESSONS.indexOf(l), last = n === l.steps.length - 1; S.step[l.id] = n; save();
     const wrap = h('div', 'les ' + (st.v.type === 'mission' ? 'm' : '')), side = h('section', 'txt'), vis = h('section', 'vis'), nav = h('footer', 'nav');
@@ -129,20 +129,21 @@
     home() { window.GAME.map(main); drawRail(''); },
     plan12() { const p = page('wide', 'Plán na 12 týdnů', 'Půl hodiny čtyřikrát týdně bohatě stačí. Když týden vynecháš, prostě pokračuj.'), g = h('div', 'weeks'), st = S.checks.weeks = S.checks.weeks || []; const R = [[0, 2], [2, 5], [5, 9], [9, 12]]; PHASES.slice(0, 4).forEach(([n], k) => { const c = h('section'); c.append(h('h2', '', n)); for (let i = R[k][0]; i < R[k][1]; i++) { const r = h('div', 'wk'), l = h('label'), x = h('input'); x.type = 'checkbox'; x.checked = !!st[i]; x.onchange = () => { st[i] = x.checked; save(); }; l.append(x, h('b', '', `Týden ${i + 1}`)); const a = h('a', '', WEEKS[i][0]); a.href = `#${WEEKS[i][1]}/1`; r.append(l, a); c.append(r); } g.append(c); }); p.append(g); drawRail('plan12'); },
     freestyle() { const f = window.PAGES.freestyle(() => { booted = true; }); kill.push(() => f.stop()); if (booted) f.sim.boot(); drawRail('freestyle'); },
-    simulator() { P.freestyle(); },
-    tahak(sub) {
-      const p = page('tah', 'Tahák'), tabs = h('div', 'tabs'), body = h('div'); p.append(tabs, body); const show = r => { clean(); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === r.id)); body.replaceChildren(h('p', 'lead', r.when)); const d = h('div'); body.append(d); kill.push(window.W.plan(d, r)); };
+    cheatsheet(sub) {
+      const p = page('cheat', 'Tahák'), tabs = h('div', 'tabs'), body = h('div'); p.append(tabs, body); const show = r => { clean(); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === r.id)); body.replaceChildren(h('p', 'lead', r.when)); const d = h('div'); body.append(d); kill.push(window.W.plan(d, r)); };
       RECIPES.forEach(r => { const b = btn(r.name, 'tab', () => show(r)); b.dataset.id = r.id; tabs.append(b); }); show(RECIPES.find(r => r.id === sub) || RECIPES[0]);
-      const u = h('ul', 'rules'); ['Pouštěj na první dobu fráze', 'Hraje jen jedna basa', 'SYNC na tracku, který přichází', 'Crossfader nech uprostřed'].forEach(t => u.append(h('li', '', t))); p.append(u); drawRail('tahak');
+      const u = h('ul', 'rules'); ['Pouštěj na první dobu fráze', 'Hraje jen jedna basa', 'SYNC na tracku, který přichází', 'Crossfader nech uprostřed'].forEach(t => u.append(h('li', '', t))); p.append(u); drawRail('cheatsheet');
     },
-    kolo() { const p = page('', 'Camelot wheel', 'Klikni na key tracku, který hraje. Uvidíš, co pustit po něm.'), d = h('div'); p.append(d); window.W.wheel(d); drawRail('kolo'); },
-    pomoc() { const p = page('', 'Nefunguje to', 'Klikni na problém a projdi seznam odshora.'), d = h('div', 'faq'); HELP.forEach(([q, a]) => { const e = h('details'); e.name = 'faq'; e.append(h('summary', '', q)); const o = h('ol'); a.forEach(x => o.append(h('li', '', x))); e.append(o); d.append(e); }); p.append(d); drawRail('pomoc'); },
-    slovnik() { const p = page('', 'Slovníček'), d = h('dl', 'gloss'); GLOSS.forEach(([a, b]) => { const x = h('div'); x.append(h('dt', '', a), h('dd', '', b)); d.append(x); }); const s = h('details', 'src'); s.append(h('summary', '', 'Z čeho návod vychází')); const u = h('ul'); SOURCES.forEach(([n, l]) => { const li = h('li'), a = h('a', '', n); a.href = l; a.target = '_blank'; a.rel = 'noopener'; li.append(a); u.append(li); }); s.append(u, h('p', '', 'Snímky jsou z rekordbox 7.3. Postup ovládání jsme v něm vyzkoušeli bez připojeného FLX4, funkce tlačítek na pultu jsou podle manuálu. Neoficiální fanouškovský návod, nesouvisí s AlphaTheta ani s Duolingo.')); p.append(d, s); drawRail('slovnik'); }
+    camelot() { const p = page('', 'Camelot wheel', 'Klikni na key tracku, který hraje. Uvidíš, co pustit po něm.'), d = h('div'); p.append(d); window.W.wheel(d); drawRail('camelot'); },
+    help() { const p = page('', 'Nefunguje to', 'Klikni na problém a projdi seznam odshora.'), d = h('div', 'faq'); HELP.forEach(([q, a]) => { const e = h('details'); e.name = 'faq'; e.append(h('summary', '', q)); const o = h('ol'); a.forEach(x => o.append(h('li', '', x))); e.append(o); d.append(e); }); p.append(d); drawRail('help'); },
+    glossary() { const p = page('', 'Slovníček'), d = h('dl', 'gloss'); GLOSS.forEach(([a, b]) => { const x = h('div'); x.append(h('dt', '', a), h('dd', '', b)); d.append(x); }); const s = h('details', 'src'); s.append(h('summary', '', 'Z čeho návod vychází')); const u = h('ul'); SOURCES.forEach(([n, l]) => { const li = h('li'), a = h('a', '', n); a.href = l; a.target = '_blank'; a.rel = 'noopener'; li.append(a); u.append(li); }); s.append(u, h('p', '', 'Snímky jsou z rekordbox 7.3. Postup ovládání jsme v něm vyzkoušeli bez připojeného FLX4, funkce tlačítek na pultu jsou podle manuálu. Neoficiální fanouškovský návod, nesouvisí s AlphaTheta ani s Duolingo.')); p.append(d, s); drawRail('glossary'); }
   };
-  P.hra = id => window.GAME.play(main, id); ['pripojit', 'songy', 'nastaveni'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); }); P.postup = P.nastaveni; ['sety', 'metronom', 'novinky', 'ovladani'].forEach(k => P[k] = id => { kill.push(window.PAGES[k](id)); drawRail(k); });
+  P.play = id => window.GAME.play(main, id); ['controller', 'songs', 'settings'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); }); ['sets', 'metronome', 'news', 'controls', 'club'].forEach(k => P[k] = id => { kill.push(window.PAGES[k](id)); drawRail(k); });
   window.APP = { hw, volume, S, save, btn, go, main, clean, mission, shot: V.shot };
-  function route() { clean(); document.body.classList.toggle('focus', /^#hra\//.test(location.hash)); const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); const l = LESSONS.find(x => x.id === a); if (l) lesson(l, Math.max(0, Math.min(l.steps.length - 1, (parseInt(b) || 1) - 1))); else (P[a] || P.home)(b); scrollTo(0, 0); }
+  /* links from versions before 1.7 */
+  const OLD = { pripojit: 'controller', songy: 'songs', sety: 'sets', tahak: 'cheatsheet', metronom: 'metronome', ovladani: 'controls', kolo: 'camelot', slovnik: 'glossary', nastaveni: 'settings', pomoc: 'help', novinky: 'news', postup: 'settings', hra: 'play', simulator: 'freestyle' };
+  function route() { const was = location.hash.slice(1).split('/'); if (OLD[was[0]]) { was[0] = OLD[was[0]]; location.replace('#' + was.join('/')); return; } clean(); document.body.classList.toggle('focus', /^#play\//.test(location.hash)); const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); const l = LESSONS.find(x => x.id === a); if (l) lesson(l, Math.max(0, Math.min(l.steps.length - 1, (parseInt(b) || 1) - 1))); else (P[a] || P.home)(b); scrollTo(0, 0); }
   addEventListener('hashchange', route);
   addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA/.test(e.target.tagName) || e.target.closest('svg')) return; const f = document.querySelector('.nav'); if (!f) return; if (e.key === 'ArrowRight') f.lastElementChild.click(); if (e.key === 'ArrowLeft') f.firstElementChild.click(); });
-  document.addEventListener('DOMContentLoaded', () => { document.getElementById('zip').remove(); window.FLXMIDI.stateFns.add(() => { const c = location.hash.slice(1).split('/')[0]; if (c !== 'hra') drawRail(c); if (!c) route(); }); route(); window.FLXMIDI.auto(); });
+  document.addEventListener('DOMContentLoaded', () => { document.getElementById('zip').remove(); window.FLXMIDI.stateFns.add(() => { const c = location.hash.slice(1).split('/')[0]; if (c !== 'play') drawRail(c); if (!c) route(); }); route(); window.FLXMIDI.auto(); });
 })();

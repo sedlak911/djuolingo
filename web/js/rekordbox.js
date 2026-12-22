@@ -1,4 +1,4 @@
-/* Kolekce z rekordboxu (File > Export Collection in xml format): BPM, grid, key a hot cues k songům se stejným souborem. */
+/* A rekordbox collection (File > Export Collection in xml format): BPM, grid, key and hot cues for songs with the same file name. */
 (function () {
   'use strict';
   const G = window.Songs, KEY = 'dj-rb', RB = window.RB = { list: [] }; try { RB.list = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
@@ -20,16 +20,16 @@
     if (t.key) s.key = t.key;
     if (t.g) {
       let bpm = t.g.bpm, d0 = t.g.at - (t.g.b - 1) * 60 / bpm; while (bpm < 120) bpm *= 2; while (bpm > 200) bpm /= 2; const bt = 60 / bpm, bar = bt * 4;
-      /* rekordbox a prohlížeč mohou MP3 číst o pár desítek ms jinak: posun se pozná z bicích */
+      /* rekordbox and the browser may read an MP3 a few tens of ms apart: the offset is found from the drums */
       if (Math.abs(bpm - s.bpm) < .12) { const q = (s.t0 - d0) / bt, f = (q - Math.round(q)) * bt; if (Math.abs(f) < .06) off = f; }
       d0 += off; let t0 = d0 - Math.round((d0 - s.t0) / bar) * bar; while (t0 < -.02) t0 += bar; s.bpm = Math.round(bpm * 100) / 100; s.t0 = Math.max(0, t0); await G.regrid(s);
     }
     const hot = {}, B = 240 / s.bpm, as = c => Math.round((c.at + off - s.t0) / B); t.c.forEach(c => { if (c.n >= 0) hot[c.n] = Math.max(0, c.at + off - s.t0); }); if (Object.keys(hot).length) s.hot = hot; else delete s.hot;
-    /* pojmenované cues řeknou i stavbu */
+    /* named cues also tell the structure */
     const total = Math.floor((s.dur - s.t0) / B), named = re => { const c = t.c.find(c => re.test(c.name)); return c ? as(c) : null; }, d1 = named(/^\s*(1(st|\.)?\s*)?drop\s*1?\s*$/i), d2 = named(/drop\s*2|2(nd|\.)?\s*drop/i), o = named(/outro|mix\s*out/i), i = named(/intro|mix\s*in/i); const w = { drop: d1 ?? s.drop, drop2: d2 ?? s.drop2, outro: o ?? s.outro, intro: i ?? s.intro ?? 0 }; if (w.drop2 != null && w.drop2 < w.drop + 4) w.drop2 = null; if (w.drop >= 1 && w.outro >= (w.drop2 || w.drop) + 4 && w.outro < total) { Object.assign(s, w); s.intro = Math.max(0, Math.min(s.intro, s.drop - 8)); }
     s.rb = true; s.off = off; await G.save(s); return true;
   };
-  /* export: XML, které rekordbox umí načíst. Co přišlo z rekordboxu (jména, memory cues, loopy, barvy), se vrací beze změny. */
+  /* export: XML that rekordbox can load. Whatever came from rekordbox (names, memory cues, loops, colours) goes back unchanged. */
   const esc = t => String(t).replace(/[\u0000-\u001f]/g, ' ').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), at = o => Object.entries(o).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
   const EXT = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/flac': 'flac', 'audio/x-flac': 'flac', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aiff': 'aiff', 'audio/x-aiff': 'aiff' };
   RB.file = s => s.file || `${s.name}.${EXT[s.blob.type] || 'mp3'}`;
@@ -43,8 +43,8 @@
       const tempo = t && s.rb && t.T ? t.T.map(q => [q.at, q.bpm, q.b]) : [[t0, s.bpm, 1]], i = p.lastIndexOf('/');
       out.push(`<TRACK${at({ TrackID: out.length + 1, Name: t && t.title || s.name, ...(t && t.x || {}), ...(!(t && t.x && t.x.Tonality) && s.key ? { Tonality: s.key } : {}), TotalTime: Math.round(s.dur), AverageBpm: s.bpm.toFixed(2), Location: 'file://localhost/' + p.replace(/^\//, '').split('/').map((q, k) => k ? encodeURIComponent(q) : encodeURIComponent(q).replace('%3A', ':')).join('/') })}>\n${tempo.map(([a, b, c]) => `<TEMPO${at({ Inizio: sec(a), Bpm: b.toFixed(2), Metro: '4/4', Battito: c })}/>`).concat(marks).join('\n')}\n</TRACK>`);
     });
-    return { n: out.length, xml: `<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS Version="1.0.0">\n<PRODUCT${at({ Name: 'DJUOLINGO', Version: window.VERZE, Company: '' })}/>\n<COLLECTION Entries="${out.length}">\n${out.join('\n')}\n</COLLECTION>\n<PLAYLISTS>\n<NODE Type="0" Name="ROOT" Count="1">\n<NODE Name="DJUOLINGO" Type="1" KeyType="0" Entries="${out.length}">\n${out.map((_, i) => `<TRACK Key="${i + 1}"/>`).join('\n')}\n</NODE>\n</NODE>\n</PLAYLISTS>\n</DJ_PLAYLISTS>\n` };
+    return { n: out.length, xml: `<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS Version="1.0.0">\n<PRODUCT${at({ Name: 'DJUOLINGO', Version: window.VERSION, Company: '' })}/>\n<COLLECTION Entries="${out.length}">\n${out.join('\n')}\n</COLLECTION>\n<PLAYLISTS>\n<NODE Type="0" Name="ROOT" Count="1">\n<NODE Name="DJUOLINGO" Type="1" KeyType="0" Entries="${out.length}">\n${out.map((_, i) => `<TRACK Key="${i + 1}"/>`).join('\n')}\n</NODE>\n</NODE>\n</PLAYLISTS>\n</DJ_PLAYLISTS>\n` };
   };
-  /* nejčastější složka, ať se songy dobře hledají */
+  /* the most common folder, so that songs are easy to find */
   RB.dir = () => { const c = {}; let b = ''; RB.list.forEach(t => { c[t.dir] = (c[t.dir] || 0) + 1; if (!b || c[t.dir] > c[b]) b = t.dir; }); return b.replace(/\//g, '\\'); };
 })();
