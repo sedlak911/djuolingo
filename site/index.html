@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJUOLINGO: learn to mix drum and bass</title>
+<meta name="description" content="Free interactive drum and bass mixing trainer for the DDJ-FLX4. Runs in Chrome or Edge, with or without a controller.">
+<link rel="icon" href="app/img/lenochod.svg">
+<link rel="stylesheet" href="app/css/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#0f2418;--deep:#0a1a11;--panel:#183524;--line:#37614a;--tx:#f2f9ee;--mut:#b3cbb6;--go:#ffd91a;--pri:#74d62f;--prid:#4c9a17;--a:#ff9a3d;--b:#6db4ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:600 18px/1.5 Nunito,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,60px)}h2{font-size:clamp(28px,3.4vw,42px)}h3{font-size:23px}
+p{margin:0}a{color:inherit}img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px;border-radius:6px}
+html[lang=en] [lang=cs],html[lang=cs] [lang=en]{display:none!important}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(5vw,18px)}
+header .w{display:flex;align-items:center;gap:12px;padding-block:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:25px;color:var(--pri);margin-right:auto}.logo img{width:44px}.logo i{font-style:normal;color:var(--b)}.logo i:first-of-type{color:var(--a)}
+.lang{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.lang button{font:inherit;font-size:16px;font-weight:800;color:var(--mut);background:none;border:0;min-height:44px;padding:0 14px;cursor:pointer}.lang button[aria-pressed=true]{background:var(--panel);color:var(--tx)}
+.btn{display:inline-block;text-decoration:none;font-weight:800;font-size:20px;padding:13px 28px;border-radius:16px;border:2px solid var(--line);border-bottom-width:5px;background:var(--panel)}
+.btn:hover{border-color:#5f8f73}.pri{background:var(--pri);border-color:var(--pri) var(--pri) var(--prid);color:#0c2106}.pri:hover{background:#86e541;border-color:#86e541 #86e541 var(--prid)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,60px);align-items:center;padding-block:clamp(24px,4vw,56px) clamp(48px,6vw,88px)}
+.hero p{font-size:21px;color:var(--mut);margin:20px 0 28px;max-width:32em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}.hero small{display:block;margin-top:18px;font-size:16px;color:var(--mut)}
+.scr{position:relative}.scr>img{border-radius:16px;border:2px solid var(--line);box-shadow:0 18px 0 -6px var(--deep)}
+.scr .sl{position:absolute;width:clamp(84px,12vw,150px);left:-34px;bottom:-34px;border:0;box-shadow:none}
+.lime{background:var(--pri);color:#0c2106}.lime .w{padding-block:clamp(36px,5vw,64px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:26px}.steps h3{margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,60px);align-items:center;padding-block:clamp(44px,6vw,84px)}
+.row+.row{padding-top:0}.row.r>.scr{order:2}.row.r{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.row p{margin-top:16px;color:var(--mut);font-size:20px}
+.dark{background:var(--deep)}.dark .w{padding-block:clamp(40px,5vw,72px)}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px;margin:28px 0 34px}.qs p{margin-top:6px;color:var(--mut)}
+footer{font-size:16px;color:var(--mut)}footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;padding-block:26px 34px}footer p{flex:1 1 380px}
+@media(max-width:820px){.hero,.row,.row.r{grid-template-columns:minmax(0,1fr)}.row.r>.scr{order:0}.steps,.qs{grid-template-columns:minmax(0,1fr);gap:24px}.scr .sl{left:auto;right:-6px}.btn{font-size:18px;padding:12px 22px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <div class="logo"><img src="app/img/lenochod.svg" alt="" width="44" height="44"><span><i>D</i><i>J</i>UOLINGO</span></div>
+  <div class="lang" role="group" aria-label="Language / Jazyk"><button id="l-en" type="button">EN</button><button id="l-cs" type="button">CZ</button></div>
+</div></header>
+
+<main>
+<section class="w hero">
+  <div>
+    <h1><span lang="en">Learn to mix drum and bass</span><span lang="cs">Nauč se mixovat drum and bass</span></h1>
+    <p><span lang="en">Short lessons, two decks in your browser and a sloth who tells you what each hand should do. Made for the DDJ-FLX4, but a mouse is enough to start.</span><span lang="cs">Krátké lekce, dva decky v prohlížeči a lenochod, který řekne, co má dělat která ruka. Dělané pro DDJ-FLX4, na začátek ale stačí myš.</span></p>
+    <div class="cta"><a class="btn pri" data-app href="app/START.html"><span lang="en">Start training</span><span lang="cs">Začít trénovat</span></a><a class="btn" data-zip href="https://github.com/sedlak911/djuolingo"><span lang="en">Download for offline</span><span lang="cs">Stáhnout offline verzi</span></a></div>
+    <small><span lang="en">Free, no account. Needs a computer with Chrome or Edge.</span><span lang="cs">Zdarma a bez účtu. Potřebuješ počítač s Chromem nebo Edgem.</span></small>
+  </div>
+  <div class="scr"><img lang="en" src="img/free-en.webp" width="1440" height="810" alt="Freestyle: two tracks and a drawing of the DDJ-FLX4"><img lang="cs" src="img/free-cs.webp" width="1440" height="810" alt="Freestyle: dva tracky a nákres DDJ-FLX4"><img class="sl" src="app/img/lenochod.svg" alt=""></div>
+</section>
+
+<section class="lime"><div class="w">
+  <h2><span lang="en">From the first beat to your own set</span><span lang="cs">Od první doby k vlastnímu setu</span></h2>
+  <div class="steps">
+    <div><h3><span lang="en">Hear the beat</span><span lang="cs">Slyš rytmus</span></h3><p><span lang="en">Beats, bars and phrases. You tap them out until you stop counting.</span><span lang="cs">Doby, takty a fráze. Vyťukáváš je, dokud nepřestaneš počítat.</span></p></div>
+    <div><h3><span lang="en">Do the transition</span><span lang="cs">Udělej transition</span></h3><p><span lang="en">Bass swap, drop swap, echo out. Never more than two moves at once.</span><span lang="cs">Bass swap, drop swap, echo out. Nikdy víc než dva pohyby naráz.</span></p></div>
+    <div><h3><span lang="en">Build a set</span><span lang="cs">Postav set</span></h3><p><span lang="en">Order tracks by key, energy and mood, then play them in Freestyle.</span><span lang="cs">Seřaď tracky podle tóniny, energie a nálady a zahraj si je ve Freestylu.</span></p></div>
+  </div>
+</div></section>
+
+<div class="w">
+<section class="row">
+  <div class="scr"><img lang="en" src="img/home-en.webp" width="1440" height="810" loading="lazy" alt="The training path with lessons"><img lang="cs" src="img/home-cs.webp" width="1440" height="810" loading="lazy" alt="Cesta tréninku s lekcemi"></div>
+  <div><h2><span lang="en">You always know what's next</span><span lang="cs">Vždycky víš, co dál</span></h2><p><span lang="en">One path, one exercise at a time. Miss a few days and you pick up where you left off.</span><span lang="cs">Jedna cesta, vždy jedno cvičení. Když pár dní vynecháš, navážeš tam, kde jsi skončil.</span></p></div>
+</section>
+<section class="row r">
+  <div class="scr"><img lang="en" src="img/songy-en.webp" width="1440" height="810" loading="lazy" alt="My songs"><img lang="cs" src="img/songy-cs.webp" width="1440" height="810" loading="lazy" alt="Moje songy"></div>
+  <div><h2><span lang="en">Your music works too</span><span lang="cs">Jde to i s tvojí hudbou</span></h2><p><span lang="en">Twelve practice tracks are included. Add your own songs, bring in cues from rekordbox and send new ones back.</span><span lang="cs">Dvanáct cvičných tracků je uvnitř. Přidej vlastní songy, načti cues z rekordboxu a nové pošli zpátky.</span></p></div>
+</section>
+</div>
+
+<section class="dark"><div class="w">
+  <h2><span lang="en">Good to know</span><span lang="cs">Co se hodí vědět</span></h2>
+  <div class="qs">
+    <div><h3><span lang="en">How do I connect the controller?</span><span lang="cs">Jak připojím pult?</span></h3><p><span lang="en">Plug it in over USB, close rekordbox, open My controller and click Connect.</span><span lang="cs">Zapoj ho přes USB, zavři rekordbox, otevři Můj pult a klikni na Připojit.</span></p></div>
+    <div><h3><span lang="en">What if it isn't an FLX4?</span><span lang="cs">A když to není FLX4?</span></h3><p><span lang="en">Nine other controllers work experimentally. The app can learn the rest from you.</span><span lang="cs">Devět dalších pultů funguje zkušebně. Ostatní se appka naučí od tebe.</span></p></div>
+    <div><h3><span lang="en">Where does my music go?</span><span lang="cs">Kam jde moje hudba?</span></h3><p><span lang="en">Nowhere. Songs and progress stay in your browser on this computer.</span><span lang="cs">Nikam. Songy i postup zůstanou v prohlížeči v tomhle počítači.</span></p></div>
+    <div><h3><span lang="en">I already train offline</span><span lang="cs">Už trénuju offline</span></h3><p><span lang="en">The web version starts from zero. Move your progress in Settings.</span><span lang="cs">Webová verze začíná od nuly. Postup přeneseš v Nastavení.</span></p></div>
+  </div>
+  <a class="btn pri" data-app href="app/START.html"><span lang="en">Start training</span><span lang="cs">Začít trénovat</span></a>
+</div></section>
+</main>
+
+<footer><div class="w"><p><span lang="en">An unofficial fan-made project, not affiliated with AlphaTheta or Duolingo.</span><span lang="cs">Neoficiální fanouškovský projekt, nesouvisí s AlphaTheta ani s Duolingo.</span></p><a href="https://github.com/sedlak911/djuolingo"><span lang="en">Code on GitHub</span><span lang="cs">Kód na GitHubu</span></a></div></footer>
+
+<script>
+// Jazyk se sdílí s appkou přes klíč dj-lang. Bez volby rozhodne prohlížeč.
+{
+  const get = () => { try { return localStorage.getItem('dj-lang'); } catch (e) { return null; } }, put = l => { try { localStorage.setItem('dj-lang', l); } catch (e) {} };
+  const show = l => { document.documentElement.lang = l; for (const x of ['en', 'cs']) document.getElementById('l-' + x).setAttribute('aria-pressed', x === l); document.title = l === 'cs' ? 'DJUOLINGO: nauč se mixovat drum and bass' : 'DJUOLINGO: learn to mix drum and bass'; };
+  show(get() || (/^(cs|sk)/i.test(navigator.language) ? 'cs' : 'en'));
+  for (const x of ['en', 'cs']) document.getElementById('l-' + x).onclick = () => { put(x); show(x); };
+  for (const a of document.querySelectorAll('[data-app]')) a.addEventListener('click', () => { if (!get()) put(document.documentElement.lang); });
+}
+</script>
+</body>
+</html>
