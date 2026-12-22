@@ -107,6 +107,8 @@
       ['trim', 'hi', 'mid', 'low', 'cfx'].forEach(k => [1, 2].forEach(n => this.val(k + n, 0))); this.val('fader1', 1); this.val('fader2', 1); this.val('xf', 0); this.val('L.tempo', 0); this.val('R.tempo', 0); this.fx = { on: false, ch: 0, beats: 1 }; this.setFx();
       this.stdCues(); if (this.setup) this.setup(this);
     }
+    /* jiný track do decku */
+    put(i, track, cues) { const d = this.decks[i]; if (d.playing) d.play(); d.kill(); d.track = track; d.p0 = d.cue = d.tempo = d.turn = 0; d.loop = null; d.native = 174; d.cues = { ...cues }; this.hw.set((i ? 'R' : 'L') + '.tempo', 0); this.log({ k: 'load', d: i }); }
     stdCues(which = [0, 1]) { which.forEach(i => this.decks[i].cues = { ...this.decks[i].track.cues }); }
     /* Mise počítají v taktech cvičného tracku. Tady se přepočtou na skutečný song. */
     real(i, b) { const m = this.decks[i].track.m; return { 1: 1, 17: Math.max(1, m.drop - 15), 33: m.drop + 1, 97: m.drop2 + 1, 129: m.outro + 1, 161: m.total + 1 }[b]; }

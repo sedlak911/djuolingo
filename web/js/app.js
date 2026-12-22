@@ -3,7 +3,7 @@
   'use strict';
   const { LESSONS, RECIPES, rec, MISSIONS, HELP, GLOSS, SOURCES, PHASES, WEEKS } = window.CONTENT, { h } = window.W, U = window.SimU;
   const rail = document.getElementById('rail'), main = document.getElementById('main');
-  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['simulator', 'Simulátor']], TOOLS = [['tahak', 'Tahák'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['postup', 'Přenést postup'], ['pomoc', 'Nefunguje to']];
+  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['freestyle', 'Freestyle']], TOOLS = [['tahak', 'Tahák'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['postup', 'Přenést postup'], ['pomoc', 'Nefunguje to']];
 
   /* ---- uložený postup ---- */
   const KEY = 'dnb-navod-1'; let S = { done: {}, step: {}, task: {}, checks: {} };
@@ -128,10 +128,8 @@
   const P = {
     home() { window.GAME.map(main); drawRail(''); },
     plan12() { const p = page('wide', 'Plán na 12 týdnů', 'Půl hodiny čtyřikrát týdně bohatě stačí. Když týden vynecháš, prostě pokračuj.'), g = h('div', 'weeks'), st = S.checks.weeks = S.checks.weeks || []; const R = [[0, 2], [2, 5], [5, 9], [9, 12]]; PHASES.forEach(([n], k) => { const c = h('section'); c.append(h('h2', '', n)); for (let i = R[k][0]; i < R[k][1]; i++) { const r = h('div', 'wk'), l = h('label'), x = h('input'); x.type = 'checkbox'; x.checked = !!st[i]; x.onchange = () => { st[i] = x.checked; save(); }; l.append(x, h('b', '', `Týden ${i + 1}`)); const a = h('a', '', WEEKS[i][0]); a.href = `#${WEEKS[i][1]}/1`; r.append(l, a); c.append(r); } g.append(c); }); p.append(g); drawRail('plan12'); },
-    simulator() {
-      const w = h('div', 'free'), hd = h('div', 'free-h'); hd.append(h('h1', '', 'Simulátor')); const k = h('p', 'keys'); [['Q', 'P', 'play vlevo / vpravo'], ['W', 'O', 'SYNC'], ['1–4', '7–0', 'hot cues'], ['X', '', 'prohodit basy'], [',', '.', 'přibrzdit / popohnat B']].forEach(([a, b, t]) => { const s = h('span'); s.append(h('kbd', '', a)); if (b) s.append(h('kbd', '', b)); s.append(t); k.append(s); }); const rs = hw(btn('Vrátit na začátek', '', () => sim.ready && sim.reset()), 'load1'); hd.append(k, rs); const b = h('div'); w.append(hd, b); main.replaceChildren(w);
-      const sim = new window.Sim(b, { onReady() { booted = true; } }); kill.push(() => sim.destroy()); if (booted) sim.boot(); drawRail('simulator');
-    },
+    freestyle() { const f = window.PAGES.freestyle(() => { booted = true; }); kill.push(() => f.stop()); if (booted) f.sim.boot(); drawRail('freestyle'); },
+    simulator() { P.freestyle(); },
     tahak(sub) {
       const p = page('tah', 'Tahák'), tabs = h('div', 'tabs'), body = h('div'); p.append(tabs, body); const show = r => { clean(); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === r.id)); body.replaceChildren(h('p', 'lead', r.when)); const d = h('div'); body.append(d); kill.push(window.W.plan(d, r)); };
       RECIPES.forEach(r => { const b = btn(r.name, 'tab', () => show(r)); b.dataset.id = r.id; tabs.append(b); }); show(RECIPES.find(r => r.id === sub) || RECIPES[0]);

@@ -136,7 +136,7 @@
       { h: 'Osm cues místo čtyř', p: 'A až D už máš. Přidej druhou řadu.', why: 'Spodní řada je zase jen doporučení. Důležité je mít ji v každém tracku stejně.', v: cards([['E: breakdown', 'Kam skočit, když chceš zklidnit'], ['F: 16 před druhým dropem', 'Vstup rovnou do druhé půlky'], ['G: druhý drop', 'Bývá jiný než první'], ['H: záchranný loop', '4 doby čistých bicích']]) },
       { h: 'Oprav se skokem', p: 'BEAT JUMP posune track o přesný počet dob a rytmus neztratí.', task: SIM, v: mis('skok') },
       { h: 'Zkrať track', p: 'Z konce prvního dropu skoč padem F rovnou před druhý drop. Vynecháš celý breakdown.', why: 'Skákej vždycky na první dobu fráze a se zapnutým Q. Když se bojíš, že to bude slyšet, dej na poslední takt echo.', v: deck(['L.pad6'], 'Pad F = 16 taktů před druhým dropem.') },
-      { h: 'Hraj na pady', p: 'Dej cues na kick, snare a vokál a vyťukej vlastní rytmus.', why: 'Říká se tomu cue drumming. Začni v intru, kde hraje jen pár zvuků, a drž se jednoduchého: kick na 1, snare na 2 a 4. Zkus to v Simulátoru.', v: { type: 'link', to: 'simulator', label: 'Otevřít Simulátor' } }] },
+      { h: 'Hraj na pady', p: 'Dej cues na kick, snare a vokál a vyťukej vlastní rytmus.', why: 'Říká se tomu cue drumming. Začni v intru, kde hraje jen pár zvuků, a drž se jednoduchého: kick na 1, snare na 2 a 4. Zkus to ve Freestyle.', v: { type: 'link', to: 'freestyle', label: 'Otevřít Freestyle' } }] },
 
     { id: 'usi', name: 'Mixování ušima', goal: 'Poznáš, který track utíká.', steps: [
       { h: 'Kdo je napřed?', p: 'A hraje vlevo, B vpravo. Dej si sluchátka.', task: 'Uhodni čtyřikrát správně', v: { type: 'widget', name: 'drift' } },
