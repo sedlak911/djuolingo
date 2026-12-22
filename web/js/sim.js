@@ -101,6 +101,8 @@
         [c.in, c.low, c.low2, c.mid, c.hi, c.lp, c.hp, c.an, c.fd, c.xf, this.out].reduce((a, b) => (a.connect(b), b)); c.xf.connect(c.send); c.send.connect(this.dl); c.arr = new Float32Array(512); return c;
       });
     }
+    /* samotný mixážák bez obrazovky, pro ukázky */
+    static mixer() { audio(); const x = Object.create(Sim.prototype); x.hw = { set() {} }; x.fx = { on: false, ch: 0, beats: 1 }; x.now = {}; x.graph(); x.setFx(); return x; }
     reset() {
       if (this.decks) this.decks.forEach(d => d.kill());
       this.decks = [0, 1].map(i => new Deck(this, i)); this.swapped = []; [0, 1].forEach(i => { const o = this.own[i], fit = o && (!this.opt.fit || this.opt.fit(o.m, i)); if (o && !fit) this.swapped.push(o.title); this.decks[i].track = fit ? o : i ? this.tr.B : this.tr.A; }); this.master = 0; this.shift = {}; this.events = [];
