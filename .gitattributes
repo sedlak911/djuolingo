@@ -1,0 +1,4 @@
+* text=auto
+*.jpg binary
+*.mp3 binary
+web/PRECTI.txt text eol=crlf
