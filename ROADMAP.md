@@ -33,6 +33,10 @@
 - export ověřený v rekordboxu 7.3.0, návod upřesněný: import smaže staré hot cues a u songu, který v kolekci už je, se rekordbox ptá
 - angličtina bez zbytků češtiny; test hledá české texty přímo v kódu, na stránkách i v oknech po kliknutí
 
+## 1.6.2 (hotovo)
+- web na GitHub Pages: úvodní stránka, appka v prohlížeči a ZIP
+- Feedback otevře nový issue na GitHubu s předvyplněným textem, kopírování a soubor zůstaly
+
 ## Nápady na dál
 - opravit mapování pultů podle toho, kdo je vyzkouší
 - export do rekordboxu: upozornit na hot cues, které přibyly v rekordboxu a DJUOLINGO je nezná

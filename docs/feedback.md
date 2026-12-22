@@ -24,6 +24,7 @@
 | autor | nápověda, jak appku ovládat jen pultem | 1.6 |
 | autor | verze 1.6 legendární jako CS 1.6 | 1.6: vtip v Co je nového |
 | autor | v anglické verzi zůstala čeština (šedý text ve Feedbacku, návod k exportu) | 1.6.1: doplněno, test čte zdrojáky i obrazovku |
+| autor | web a Feedback jako odkaz na nový issue | 1.6.2 |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky
