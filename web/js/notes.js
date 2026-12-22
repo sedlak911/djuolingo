@@ -5,7 +5,7 @@
   N.get = () => { try { return localStorage.getItem(KEY) || mem; } catch (e) { return mem; } };
   N.set = t => { mem = t; try { localStorage.setItem(KEY, t); } catch (e) {} if (ta && ta.value !== t) ta.value = t; };
   const say = t => { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => { msg.textContent = ''; }, 4000); };
-  const text = () => { const b = (navigator.userAgent.match(/(Edg|OPR|Firefox|Chrome)\/\d+/) || ['jiný prohlížeč'])[0].replace('Edg/', 'Edge/').replace('/', ' '); return `DJUOLINGO v${window.VERZE}, ${b}, FLX4 ${window.FLXMIDI.state === 'on' ? 'připojený' : 'nepřipojený'}\n\n${N.get().trim()}\n`; };
+  const text = () => { const b = (navigator.userAgent.match(/(Edg|OPR|Firefox|Chrome)\/\d+/) || [window.T('jiný prohlížeč')])[0].replace('Edg/', 'Edge/').replace('/', ' '); return `DJUOLINGO v${window.VERZE}, ${b}, FLX4 ${window.T(window.FLXMIDI.state === 'on' ? 'připojený' : 'nepřipojený')}\n\n${N.get().trim()}\n`; };
   async function copy() { const t = text(); try { await navigator.clipboard.writeText(t); } catch (e) { const x = h('textarea'); x.value = t; box.append(x); x.select(); const ok = document.execCommand('copy'); x.remove(); if (!ok) { say('Nešlo to, ulož je do souboru.'); return; } } say('Zkopírováno, vlož to do zprávy.'); }
   function save() { const a = h('a'); a.href = URL.createObjectURL(new Blob([text().replace(/\n/g, '\r\n')], { type: 'text/plain' })); a.download = `DJUOLINGO feedback v${window.VERZE}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say('Uloženo do Stažených souborů.'); }
   function build() {

@@ -23,9 +23,15 @@
 | autor | appka má reagovat i na jiné pulty, stačí nejpoužívanější, na obrázku zůstane FLX4 | 1.6: devět zkušebně, ostatní se naučí |
 | autor | nápověda, jak appku ovládat jen pultem | 1.6 |
 | autor | verze 1.6 legendární jako CS 1.6 | 1.6: vtip v Co je nového |
+| autor | v anglické verzi zůstala čeština (šedý text ve Feedbacku, návod k exportu) | 1.6.1: doplněno, test čte zdrojáky i obrazovku |
+
+## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
+- hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky
+- názvy v menu a nastavení odpovídají návodu
+- song, který v kolekci už je: rekordbox se zeptá, po Yes smaže všechny jeho hot cues a dá tam ty z XML
+- nezkoušeno: memory cues, tónina, víc songů naráz
 
 ## Neověřeno na skutečném zařízení
 - celý Freestyle a nové ukázky na pravém FLX4
 - XML z Kevinova rekordboxu (testy používají vyrobený soubor)
-- import vyexportovaného XML do opravdového rekordboxu
 - všech devět dalších pultů; směr TEMPO u Hercules a Numarku je odhad, citlivost jogů u většiny taky

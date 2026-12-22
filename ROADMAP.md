@@ -21,7 +21,7 @@
 - víc cvičení na stavbu setu: různá zadání, sady tracků a cíle
 - pestřejší typy cvičení, ať to není monotónní
 - další cvičné tracky, volitelné balíčky k přidání
-- export do rekordboxu (XML s hot cues, gridem a BPM); Kevin ho ověří na jednom songu
+- export do rekordboxu (XML s hot cues, gridem a BPM)
 - Freestyle na dlouhé sessions: návrhy dalších tracků, výměna návrhu, nahrávání setu
 - jiné pulty: devět nejpoužívanějších zkušebně, ostatní se appka naučí; na obrázku zůstává FLX4
 - nápověda, jak appku ovládat jen pultem
@@ -29,6 +29,10 @@
 - changelog v appce
 - autoři: autor Dominik, Claude, hlavní tester Kevin, guru Jimmy
 
+## 1.6.1 (hotovo)
+- export ověřený v rekordboxu 7.3.0, návod upřesněný: import smaže staré hot cues a u songu, který v kolekci už je, se rekordbox ptá
+- angličtina bez zbytků češtiny; test hledá české texty přímo v kódu, na stránkách i v oknech po kliknutí
+
 ## Nápady na dál
 - opravit mapování pultů podle toho, kdo je vyzkouší
-- export do rekordboxu doladit podle toho, co Kevin zjistí
+- export do rekordboxu: upozornit na hot cues, které přibyly v rekordboxu a DJUOLINGO je nezná

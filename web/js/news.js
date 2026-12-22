@@ -3,6 +3,7 @@
   'use strict';
   const { h } = window.W, A = window.APP;
   const LOG = [
+    ['1.6.1', 'Export vyzkoušený', ['Export do rekordboxu je ověřený v rekordboxu 7.3', 'Návod u exportu říká, co import udělá se starými hot cues', 'Angličtina bez zbytků češtiny']],
     ['1.6', 'Víc obsahu', ['Hudební základy: metronom, doby, takty a ťukání do rytmu', 'Stavba setu: 15 úkolů a náhodné sety', '15 nových misí a 4 nové taháky', '8 nových typů cvičení a Namíchaný trénink', '6 nových cvičných tracků', 'Vlastní songy: vyber si taháky, vypni cvičné tracky, které nahradíš', 'Kontrola songu umí začít až o 32 taktů dřív', 'Jiné pulty: 9 dalších zkušebně, ostatní se appka naučí', 'Nápověda, jak ovládat všechno jen pultem', 'Appka mluví česky i anglicky, nový uživatel začíná v angličtině', 'Freestyle zvládne celý set: navrhuje další tracky, každý jde vyměnit, a umí ho nahrát', 'Export do rekordboxu: hot cues, grid a BPM', 'Poznámky se teď jmenují Feedback', 'Legendární jako ta druhá 1.6. Rush B, ale vždycky na první dobu!']],
     ['1.5', 'Freestyle a angličtina', ['Freestyle, sám nebo s průvodcem', 'Ukázky transitionů hrají', 'Průvodce značkami u vlastních songů', 'Cues, grid a BPM z rekordboxu', 'Nastavení a angličtina']],
     ['1.4', 'Dvě ruce stačí', ['V jednu chvíli děláš nejvýš dvě věci', 'Obrázek, co dělá která ruka']],

@@ -33,11 +33,11 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 
 Spouštěj je z kořene projektu.
 
-- `python tools/zip.py` zabalí `web/` do `DJUOLINGO-vX.Y.zip`, verzi bere z `web/js/version.js`. Před každým odesláním ji zvyš
+- `python tools/zip.py` zabalí `web/` do `google-drive-exports/DJUOLINGO-vX.Y.zip`, verzi bere z `web/js/version.js`. Před každým odesláním ji zvyš
 - `node tools/wav.js` a potom `python tools/mp3.py` znovu vyrobí cvičné MP3 (potřebuje `pip install lameenc mutagen`)
 - `node tools/test/run.mjs` otestuje jog, uložení a přenos postupu, ovládání bez myši a songy (potřebuje Node 22+ a Chrome)
 - `node tools/test/run.mjs u1a u4x` nechá robota projít vybrané lekce přes MIDI zprávy
 
-Testy posílají napodobené MIDI zprávy. Ostatní pulty než FLX4 a export do rekordboxu zatím nikdo nezkusil naostro.
+Testy posílají napodobené MIDI zprávy. Ostatní pulty než FLX4 zatím nikdo nezkusil naostro. Export je ověřený v rekordboxu 7.3.0.
 
 Neoficiální fanouškovský projekt, nesouvisí s AlphaTheta ani s Duolingo. Písma Barlow a Nunito mají licenci OFL (`web/css`).
