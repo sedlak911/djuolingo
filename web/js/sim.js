@@ -6,7 +6,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const bars = b => (b - 1) * BAR;                     // bar number b -> seconds
   const barTxt = p => { const n = Math.floor(p / BEAT + .02); return `${Math.floor(n / 4) + 1}.${n % 4 + 1}`; };
-  const PPS = 150, BPS = 150;                          // waveform samples per second
+  const PPS = 150, { BPS, analyse } = S;                          // waveform samples per second
 
   let AC;                                              // shared between instances
   let VOL = 35; try { const q = localStorage.getItem('dj-vol'); if (q !== null && isFinite(q)) VOL = +q; } catch (e) {}
@@ -14,24 +14,24 @@
   function audio() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR }); AC.vol = AC.createGain(); AC.vol.gain.value = gainOf(); AC.vol.connect(AC.destination); } return AC; }
   /* volume of the whole app, 0 to 100 */
   function volume(v) { if (v !== undefined) { VOL = clamp(+v, 0, 100); try { localStorage.setItem('dj-vol', VOL); } catch (e) {} if (AC) AC.vol.gain.setTargetAtTime(gainOf(), AC.currentTime, .02); } return VOL; }
-  function analyse(x) {
-    const step = SR / BPS, n = Math.floor(x.length / step), L = new Float32Array(n), M = new Float32Array(n), H = new Float32Array(n);
-    let a = 0, b = 0, c = 0;
-    for (let i = 0; i < n; i++) { let l = 0, m = 0, h = 0; const s = Math.floor(i * step), e = Math.floor((i + 1) * step);
-      for (let k = s; k < e; k++) { const v = x[k]; a += (v - a) * .022; b += (a - b) * .03; c += (v - c) * .3; const lo = a, hi = v - c, mi = c - a; l = Math.max(l, Math.abs(lo)); m = Math.max(m, Math.abs(mi)); h = Math.max(h, Math.abs(hi)); }
-      L[i] = l * 1.7; M[i] = m * 1.15; H[i] = h * 1.3; }
-    return { L, M, H, n };
-  }
-  /* practice tracks are rendered only when they are needed; at most three stay in memory */
-  const made = new Map();
-  async function track(id, onText) {
-    let t = made.get(id); if (t) { made.delete(id); made.set(id, t); return t; }
-    if (onText) onText(`Skládám track ${S.TRACKS[id].title}…`); await new Promise(r => setTimeout(r, 30));
-    const [l, r] = S.render(id), buf = audio().createBuffer(2, l.length, SR); buf.copyToChannel(l, 0); buf.copyToChannel(r, 1); const mid = l.map((v, i) => (v + r[i]) / 2);
-    t = { ...S.TRACKS[id], buf, wf: analyse(mid), len: LEN, sections: S.SECTIONS, m: { drop: 32, drop2: 96, outro: 128, total: 160 }, cues: { 0: 0, 1: bars(17), 2: bars(33), 3: bars(129) } };
+  /* practice tracks are composed only when they are needed; at most three stay in memory */
+  const made = new Map(), jobs = new Map();
+  /* It takes seconds, so a worker does it and the page keeps moving. Without workers it runs here. */
+  let url; const compose = id => new Promise((ok, no) => {
+    url = url || URL.createObjectURL(new Blob([S.src.map(f => `(${f})(self);`).join('\n'), `onmessage = e => { const [l, r] = Synth.render(e.data), wf = Synth.analyse(l.map((v, i) => (v + r[i]) / 2)); postMessage({ l, r, wf }, [l, r, wf.L, wf.M, wf.H].map(x => x.buffer)); };`], { type: 'text/javascript' }));
+    const w = new Worker(url), end = (f, x) => { w.terminate(); f(x); }; w.onmessage = e => end(ok, e.data); w.onerror = e => { e.preventDefault(); end(no, e); }; w.postMessage(id);
+  }).catch(async () => { await new Promise(r => setTimeout(r, 30)); const [l, r] = S.render(id); return { l, r, wf: analyse(l.map((v, i) => (v + r[i]) / 2)) }; });
+  async function build(id) {
+    const { l, r, wf } = await compose(id), buf = audio().createBuffer(2, l.length, SR); buf.copyToChannel(l, 0); buf.copyToChannel(r, 1);
+    const t = { ...S.TRACKS[id], buf, wf, len: LEN, sections: S.SECTIONS, m: { drop: 32, drop2: 96, outro: 128, total: 160 }, cues: { 0: 0, 1: bars(17), 2: bars(33), 3: bars(129) } };
     made.set(id, t); if (made.size > 3) made.delete(made.keys().next().value); return t;
   }
-  async function load(onText) { const [a, b] = window.Songs.pair(); return { A: await track(a, onText), B: await track(b, onText) }; }
+  async function track(id, onText) {
+    const t = made.get(id); if (t) { made.delete(id); made.set(id, t); return t; }
+    if (onText) onText(`Skládám track ${S.TRACKS[id].title}…`); if (!jobs.has(id)) jobs.set(id, build(id).finally(() => jobs.delete(id))); return jobs.get(id);
+  }
+  /* need: which deck wants its practice track; the other one plays an own song */
+  async function load(onText, need = [true, true]) { const [A, B] = await Promise.all(window.Songs.pair().map((id, i) => need[i] ? track(id, onText) : null)); return { A, B }; }
 
   class Deck {
     constructor(sim, i) { this.sim = sim; this.i = i; this.p0 = 0; this.t0 = 0; this.playing = false; this.tempo = 0; this.native = 174; this.sync = false; this.bend = 0; this.cue = 0; this.cues = {}; this.mode = 1; this.loop = null; this.range = 6; this.turn = 0; this.push = 0; this.hand = false; }
@@ -87,11 +87,13 @@
     }
     async boot() {
       if (this.ready || this.booting) return; this.booting = true;
-      try { audio(); AC.resume(); const lab = this.load.querySelector('b'); this.tr = await load(t => lab.textContent = t); const G = window.Songs; this.own = [null, null]; if (G) for (const i of [0, 1]) { if (G.side(i)) lab.textContent = 'Připravuju tvůj song…'; this.own[i] = await G.get(i); } }
+      try { audio(); AC.resume(); const lab = this.load.querySelector('b'); const G = window.Songs; this.own = [null, null]; if (G) { await G.ready; for (const i of [0, 1]) { if (G.side(i)) lab.textContent = 'Připravuju tvůj song…'; this.own[i] = await G.get(i); } } this.tr = await load(t => lab.textContent = t, [0, 1].map(i => !this.fits(i))); }
       catch (e) { this.load.querySelector('b').textContent = 'Zvuk se nepodařilo zapnout. Zkus stránku otevřít v Chromu nebo Edge.'; this.booting = false; return; }
       if (this.dead) return; this.load.remove(); this.graph(); this.reset(); this.ready = true; if (this.opt.onReady) this.opt.onReady(this); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame(); }; loop();
       this.bg = setInterval(() => { if (document.hidden) this.logic(); }, 250);
     }
+    /* an own song that this mission can use */
+    fits(i) { const o = this.own[i]; return !!o && (!this.opt.fit || !!this.opt.fit(o.m, i)); }
     graph() {
       const ac = AC; this.out = ac.createGain(); this.out.gain.value = .75; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 16; lim.attack.value = .002; lim.release.value = .12; this.out.connect(lim); lim.connect(ac.vol); this.lim = lim;
       this.dl = ac.createDelay(4); this.fb = ac.createGain(); this.fb.gain.value = .6; this.dl.connect(this.fb); this.fb.connect(this.dl); this.dl.connect(this.out);
@@ -105,7 +107,7 @@
     static mixer() { audio(); const x = Object.create(Sim.prototype); x.hw = { set() {} }; x.fx = { on: false, ch: 0, beats: 1 }; x.now = {}; x.graph(); x.setFx(); return x; }
     reset() {
       if (this.decks) this.decks.forEach(d => d.kill());
-      this.decks = [0, 1].map(i => new Deck(this, i)); this.swapped = []; [0, 1].forEach(i => { const o = this.own[i], fit = o && (!this.opt.fit || this.opt.fit(o.m, i)); if (o && !fit) this.swapped.push(o.title); this.decks[i].track = fit ? o : i ? this.tr.B : this.tr.A; }); this.master = 0; this.shift = {}; this.events = [];
+      this.decks = [0, 1].map(i => new Deck(this, i)); this.swapped = []; [0, 1].forEach(i => { const o = this.own[i], fit = this.fits(i); if (o && !fit) this.swapped.push(o.title); this.decks[i].track = fit ? o : i ? this.tr.B : this.tr.A; }); this.master = 0; this.shift = {}; this.events = [];
       ['trim', 'hi', 'mid', 'low', 'cfx'].forEach(k => [1, 2].forEach(n => this.val(k + n, 0))); this.val('fader1', 1); this.val('fader2', 1); this.val('xf', 0); this.val('L.tempo', 0); this.val('R.tempo', 0); this.fx = { on: false, ch: 0, beats: 1 }; this.setFx();
       this.stdCues(); if (this.setup) this.setup(this);
     }

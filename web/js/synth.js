@@ -1,6 +1,6 @@
 /* Practice DnB tracks composed in code. Plain JS, no samples, nobody else's music.
    The same code runs in the browser (simulator) and in Node (MP3 export). */
-(function (root) {
+(function synth(root) {
   'use strict';
   const SR = 44100, BPM = 174, BEAT = SR * 60 / BPM, BAR = BEAT * 4, STEP = BEAT / 4, TAU = Math.PI * 2;
 
@@ -121,5 +121,16 @@
     // gentle master: take away the harsh band, round off the peaks
     let pk = 0; out.forEach(x => { bq(x, 'hp', 28); bq(x, 'pk', 3600, .8, -1); bq(x, 'lp', 14500); }); let e = 0; const a = Math.round(33 * BAR), z = Math.round(60 * BAR); for (let i = a; i < z; i += 7) e += out[0][i] ** 2 + out[1][i] ** 2; const g = .2 / Math.sqrt(e / ((z - a) / 7) / 2); out.forEach(x => { for (let i = 0; i < N; i++) { x[i] = Math.tanh(x[i] * g * 1.1) * .92; const v = Math.abs(x[i]); if (v > pk) pk = v; } }); return out;
   }
-  const api = { SR, BPM, BEAT, BAR, BARS, SECTIONS, TRACKS, render, kit: { hz, rng, st, N8, SW, at8, bq, noise, kick, snare, hat, crash, put, reverb, echo, tone, padLoop, keysLoop, leadLoop, bassLoop, DR } }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Synth = api;
+  /* waveform of a mono track in three bands, BPS samples per second */
+  const BPS = 150;
+  function analyse(x) {
+    const step = SR / BPS, n = Math.floor(x.length / step), L = new Float32Array(n), M = new Float32Array(n), H = new Float32Array(n);
+    let a = 0, b = 0, c = 0;
+    for (let i = 0; i < n; i++) { let l = 0, m = 0, h = 0; const s = Math.floor(i * step), e = Math.floor((i + 1) * step);
+      for (let k = s; k < e; k++) { const v = x[k]; a += (v - a) * .022; b += (a - b) * .03; c += (v - c) * .3; const lo = a, hi = v - c, mi = c - a; l = Math.max(l, Math.abs(lo)); m = Math.max(m, Math.abs(mi)); h = Math.max(h, Math.abs(hi)); }
+      L[i] = l * 1.7; M[i] = m * 1.15; H[i] = h * 1.3; }
+    return { L, M, H, n };
+  }
+  /* src: the source of the engine, sim.js starts a worker from it (a page opened from disk cannot load a worker file) */
+  const api = { src: [synth], BPS, analyse, SR, BPM, BEAT, BAR, BARS, SECTIONS, TRACKS, render, kit: { hz, rng, st, N8, SW, at8, bq, noise, kick, snare, hat, crash, put, reverb, echo, tone, padLoop, keysLoop, leadLoop, bassLoop, DR } }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Synth = api;
 })(this);

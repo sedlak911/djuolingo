@@ -1,5 +1,5 @@
 /* Six more practice tracks (G to L). Instruments come from synth.js, it adds its own drums, basses and a voice. */
-(function (root) {
+(function more(root) {
   'use strict';
   const S = typeof module !== 'undefined' && module.exports ? require('./synth.js') : root.Synth;
   const { SR, BPM, BEAT, BAR, BARS, SECTIONS } = S, STEP = BEAT / 4, TAU = Math.PI * 2;
@@ -131,6 +131,6 @@
   }
 
   /* plugging into the engine: new tracks into TRACKS and a render that knows them */
-  const old = S.render; Object.assign(S.TRACKS, NEW); S.render = id => NEW[id] ? renderNew(id) : old(id);
+  S.src.push(more); const old = S.render; Object.assign(S.TRACKS, NEW); S.render = id => NEW[id] ? renderNew(id) : old(id);
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
 })(this);

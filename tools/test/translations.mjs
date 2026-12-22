@@ -31,7 +31,7 @@ export function translator(web = 'web') {
 }
 /* what is not translated: ids for the code and texts only for developers */
 const KEEP = new Set(['Čeština', '+ěščřžýá', 'ses-b mi', 'ses-b end', 'unknown type {0}', 'unknown type', ...'sety role vyber dal pult filtr dvojice efekty skok styly energie rozbor klub pauza lidi dropy2 ses ses-t ses-b ses-f ses-hw dur'.split(' ')]);
-const sources = web => Object.fromEntries(fs.readdirSync(path.join(web, 'js')).filter(f => f.endsWith('.js') && !['en.js', 'i18n.js'].includes(f)).map(f => [f, fs.readFileSync(path.join(web, 'js', f), 'utf8')]));
+const sources = web => Object.fromEntries(fs.readdirSync(path.join(web, 'js')).filter(f => f.endsWith('.js') && !['en.js', 'i18n.js', 'waves.js'].includes(f)).map(f => [f, fs.readFileSync(path.join(web, 'js', f), 'utf8')]));
 export function trackNames(web = 'web', src = sources(web)) { // names of tracks, they stay as they are
   const N = new Set(); for (const f in src) { for (const m of src[f].matchAll(/T\('\d+[AB]', *\d+, *\d+, *'([^']+)'|title: *'([^']+)'/g)) N.add(m[1] || m[2]); const n = /const NAMES = \[([^\]]*)\]/.exec(src[f]); if (n) for (const m of n[1].matchAll(/'([^']+)'/g)) N.add(m[1]); } return N;
 }

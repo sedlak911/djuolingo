@@ -22,8 +22,9 @@
   class Demo {
     constructor(r, ui) { this.r = r; this.d = D[r.id]; this.ui = ui; this.on = false; }
     async load() {
-      const tr = await U.load(this.ui.text), t = [tr.A, tr.B]; this.swap = [];
+      const t = [null, null]; this.swap = [];
       for (const i of [0, 1]) { await SO.ready; if (!SO.side(i, this.r.id)) continue; this.ui.text('Připravuju tvůj song…'); const s = await SO.get(i, this.r.id); if (!s) continue; if ((i ? this.d.fb : this.d.fa)(s.m)) t[i] = s; else this.swap.push(s.title); }
+      const tr = await U.load(this.ui.text, t.map(q => !q)); t.forEach((q, i) => { if (!q) t[i] = i ? tr.B : tr.A; });
       this.t = t; this.from = [this.d.a(t[0].m), this.d.b(t[1].m)];
     }
     async play(b) {

@@ -3069,5 +3069,9 @@ window.EN = {
 "Zvuky tlačítek, odpovědí a odměn": "Sounds for buttons, answers and rewards",
 "Moje songy: cvičné tracky nahradíš vlastními jedním tlačítkem": "My songs: replace the practice tracks with your own in one click",
 "Cvičné tracky mají anglické názvy": "The practice tracks have English names",
+"Bez čekání": "No more waiting",
+"Songy a cvičné tracky jsou připravené rychleji a appka při tom nezamrzne": "Songs and practice tracks get ready faster and the app no longer freezes",
+"Moje songy: vlna cvičného tracku je vidět hned": "My songs: the waveform of a practice track shows up at once",
+"Když hrají tvoje songy, cvičné tracky se vůbec nechystají": "When your own songs play, practice tracks are not prepared at all",
 "Připomínka tréninku do kalendáře": "A training reminder for your calendar"
 };

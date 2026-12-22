@@ -47,6 +47,11 @@
 - nedokončená lekce pokračuje, kde skončila
 - zvuky tlačítek, odpovědí a odměn, jdou vypnout; připomínka do kalendáře
 
+## 1.7.1 (hotovo): bez čekání
+- cvičné tracky se skládají mimo stránku, takže nezamrzne, a dvojice je hotová asi za 2 s místo 4
+- Moje songy: waveformy cvičných tracků jsou hotové předem (`web/js/waves.js`)
+- když hrají vlastní songy, cvičné tracky se neskládají v simulátoru ani v ukázkách
+
 ## Nápady na dál
 - opravit mapování pultů podle toho, kdo je vyzkouší
 - export do rekordboxu: upozornit na hot cues, které přibyly v rekordboxu a DJUOLINGO je nezná
