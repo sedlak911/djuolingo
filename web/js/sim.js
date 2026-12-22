@@ -113,7 +113,7 @@
     put(i, track, cues) { const d = this.decks[i]; if (d.playing) d.play(); d.kill(); d.track = track; d.p0 = d.cue = d.tempo = d.turn = 0; d.loop = null; d.native = 174; d.cues = { ...cues }; this.hw.set((i ? 'R' : 'L') + '.tempo', 0); this.log({ k: 'load', d: i }); }
     stdCues(which = [0, 1]) { which.forEach(i => this.decks[i].cues = { ...this.decks[i].track.cues }); }
     /* Mise počítají v taktech cvičného tracku. Tady se přepočtou na skutečný song. */
-    real(i, b) { const m = this.decks[i].track.m; return { 1: 1, 17: Math.max(1, m.drop - 15), 33: m.drop + 1, 97: m.drop2 + 1, 129: m.outro + 1, 161: m.total + 1 }[b]; }
+    real(i, b) { const m = this.decks[i].track.m; return { 1: (i && m.intro || 0) + 1, 17: Math.max(1, m.drop - 15), 33: m.drop + 1, 97: m.drop2 + 1, 129: m.outro + 1, 161: m.total + 1 }[b]; }
     at(i, b) { const a = i ? null : this.opt.anchor; if (a) return bars(this.real(0, a) + b - a); return bars(this.real(i, b) ?? b); }
     bar(i) { const a = i ? 33 : this.opt.anchor || 1; return this.decks[i].pos() / BAR + 1 - this.real(i, a) + a; }
     fixMaster(i) { const o = this.decks; if (!o[this.master].playing) { const p = o.findIndex(d => d.playing); if (p >= 0 && p !== this.master) this.setMaster(p); } }

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const A = window.APP, S = A.S, GM = window.GAME.G, SO = window.Songs, U = window.SimU, MI = window.FLXMIDI, { h } = window.W, btn = A.btn, MAGIC = 'DJUO1\n', VER = 1;
-  const F = ['id', 'name', 'bpm', 't0', 'total', 'drop', 'drop2', 'outro', 'dur', 'ok'], num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d, obj = v => v && typeof v === 'object' ? v : {}, lekci = n => n === 1 ? 'lekce' : n > 1 && n < 5 ? 'lekce' : 'lekcí', songu = n => n === 1 ? 'song' : n > 1 && n < 5 ? 'songy' : 'songů';
+  const F = ['id', 'name', 'bpm', 't0', 'total', 'drop', 'drop2', 'outro', 'dur', 'ok', 'intro', 'key', 'hot', 'rb'], num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d, obj = v => v && typeof v === 'object' ? v : {}, lekci = n => n === 1 ? 'lekce' : n > 1 && n < 5 ? 'lekce' : 'lekcí', songu = n => n === 1 ? 'song' : n > 1 && n < 5 ? 'songy' : 'songů';
   const X = window.SAVE = {};
 
   X.pack = async withSongs => {
@@ -36,7 +36,7 @@
     for (const s of songs) {
       if (!/^s\w+$/.test(s.id) || !(num(s.bpm) >= 100 && s.bpm <= 200) || !(num(s.dur) > 0) || !(num(s.drop, -1) >= 0) || !(num(s.outro) > 0) || !Array.isArray(s.wave)) continue;
       const old = SO.list.find(x => x.id === s.id || (x.name === s.name && x.blob.size === s.size)); if (old) { map[s.id] = old.id; continue; }
-      const o = Object.fromEntries(F.map(k => [k, s[k]])); o.name = String(s.name).slice(0, 200); o.t0 = num(s.t0); o.wave = Uint8Array.from(s.wave); o.blob = new Blob([await file.slice(s.at, s.at + s.size).arrayBuffer()], { type: String(s.type || '') }); SO.list.push(o); await SO.save(o); map[s.id] = s.id; n++;
+      const o = Object.fromEntries(F.map(k => [k, s[k]])); o.name = String(s.name).slice(0, 200); o.t0 = num(s.t0); o.intro = Math.max(0, Math.min(Math.round(num(s.intro)), Math.max(0, s.drop - 8))); o.key = /^(1[0-2]|[1-9])[AB]$/.test(s.key) ? s.key : ''; o.rb = s.rb === true; o.hot = Object.fromEntries(Object.entries(obj(s.hot)).filter(([k, v]) => /^[0-7]$/.test(k) && num(v, -1) >= 0)); if (!Object.keys(o.hot).length) delete o.hot; o.wave = Uint8Array.from(s.wave); o.blob = new Blob([await file.slice(s.at, s.at + s.size).arrayBuffer()], { type: String(s.type || '') }); SO.list.push(o); await SO.save(o); map[s.id] = s.id; n++;
     }
     if (!SO.deck.some(Boolean) && Array.isArray(d.deck)) SO.setDeck([0, 1].map(i => { const c = d.deck[i]; return typeof c !== 'string' ? null : c.startsWith('c:') ? (window.Synth.TRACKS[c.slice(2)] ? c : null) : map[c] || null; }));
     if (fresh('dj-vol') && typeof d.vol === 'number') U.volume(num(d.vol, 35)); if (fresh('flx4-tempo') && d.flip === true) MI.setFlip(true); if (n) try { navigator.storage.persist(); } catch (e) {}

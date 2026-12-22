@@ -13,7 +13,7 @@
 
   /* kam se dá transition dát: takt v A, na kterém se pouští B, a co následuje */
   const PLANS = {
-    blend(a, b, m, q) { const o = []; for (let t = m.outro; m.total - t >= 16; t += 8) { const len = Math.min(32, Math.floor((m.total - t) / 8) * 8); if (q.drop >= len / 2) o.push({ t, from: 0, mid: t + len / 2, end: t + len }); } return o; },
+    blend(a, b, m, q) { const o = []; for (let t = m.outro; m.total - t >= 16; t += 8) { const len = Math.min(32, Math.floor((m.total - t) / 8) * 8); if (q.drop - (q.intro || 0) >= len / 2) o.push({ t, from: q.intro || 0, mid: t + len / 2, end: t + len }); } return o; },
     drop: (a, b, m, q) => q.drop < 16 ? [] : [m.drop, m.drop2, m.outro].map(d => ({ t: d - 16, from: q.drop - 16, mid: d })),
     double: (a, b, m, q) => q.drop < 16 ? [] : [m.drop, m.drop2].filter(d => m.outro - d >= 24).map(d => ({ t: d - 16, from: q.drop - 16, d, mid: d + 16, end: d + 24 })),
     strih(a, b, m, q) { const o = []; for (let t = m.drop + 16; t <= m.outro; t += 16) o.push({ t, from: q.drop }); if (!o.length || o[o.length - 1].t !== m.outro) o.push({ t: m.outro, from: q.drop }); for (let t = m.outro + 8; t < m.total - 2; t += 8) o.push({ t, from: q.drop }); return o; }

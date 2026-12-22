@@ -13,6 +13,8 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/moment.js` | obrázek, co v danou chvíli dělá která ruka |
 | `web/js/demo.js` | ukázky transitionů se zvukem |
 | `web/js/free.js` | Freestyle a jeho průvodce |
+| `web/js/marks.js` | průvodce značkami u vlastních songů |
+| `web/js/rekordbox.js` | import kolekce z rekordboxu (XML) |
 | `web/js/notes.js` | Poznámky pro zpětnou vazbu |
 | `web/js/save.js` | přenos postupu a songů souborem `.djuo` |
 | `web/js/hands.js` | ovládání bez myši (LOAD 1, LOAD 2, otočný knoflík) |
