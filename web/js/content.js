@@ -10,14 +10,14 @@
       rows: [{ n: 'Fader A', c: 'a', p: [[1, 1], [25, 1], [33, 0]] }, { n: 'Fader B', c: 'b', p: [[1, 0], [17, 1], [33, 1]] }, { n: 'LOW A', c: 'a', p: [[1, 1], [17, 1], [17, 0], [33, 0]] }, { n: 'LOW B', c: 'b', p: [[1, 0], [17, 0], [17, 1], [33, 1]] }],
       steps: [{ bar: 0, do: 'LOW B úplně doleva, fader B dolů, SYNC zapnutý.' }, { bar: 1, do: 'A začíná outro: pusť B od začátku. Pomalu zvedej fader B.' }, { bar: 17, do: 'Naráz: LOW A doleva, LOW B na střed.' }, { bar: 25, do: 'Stahuj fader A dolů.' }, { bar: 33, do: 'Hraje jen B.' }] },
     { id: 'drop', name: 'Drop swap přes hot cue', when: 'A jde do dropu, ale spadne to do dropu z B. Tady hot cues fakt pomůžou.', bars: 24, t0: 1,
-      rows: [{ n: 'Fader A', c: 'a', p: [[1, 1], [17, 1], [17, 0], [25, 0]] }, { n: 'Fader B', c: 'b', p: [[1, 0], [13, 1], [25, 1]] }, { n: 'LOW A', c: 'a', p: [[1, 1], [17, 1], [17, 0], [25, 0]] }, { n: 'LOW B', c: 'b', p: [[1, 0], [17, 0], [17, 1], [25, 1]] }],
-      steps: [{ bar: 0, do: 'LOW B úplně doleva, fader B dolů, SYNC zapnutý.' }, { bar: 1, do: '16 taktů před dropem A: zmáčkni hot cue B na decku B.' }, { bar: 2, do: 'Zvedej fader B, do taktu 13 ať je nahoře.' }, { bar: 17, do: 'DROP! Fader A dolů a LOW B na střed.' }, { bar: 21, do: 'Hraje jen B.' }] },
+      rows: [{ n: 'Fader A', c: 'a', p: [[1, 1], [17, 1], [17, 0], [25, 0]] }, { n: 'Fader B', c: 'b', p: [[1, 0], [13, 1], [25, 1]] }, { n: 'LOW B', c: 'b', p: [[1, 0], [17, 0], [17, 1], [25, 1]] }],
+      steps: [{ bar: 0, do: 'LOW B úplně doleva, fader B dolů, SYNC zapnutý.' }, { bar: 1, do: '16 taktů před dropem A: zmáčkni hot cue B na decku B.' }, { bar: 2, do: 'Zvedej fader B, do taktu 13 ať je nahoře.' }, { bar: 17, do: 'DROP! Fader A dolů, LOW B na střed. Nic víc.' }, { bar: 21, do: 'Hraje jen B.' }] },
     { id: 'strih', name: 'Phrase cut', when: 'Rychlá změna. Hodí se na jump up a tvrdší věci.', bars: 16, t0: 1, go: 'A začíná posledních 8 taktů fráze',
-      rows: [{ n: 'Fader A', c: 'a', p: [[1, 1], [9, 1], [9, 0], [17, 0]] }, { n: 'Fader B', c: 'b', p: [[1, 0], [9, 0], [9, 1], [17, 1]] }],
-      steps: [{ bar: 0, do: 'B připravený na hot cue, EQ na střed, fader B dole.' }, { bar: 1, do: 'Počítej 8 taktů do konce fráze.' }, { bar: 9, do: 'Pusť B, fader B nahoru a fader A dolů. Všechno na jednu dobu.' }] },
+      rows: [{ n: 'Fader A', c: 'a', p: [[1, 1], [9, 1], [9, 0], [17, 0]] }, { n: 'B hraje', c: 'b', p: [[1, 0], [9, 0], [9, 1], [17, 1]] }],
+      steps: [{ bar: 0, do: 'B stojí na hot cue, EQ na střed a fader B už nahoře.' }, { bar: 1, do: 'Počítej 8 taktů do konce fráze.' }, { bar: 9, do: 'Pusť B a hned fader A dolů.' }] },
     { id: 'echo', name: 'Echo out', when: 'Záchrana, když se tracky nehodí tempem nebo key.', bars: 12, t0: 1, go: 'A začíná posledních 8 taktů fráze',
-      rows: [{ n: 'Fader A', c: 'a', p: [[1, 1], [9, 1], [9, 0], [13, 0]] }, { n: 'Echo na A', c: 'a', p: [[1, 0], [8, 0], [8, 1], [11, 1], [11, 0], [13, 0]] }, { n: 'Fader B', c: 'b', p: [[1, 0], [9, 0], [9, 1], [13, 1]] }],
-      steps: [{ bar: 0, do: 'BEAT FX: vyber ECHO, přepínač na kanál A.' }, { bar: 1, do: 'Počítej 8 taktů do konce fráze.' }, { bar: 8, do: 'BEAT FX zapnout. A se začne ozývat.' }, { bar: 9, do: 'Fader A dolů, pusť B naplno. Echo dozní samo.' }, { bar: 11, do: 'BEAT FX vypnout.' }] }
+      rows: [{ n: 'Fader A', c: 'a', p: [[1, 1], [9, 1], [9, 0], [13, 0]] }, { n: 'Echo na A', c: 'a', p: [[1, 0], [8, 0], [8, 1], [11, 1], [11, 0], [13, 0]] }, { n: 'B hraje', c: 'b', p: [[1, 0], [9, 0], [9, 1], [13, 1]] }],
+      steps: [{ bar: 0, do: 'BEAT FX: ECHO na kanál A. B stojí na hot cue, fader B už nahoře.' }, { bar: 1, do: 'Počítej 8 taktů do konce fráze.' }, { bar: 8, do: 'BEAT FX zapnout. A se začne ozývat.' }, { bar: 9, do: 'Pusť B a hned fader A dolů. Echo dozní samo.' }, { bar: 11, do: 'BEAT FX vypnout.' }] }
   ];
   const rec = id => RECIPES.find(r => r.id === id);
 
@@ -62,7 +62,7 @@
       { t: 'Pusť levý track. Jde do druhého build-upu.', sub: 'LOW 2 i fader 2 jsou dole a SYNC svítí, to už umíš.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
       { t: 'Na nule zmáčkni pravý pad B.', sub: 'Oba tracky teď mají přesně 16 taktů do dropu.', hl: ['R.pad2'], ...startAt(81, 17, 1) },
       { t: 'Zvedej fader 2 až nahoru.', hl: ['fader2'], count: s => 97 - s.bar(0), ok: s => s.get('fader2') > .9 },
-      { t: 'Na nule: fader 1 dolů a LOW 2 na střed!', sub: 'Myší nejdřív klikni na LOW 2, hned potom na fader 1.', hl: ['fader1', 'low2'], count: s => 97 - s.bar(0), ok: s => s.get('fader1') < .1 && s.get('low2') > -.25, late: 97 },
+      { t: 'Na nule: fader 1 dolů a LOW 2 na střed!', sub: 'Levá ruka fader 1, pravá LOW 2. LOW 1 nech být, basa zmizí s faderem. Myší nejdřív klikni na LOW 2, hned potom na fader 1.', hl: ['fader1', 'low2'], count: s => 97 - s.bar(0), ok: s => s.get('fader1') < .1 && s.get('low2') > -.25, late: 97 },
       { t: 'Užij si drop.', hl: [], hold: 6, say: 'Drop swap hotový. Hot cue za tebe odpočítala vzdálenost do dropu.' }] }
   };
   function cueStep(n, bar, t, sub) {

@@ -10,6 +10,7 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/content*.js` | texty lekcí, mise a cvičení (`content3.js` je cesta v Tréninku) |
 | `web/js/midi.js` | propojení s FLX4 přes Web MIDI |
 | `web/js/sim.js`, `flx4.js` | simulátor a nákres pultu |
+| `web/js/moment.js` | obrázek, co v danou chvíli dělá která ruka |
 | `web/js/notes.js` | Poznámky pro zpětnou vazbu |
 | `web/js/save.js` | přenos postupu a songů souborem `.djuo` |
 | `web/js/hands.js` | ovládání bez myši (LOAD 1, LOAD 2, otočný knoflík) |

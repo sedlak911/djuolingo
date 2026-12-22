@@ -223,6 +223,8 @@
     highlight(ids = []) {
       const key = ids.join(); if (this._hk === key) return; this._hk = key; this.hl.innerHTML = ''; if (window.FLXMIDI) window.FLXMIDI.blink(ids);
       ids.forEach(id => { const g = this.parts[id]; if (!g) return; if (g._c) el('circle', { cx: g._c[0], cy: g._c[1], r: g._c[2] + 3 }, this.hl); else { const r = g._r; el('rect', { x: r[0] - 3, y: r[1] - 3, width: r[2] + 6, height: r[3] + 6, rx: 6 }, this.hl); } });
+      /* dvě věci naráz: která ruka vezme co */
+      const two = ids.map(id => /^(trim|hi|mid|low|cfx|fader)([12])$/.exec(id)); if (ids.length === 2 && two.every(Boolean) && two[0][2] !== two[1][2]) ids.forEach((id, i) => { const g = this.parts[id], l = two[i][2] === '1', c = g._c ? [g._c[0], g._c[1], g._c[2]] : [g._r[0] + g._r[2] / 2, g._r[1] + g._r[3] / 2, g._r[2] / 2], x = c[0] + (l ? -1 : 1) * (c[2] + 17); el('circle', { cx: x, cy: c[1], r: 12, class: 'hnd' }, this.hl); const t = el('text', { x, y: c[1] + 5, class: 'hndt' }, this.hl); t.textContent = l ? 'L' : 'P'; });
       this.svg.classList.toggle('dim', false);
     }
     flash(id, ok) { const g = this.parts[id]; if (!g) return; const c = ok ? 'good' : 'bad'; g.classList.add(c); setTimeout(() => g.classList.remove(c), 600); }
