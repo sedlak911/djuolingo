@@ -44,6 +44,7 @@
   G.remove = async s => { G.list = G.list.filter(x => x !== s); G.raw.delete(s.id); G.cache.delete(s.id); G.deck = G.deck.map(d => d === s.id ? null : d); keep(); if (G.persistent) try { await tx('readwrite', o => o.delete(s.id)); } catch (e) {} };
   const keep = () => { try { localStorage.setItem('dj-deck', JSON.stringify(G.deck)); } catch (e) {} };
   G.assign = (i, id) => { G.deck[i] = G.deck[i] === id ? null : id; if (G.deck[1 - i] === id && G.deck[i] === id) G.deck[1 - i] = null; keep(); };
+  G.setDeck = d => { G.deck = d; keep(); };
   G.decode = async s => { if (G.raw.has(s.id)) return G.raw.get(s.id); const b = await window.SimU.audio().decodeAudioData(await s.blob.arrayBuffer()); if (G.raw.size > 1) G.raw.delete(G.raw.keys().next().value); G.raw.set(s.id, b); return b; };
   const mono = b => { const o = new Float32Array(b.length), n = Math.min(2, b.numberOfChannels); for (let c = 0; c < n; c++) { const d = b.getChannelData(c); for (let i = 0; i < o.length; i++) o[i] += d[i] / n; } return o; }; G.mono = mono;
   G.add = async file => {

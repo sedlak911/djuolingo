@@ -10,6 +10,8 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/content*.js` | texty lekcí, mise a cvičení (`content3.js` je cesta v Tréninku) |
 | `web/js/midi.js` | propojení s FLX4 přes Web MIDI |
 | `web/js/sim.js`, `flx4.js` | simulátor a nákres pultu |
+| `web/js/notes.js` | Poznámky pro zpětnou vazbu |
+| `web/js/save.js` | přenos postupu a songů souborem `.djuo` |
 | `web/js/hands.js` | ovládání bez myši (LOAD 1, LOAD 2, otočný knoflík) |
 | `web/js/songs.js` | rozbor vlastních songů, výběr cvičných tracků |
 | `web/js/synth.js` | šest cvičných tracků složených kódem |
@@ -19,9 +21,9 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 
 Spouštěj je z kořene projektu.
 
-- `python tools/zip.py` zabalí `web/` do `DJUOLINGO.zip`
+- `python tools/zip.py` zabalí `web/` do `DJUOLINGO-vX.Y.zip`, verzi bere z `web/js/version.js`. Před každým odesláním ji zvyš
 - `node tools/wav.js` a potom `python tools/mp3.py` znovu vyrobí cvičné MP3 (potřebuje `pip install lameenc mutagen`)
-- `node tools/test/run.mjs` otestuje jog, uložení postupu, ovládání bez myši a songy (potřebuje Node 22+ a Chrome)
+- `node tools/test/run.mjs` otestuje jog, uložení a přenos postupu, ovládání bez myši a songy (potřebuje Node 22+ a Chrome)
 - `node tools/test/run.mjs u1a u4x` nechá robota projít vybrané lekce přes MIDI zprávy
 
 Na skutečném FLX4 zatím neotestováno, jen s napodobenými MIDI zprávami.

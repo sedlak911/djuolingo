@@ -9,8 +9,12 @@ S připojeným pultem nepotřebuješ myš: LOAD 2 = pokračovat, LOAD 1 = znovu,
 otočný knoflík uprostřed = výběr lekce.
 
 Internet není potřeba. Postup se ukládá v prohlížeči.
+Nová verze: otevři ji ve stejném prohlížeči a postup tam bude.
+Jiný prohlížeč nebo počítač: vlevo dole Přenést postup.
 
 Ve složce treninkove-tracky je šest cvičných tracků (174 BPM), od liquidu po temnější.
 Naimportuj je do rekordboxu a trénuj to samé co v DJUOLINGO.
+
+Něco nefunguje nebo tě něco napadlo? Napiš to do Poznámek vlevo dole a pošli je.
 
 Neoficiální fanouškovský návod, nesouvisí s AlphaTheta ani s Duolingo.

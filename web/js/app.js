@@ -3,7 +3,7 @@
   'use strict';
   const { LESSONS, RECIPES, rec, MISSIONS, HELP, GLOSS, SOURCES, PHASES, WEEKS } = window.CONTENT, { h } = window.W, U = window.SimU;
   const rail = document.getElementById('rail'), main = document.getElementById('main');
-  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['simulator', 'Simulátor']], TOOLS = [['tahak', 'Tahák'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['pomoc', 'Nefunguje to']];
+  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['simulator', 'Simulátor']], TOOLS = [['tahak', 'Tahák'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['postup', 'Přenést postup'], ['pomoc', 'Nefunguje to']];
 
   /* ---- uložený postup ---- */
   const KEY = 'dnb-navod-1'; let S = { done: {}, step: {}, task: {}, checks: {} };
@@ -28,7 +28,7 @@
     const first = LESSONS.find(l => !S.done[l.id]), cl = LESSONS.find(l => l.id === cur), open = cl ? cl.phase : -1, box = h('div', 'groups');
     PHASES.forEach(([n, w], p) => { const ls = LESSONS.filter(l => l.phase === p), d = h('details'), s = h('summary'); d.name = 'faze'; d.open = p === open; s.append(h('b', '', n), h('span', '', `${ls.filter(l => S.done[l.id]).length}/${ls.length}`)); s.title = w; d.append(s); const ol = h('ol');
       ls.forEach((l, i) => { const li = h('li'), a = h('a', (cur === l.id ? 'cur ' : '') + (S.done[l.id] ? 'done' : '')); a.href = `#${l.id}/${(S.done[l.id] ? 0 : S.step[l.id] || 0) + 1}`; a.append(h('i', '', S.done[l.id] ? '✓' : i + 1), h('span', '', l.name)); if (cur === l.id) a.setAttribute('aria-current', 'page'); li.append(a); ol.append(li); }); d.append(ol); box.append(d); }); rail.append(box);
-    const ul = h('ul', 'tools'); TOOLS.forEach(([id, n]) => { const li = h('li'), a = h('a', cur === id ? 'cur' : '', n); a.href = '#' + id; li.append(a); ul.append(li); }); rail.append(ul, volume());
+    const ul = h('ul', 'tools'); TOOLS.forEach(([id, n]) => { const li = h('li'), a = h('a', cur === id ? 'cur' : '', n); a.href = '#' + id; li.append(a); ul.append(li); }); rail.append(ul, window.NOTES.button('nt'), volume());
   }
 
   /* ---- vizuály ---- */
@@ -141,7 +141,7 @@
     pomoc() { const p = page('', 'Nefunguje to', 'Klikni na problém a projdi seznam odshora.'), d = h('div', 'faq'); HELP.forEach(([q, a]) => { const e = h('details'); e.name = 'faq'; e.append(h('summary', '', q)); const o = h('ol'); a.forEach(x => o.append(h('li', '', x))); e.append(o); d.append(e); }); p.append(d); drawRail('pomoc'); },
     slovnik() { const p = page('', 'Slovníček'), d = h('dl', 'gloss'); GLOSS.forEach(([a, b]) => { const x = h('div'); x.append(h('dt', '', a), h('dd', '', b)); d.append(x); }); const s = h('details', 'src'); s.append(h('summary', '', 'Z čeho návod vychází')); const u = h('ul'); SOURCES.forEach(([n, l]) => { const li = h('li'), a = h('a', '', n); a.href = l; a.target = '_blank'; a.rel = 'noopener'; li.append(a); u.append(li); }); s.append(u, h('p', '', 'Snímky jsou z rekordbox 7.3. Postup ovládání jsme v něm vyzkoušeli bez připojeného FLX4, funkce tlačítek na pultu jsou podle manuálu. Neoficiální fanouškovský návod, nesouvisí s AlphaTheta ani s Duolingo.')); p.append(d, s); drawRail('slovnik'); }
   };
-  P.hra = id => window.GAME.play(main, id); ['pripojit', 'songy'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); });
+  P.hra = id => window.GAME.play(main, id); ['pripojit', 'songy', 'postup'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); });
   window.APP = { hw, volume, S, save, btn, go, main, clean, mission, shot: V.shot };
   function route() { clean(); document.body.classList.toggle('focus', /^#hra\//.test(location.hash)); const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); const l = LESSONS.find(x => x.id === a); if (l) lesson(l, Math.max(0, Math.min(l.steps.length - 1, (parseInt(b) || 1) - 1))); else (P[a] || P.home)(b); scrollTo(0, 0); }
   addEventListener('hashchange', route);

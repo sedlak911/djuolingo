@@ -40,7 +40,7 @@
     bpm() { return this.rate(true) * 174; }
     /* ruka na vršku jogu: track stojí a jde s rukou, po puštění hraje dál */
     grab() { if (!this.playing || this.hand) return; this.p0 = this.pos(); this.hand = true; this.hv = 0; this.push = this.bend = 0; if (this.src) this.src.playbackRate.setTargetAtTime(0, AC.currentTime, .01); }
-    letgo() { if (!this.hand) return; this.hand = false; const m = this.sim.decks[1 - this.i]; this.start(this.sync && m.playing && this.sim.master !== this.i ? this.snap(this.p0) + m.phase() * BEAT : this.p0); }
+    letgo() { if (!this.hand) return; this.hand = false; const m = this.sim.decks[1 - this.i]; const f = m.phase() * BEAT; this.start(this.sync && m.playing && this.sim.master !== this.i ? this.snap(this.p0 - f) + f : this.p0); }
     /* otočení o v radiánů, jedna otáčka = 1,8 s jako na skutečném jogu */
     jog(v, top) {
       const sec = v * 1.8 / (2 * Math.PI), old = this.p0; let moved = 0;
