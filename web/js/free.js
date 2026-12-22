@@ -100,7 +100,7 @@
       show(n) {
         const name = G.k && !n.start && n.load == null ? TECH[G.k] : G.count ? `${G.count}×` : ''; const k = [n.t, n.sub, n.note, name].join('|'); if (k !== seen) { seen = k; num.textContent = name; t.textContent = n.t; sub.textContent = [n.note, n.sub].filter(Boolean).join(' '); bar.classList.toggle('good', !!n.note && /^(Přesně|Dobrý)/.test(n.note)); }
         sim.hw.highlight(n.hl || []); let a = '', b = ''; if (n.count != null) { const c = n.count; if (c > 1) { a = Math.ceil(c - .001); b = taktu(a); } else if (c > 0) { a = Math.ceil(c * 4 - .001); b = 'poslední takt'; } else { a = '0'; b = 'teď'; } } if (cnt.dataset.k !== a + b) { cnt.dataset.k = a + b; cnt.replaceChildren(); if (b) cnt.append(h('b', '', a), h('span', '', b)); } cnt.classList.toggle('soon', n.count != null && n.count <= 1); bar.classList.toggle('late', !!n.late);
-        jump.hidden = !(n.wait > 14) || G.live || !list.hidden; put.hidden = n.load == null; same.hidden = n.load == null; if (n.load != null) { const q = `Nahrát ${n.next.title.slice(0, 18)}`; if (put.textContent !== q) put.textContent = q; }
+        jump.hidden = !(n.wait > 14) || G.live || !list.hidden; put.hidden = n.load == null; same.hidden = n.load == null; if (n.load != null) { const q = `Nahrát ${n.next.title.slice(0, 18)}`; if (put.dataset.t !== q) { put.dataset.t = q; put.textContent = q; } }
       },
       done(k, c) { sim.msg(`${TECH[k]} hotový. ${c === 1 ? 'První transition!' : `Už ${c} za sebou.`}`); }
     };

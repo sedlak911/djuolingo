@@ -8,7 +8,7 @@
   const plural = (n, a, b, c) => n === 1 ? a : n > 1 && n < 5 ? b : c;
   window.GAME = { next: () => NODES.find(n => !G.stars[n.id]) || NODES[NODES.length - 1], streak: () => diff() <= 3 ? G.streak : 0, G };
 
-  function sfx(k) { try { const ac = U.audio(); ac.resume(); const t = ac.currentTime; ({ ok: [[660, 0], [990, .09]], no: [[200, 0], [150, .12]], win: [[523, 0], [659, .1], [784, .2], [1047, .32]] })[k].forEach(([f, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = k === 'no' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.16, t + d + .01); g.gain.exponentialRampToValueAtTime(.001, t + d + .22); o.connect(g); g.connect(ac.vol); o.start(t + d); o.stop(t + d + .25); }); } catch (e) {} }
+  function sfx(k) { if (window.SET && !window.SET.get('sfx')) return; try { const ac = U.audio(); ac.resume(); const t = ac.currentTime; ({ ok: [[660, 0], [990, .09]], no: [[200, 0], [150, .12]], win: [[523, 0], [659, .1], [784, .2], [1047, .32]] })[k].forEach(([f, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = k === 'no' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.16, t + d + .01); g.gain.exponentialRampToValueAtTime(.001, t + d + .22); o.connect(g); g.connect(ac.vol); o.start(t + d); o.stop(t + d + .25); }); } catch (e) {} }
 
   /* ---- mapa ---- */
   function map(main) {

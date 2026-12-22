@@ -212,7 +212,7 @@
         g.globalAlpha = 1;
         const b0 = Math.ceil((p - cx / PPS) / BEAT), b1 = Math.floor((p + cx / PPS) / BEAT);
         for (let b = Math.max(0, b0); b <= Math.min(b1, d.track.len / BEAT); b++) { const x = cx + (b * BEAT - p) * PPS, down = b % 4 === 0; g.fillStyle = down ? '#ff3b30' : '#8b8b8b'; g.fillRect(x - .5, h * i + 2, down ? 2 : 1, down ? 9 : 5); g.fillRect(x - .5, h * (i + 1) - (down ? 11 : 7), down ? 2 : 1, down ? 9 : 5); if (down) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, h * i + 10, 1, h - 20); } }
-        d.track.sections.forEach(s => { const x = cx + (s.start * BAR - p) * PPS; if (x > -90 && x < W) { g.fillStyle = '#fff'; g.fillRect(x - 1, h * i, 2, h); g.font = '600 13px Barlow, sans-serif'; g.fillText(s.name, x + 24, h * (i + 1) - 6); } });
+        d.track.sections.forEach(s => { const x = cx + (s.start * BAR - p) * PPS; if (x > -90 && x < W) { g.fillStyle = '#fff'; g.fillRect(x - 1, h * i, 2, h); g.font = '600 13px Barlow, sans-serif'; g.fillText(window.T(s.name), x + 24, h * (i + 1) - 6); } });
         for (const n in d.cues) { const x = cx + (d.cues[n] - p) * PPS; if (x > -20 && x < W) { g.fillStyle = CUE_COL[n]; g.fillRect(x - 1, h * i, 2, h); g.fillRect(x, h * i, 17, 16); g.fillStyle = '#fff'; g.font = '700 12px Barlow, sans-serif'; g.fillText('ABCDEFGH'[n], x + 5, h * i + 12); } }
         g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(cx - 74, h * i + 4, 66, 22); g.fillStyle = i ? '#6db4ff' : '#ffb066'; g.font = '700 17px Barlow, sans-serif'; g.textAlign = 'right'; g.fillText(barTxt(p), cx - 14, h * i + 20); g.textAlign = 'left';
       });
@@ -229,7 +229,7 @@
       const g = cv.getContext('2d'), p = d.pos(), px = p / d.track.len * W; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(d.ovC, 0, 0); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, px, H);
       for (const n in d.cues) { const x = d.cues[n] / d.track.len * W; g.fillStyle = CUE_COL[n]; g.fillRect(x, 0, 2, H); g.fillRect(x, 0, 12, 12); g.fillStyle = '#fff'; g.font = '700 10px Barlow, sans-serif'; g.fillText('ABCDEFGH'[n], x + 3, 9.5); }
       g.fillStyle = '#ff3b30'; g.fillRect(px - 1, 0, 2, H);
-      const tx = (q, t) => { const e = box.querySelector(q); if (e.textContent !== t) e.textContent = t; }; tx('.bpm', d.bpm().toFixed(2) + ' BPM'); box.querySelector('.sy').classList.toggle('on', d.sync); box.querySelector('.ma').classList.toggle('on', this.master === i);
+      const tx = (q, t) => { const e = box.querySelector(q); if (e.dataset.t !== t) { e.dataset.t = t; e.textContent = t; } }; tx('.bpm', d.bpm().toFixed(2) + ' BPM'); box.querySelector('.sy').classList.toggle('on', d.sync); box.querySelector('.ma').classList.toggle('on', this.master === i);
       const bar = Math.floor(p / BAR + .005), SC = d.track.sections, s = SC.find(s => bar < s.start + s.bars) || SC.at(-1), left = s.start + s.bars - bar, nx = SC[SC.indexOf(s) + 1]; tx('.cnt', `${s.name}, ${nx ? nx.name.toLowerCase() : 'konec'} za ${left} ${left === 1 ? 'takt' : left < 5 ? 'takty' : 'taktů'}`);
     }
     destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearInterval(this.bg); removeEventListener('keydown', this.keyH); if (this.decks) this.decks.forEach(d => { d.kill(); d.playing = false; }); if (this.out) setTimeout(() => this.out.disconnect(), 60); this.host.innerHTML = ''; this.host.classList.remove('sim'); }

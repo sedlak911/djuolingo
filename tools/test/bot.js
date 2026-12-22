@@ -27,11 +27,11 @@ const MB={
  async basy(){P('L.play');await st('2');await at(97);P('R.pad3');await st('3');await at(105);swap(1);await st('4');await at(113);swap(0);await st('5');await at(121);swap(1);await st('6');V('fader1',0)},
  async echo(){P('L.play');await st('2');await at(128);P('fxon');await st('3');await at(129);P('R.pad3');await st('4');V('fader1',0);await st('5');P('fxon')},
  async skok(){P('L.play');await st('2');await w(300);P('R.mode3');await st('3');P('R.pad6');await st('4');P('R.mode1')}};
-const pads=()=>[...document.querySelectorAll('[data-pad]')],txt=b=>b.querySelector('span').textContent,hit=t=>{const b=pads().find(b=>txt(b)===t&&!b.disabled);if(!b)throw 'neni volba '+t;P('L.pad'+(+b.dataset.pad+1))};
+const pads=()=>[...document.querySelectorAll('[data-pad]')],txt=b=>b.querySelector('span').textContent,hit=t=>{const b=pads().find(b=>(txt(b)===t||txt(b)===T(t))&&!b.disabled);if(!b)throw 'neni volba '+t;P('L.pad'+(+b.dataset.pad+1))};
 const EX={
  async press(e){if(Math.random()<.3){P(e.ids[0]==='L.play'?'R.play':'L.play');await w(60);L.push('omyl: '+$('.fb').textContent)}P(e.ids[0])},
  async seq(e){for(const i of e.ids)P(i)},async set(e){for(const k in e.goal)V(k,e.goal[k])},
- async choice(e){hit(e.opts[0])},async key(){const f=$('.q').textContent.match(/Hraje (\w+)/)[1];hit(txt(pads().find(b=>W.relation(f,txt(b))[0]==='ok')))},
+ async choice(e){hit(e.opts[0])},async key(){const f=$('.q').textContent.match(/\b(\d+[AB])\b/)[1];hit(txt(pads().find(b=>W.relation(f,txt(b))[0]==='ok')))},
  async pairs(e){for(const [a,b] of e.items){hit(a);await w(20);hit(b);await w(20)}},async order(e){for(const t of e.items){hit(t);await w(20)}},
  async spot(e){const i=$('.shot-i'),r=i.getBoundingClientRect(),a=e.answers[0];m=$('.aim'),g=()=>[parseFloat(m.style.left)/100,parseFloat(m.style.top)/100],t=[(a[0]+a[2]/2)/e.w,(a[1]+a[3]/2)/e.h];for(let k=0;k<900;k++){const p=g(),dx=t[0]-p[0],dy=t[1]-p[1];if(Math.abs(dx)<.004&&Math.abs(dy)<.004)break;if(Math.abs(dx)>=.004)MIDI(0xB0,0x21,dx>0?66:62);if(Math.abs(dy)>=.004)MIDI(0xB1,0x22,dy>0?66:62)}P('L.play')},
  async ear(){P('L.play');await until(()=>!pads()[0].disabled,30000);await w(300);P('L.pad'+(1+Math.floor(Math.random()*pads().length)))},

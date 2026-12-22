@@ -9,7 +9,7 @@
 
   X.pack = async withSongs => {
     await SO.ready; const songs = withSongs ? SO.list : [];
-    const head = { app: 'DJUOLINGO', v: VER, saved: new Date().toISOString(), progress: S, deck: SO.deck, vol: U.volume(), flip: MI.flip, notes: window.NOTES.get(), songs: songs.map(s => ({ ...Object.fromEntries(F.map(k => [k, s[k]])), wave: [...s.wave], size: s.blob.size, type: s.blob.type })) };
+    const head = { app: 'DJUOLINGO', v: VER, saved: new Date().toISOString(), progress: S, deck: SO.deck, vol: U.volume(), flip: MI.flip, notes: window.NOTES.get(), set: opt, songs: songs.map(s => ({ ...Object.fromEntries(F.map(k => [k, s[k]])), wave: [...s.wave], size: s.blob.size, type: s.blob.type })) };
     const j = new TextEncoder().encode(JSON.stringify(head)), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, j.length); return new Blob([MAGIC, n, j, ...songs.map(s => s.blob)]);
   };
 
@@ -39,12 +39,24 @@
       const o = Object.fromEntries(F.map(k => [k, s[k]])); o.name = String(s.name).slice(0, 200); o.t0 = num(s.t0); o.intro = Math.max(0, Math.min(Math.round(num(s.intro)), Math.max(0, s.drop - 8))); o.key = /^(1[0-2]|[1-9])[AB]$/.test(s.key) ? s.key : ''; o.rb = s.rb === true; o.hot = Object.fromEntries(Object.entries(obj(s.hot)).filter(([k, v]) => /^[0-7]$/.test(k) && num(v, -1) >= 0)); if (!Object.keys(o.hot).length) delete o.hot; o.wave = Uint8Array.from(s.wave); o.blob = new Blob([await file.slice(s.at, s.at + s.size).arrayBuffer()], { type: String(s.type || '') }); SO.list.push(o); await SO.save(o); map[s.id] = s.id; n++;
     }
     if (!SO.deck.some(Boolean) && Array.isArray(d.deck)) SO.setDeck([0, 1].map(i => { const c = d.deck[i]; return typeof c !== 'string' ? null : c.startsWith('c:') ? (window.Synth.TRACKS[c.slice(2)] ? c : null) : map[c] || null; }));
-    if (fresh('dj-vol') && typeof d.vol === 'number') U.volume(num(d.vol, 35)); if (fresh('flx4-tempo') && d.flip === true) MI.setFlip(true); if (n) try { navigator.storage.persist(); } catch (e) {}
+    if (fresh('dj-vol') && typeof d.vol === 'number') U.volume(num(d.vol, 35)); if (fresh('flx4-tempo') && d.flip === true) MI.setFlip(true); if (fresh(KEY) && d.set) ['sfx', 'calm'].forEach(k => { if (typeof d.set[k] === 'boolean') window.SET.set(k, d.set[k]); }); if (n) try { navigator.storage.persist(); } catch (e) {}
     return { lessons: Object.keys(GM.stars).length, plus, songs: n, kept: SO.persistent };
   };
 
-  window.PAGES.postup = () => {
-    const p = h('div', 'page wide sav'); p.append(h('h1', '', 'Přenést postup'), h('p', 'lead', 'Novou verzi stačí otevřít ve stejném prohlížeči, postup v ní bude sám. Soubor potřebuješ pro jiný prohlížeč nebo jiný počítač.')); A.main.replaceChildren(p); let dead = false;
+  /* ---- nastavení ---- */
+  const KEY = 'dj-set', opt = { sfx: true, calm: false }; try { Object.assign(opt, JSON.parse(localStorage.getItem(KEY))); } catch (e) {} const look = () => document.body.classList.toggle('calm', !!opt.calm); look();
+  window.SET = { get: k => opt[k], set(k, v) { opt[k] = v; try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch (e) {} look(); } };
+  function options(p) {
+    const g = h('div', 'set-g'), row = (t, d, el) => { const r = h('div', 'set-r'), x = h('div'); x.append(h('b', '', t), h('span', '', d)); r.append(x, el); g.append(r); return el; };
+    const pick = (items, cur, f) => { const s = h('div', 'fs-s'); items.forEach(([v, t]) => { const b = btn(t, '', () => { [...s.children].forEach(q => q.setAttribute('aria-pressed', q === b)); f(v); }); if (/^(cs|en)$/.test(v)) b.dataset.raw = 1; b.setAttribute('aria-pressed', v === cur); s.append(b); }); return s; }, yes = (cur, f) => pick([[true, 'Zapnuto'], [false, 'Vypnuto']], !!cur, f);
+    row('Jazyk', 'Přepne celou appku. Názvy tracků zůstanou.', pick([['cs', 'Čeština'], ['en', 'English']], window.I18N.lang, l => { if (l !== window.I18N.lang) window.I18N.set(l); }));
+    row('Zvuky cvičení', 'Cinknutí při správné a špatné odpovědi.', yes(opt.sfx, v => window.SET.set('sfx', v)));
+    row('Méně animací', 'Klidnější obrazovka. Vlny a ukázky se hýbou dál.', yes(opt.calm, v => window.SET.set('calm', v)));
+    row('Obrátit TEMPO', 'Zapni, když slider na obrazovce jezdí opačně než na pultu.', yes(MI.flip, v => MI.setFlip(v))); p.append(g);
+  }
+
+  window.PAGES.nastaveni = () => {
+    const p = h('div', 'page wide sav'); p.append(h('h1', '', 'Nastavení')); options(p); p.append(h('h2', 'sav-h', 'Přenést postup'), h('p', 'lead', 'Novou verzi stačí otevřít ve stejném prohlížeči, postup v ní bude sám. Soubor potřebuješ pro jiný prohlížeč nebo jiný počítač.')); A.main.replaceChildren(p); let dead = false;
     const g = h('div', 'sav-g'), a = h('section', 'card'), b = h('section', 'card'); g.append(a, b); p.append(g);
     const n = Object.keys(GM.stars).length, note = h('p', 'sav-n'), lab = h('label', 'chk'), c = h('input'), ct = h('span'); c.type = 'checkbox'; c.checked = true; lab.append(c, ct); lab.hidden = true;
     const out = btn('Uložit do souboru', 'pri huge', async () => { out.disabled = true; try { const f = await X.pack(!lab.hidden && c.checked), d = new Date(), l = h('a'); l.href = URL.createObjectURL(f); l.download = `DJUOLINGO postup ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.djuo`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); note.textContent = 'Hotovo, soubor hledej ve Stažených souborech.'; note.className = 'sav-n good'; } catch (e) { note.textContent = 'Soubor se nepodařilo vytvořit. Zkus to bez songů.'; note.className = 'sav-n bad'; } out.disabled = false; }); note.setAttribute('role', 'status');

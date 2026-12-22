@@ -3,18 +3,21 @@ DJUOLINGO
 1. Celý ZIP rozbal (pravý klik > Extrahovat vše).
 2. Dvakrát klikni na START.html. Otevři ho v Chromu nebo Edge.
 3. Chceš trénovat na DDJ-FLX4? Zapoj ho přes USB, zavři rekordbox a klikni na Můj pult > Připojit.
-4. Vlastní hudbu přidáš v Moje songy. Zůstane jen v tomhle počítači.
+4. Vlastní hudbu i cues z rekordboxu přidáš v Moje songy. Zůstane jen v tomhle počítači.
 
 S připojeným pultem nepotřebuješ myš: LOAD 2 = pokračovat, LOAD 1 = znovu,
 otočný knoflík uprostřed = výběr lekce.
 
 Internet není potřeba. Postup se ukládá v prohlížeči.
 Nová verze: otevři ji ve stejném prohlížeči a postup tam bude.
-Jiný prohlížeč nebo počítač: vlevo dole Přenést postup.
+Jiný prohlížeč nebo počítač: vlevo dole Nastavení, část Přenést postup.
 
 Ve složce treninkove-tracky je šest cvičných tracků (174 BPM), od liquidu po temnější.
 Naimportuj je do rekordboxu a trénuj to samé co v DJUOLINGO.
 
 Něco nefunguje nebo tě něco napadlo? Napiš to do Poznámek vlevo dole a pošli je.
+
+English: extract the whole ZIP, open START.html in Chrome or Edge,
+then Nastavení (bottom left) > Jazyk > English.
 
 Neoficiální fanouškovský návod, nesouvisí s AlphaTheta ani s Duolingo.

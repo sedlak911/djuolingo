@@ -3,7 +3,7 @@
   'use strict';
   const { LESSONS, RECIPES, rec, MISSIONS, HELP, GLOSS, SOURCES, PHASES, WEEKS } = window.CONTENT, { h } = window.W, U = window.SimU;
   const rail = document.getElementById('rail'), main = document.getElementById('main');
-  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['freestyle', 'Freestyle']], TOOLS = [['tahak', 'Tahák'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['postup', 'Přenést postup'], ['pomoc', 'Nefunguje to']];
+  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['freestyle', 'Freestyle']], TOOLS = [['tahak', 'Tahák'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['nastaveni', 'Nastavení'], ['pomoc', 'Nefunguje to']];
 
   /* ---- uložený postup ---- */
   const KEY = 'dnb-navod-1'; let S = { done: {}, step: {}, task: {}, checks: {} };
@@ -103,9 +103,9 @@
       if (s.count) { const c = s.count(sim); let a, b; if (!sim.decks[0].playing && !sim.decks[1].playing) { a = ''; b = 'Pauza'; } else if (c > 1) { a = Math.ceil(c - .001); b = taktu(a) + ' zbývá'; } else if (c > 0) { a = Math.ceil(c * 4 - .001); b = 'poslední takt'; } else { a = '0'; b = 'teď'; } cnt.innerHTML = ''; cnt.append(h('b', '', a), h('span', '', b)); cnt.classList.toggle('soon', c <= 1); }
       if (s.live) { const l = s.live(sim); cnt.innerHTML = ''; const m = h('div', 'needle'), p = h('i'); p.style.left = 50 + Math.max(-1, Math.min(1, l.v)) * 46 + '%'; m.append(p); cnt.append(m, h('span', '', l.txt)); cnt.classList.add('wide'); }
       if (s.tick) { const r = s.tick(sim); if (r) { res(r); return; } }
-      if (s.late && sim.decks[0].pos() / U.BAR + 1 > s.late + 1.5 && !s.ok(sim)) { fail('Moc pozdě. Tahle změna patří přesně na začátek fráze.'); return; }
+      if (s.late && sim.bar(0) > s.late + 1.5 && !s.ok(sim)) { fail('Moc pozdě. Tahle změna patří přesně na začátek fráze.'); return; }
       if (s.event && !s.ok) return; const ok = s.ok ? s.ok(sim) : sim.decks.some(d => d.playing); if (!ok) { hold = 0; return; } hold += dt; if (hold < (s.hold || 0)) return;
-      if (s.late) { const e = Math.round(s.late - (sim.decks[0].pos() / U.BAR + 1)); next(e >= 2 ? `Fungovalo by to, ale bylo to o ${e} ${taktu(e)} brzo.` : 'Výborně, přesně na frázi.'); return; } next();
+      if (s.late) { const e = Math.round(s.late - (sim.bar(0))); next(e >= 2 ? `Fungovalo by to, ale bylo to o ${e} ${taktu(e)} brzo.` : 'Výborně, přesně na frázi.'); return; } next();
     }
   }
 
@@ -139,7 +139,7 @@
     pomoc() { const p = page('', 'Nefunguje to', 'Klikni na problém a projdi seznam odshora.'), d = h('div', 'faq'); HELP.forEach(([q, a]) => { const e = h('details'); e.name = 'faq'; e.append(h('summary', '', q)); const o = h('ol'); a.forEach(x => o.append(h('li', '', x))); e.append(o); d.append(e); }); p.append(d); drawRail('pomoc'); },
     slovnik() { const p = page('', 'Slovníček'), d = h('dl', 'gloss'); GLOSS.forEach(([a, b]) => { const x = h('div'); x.append(h('dt', '', a), h('dd', '', b)); d.append(x); }); const s = h('details', 'src'); s.append(h('summary', '', 'Z čeho návod vychází')); const u = h('ul'); SOURCES.forEach(([n, l]) => { const li = h('li'), a = h('a', '', n); a.href = l; a.target = '_blank'; a.rel = 'noopener'; li.append(a); u.append(li); }); s.append(u, h('p', '', 'Snímky jsou z rekordbox 7.3. Postup ovládání jsme v něm vyzkoušeli bez připojeného FLX4, funkce tlačítek na pultu jsou podle manuálu. Neoficiální fanouškovský návod, nesouvisí s AlphaTheta ani s Duolingo.')); p.append(d, s); drawRail('slovnik'); }
   };
-  P.hra = id => window.GAME.play(main, id); ['pripojit', 'songy', 'postup'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); });
+  P.hra = id => window.GAME.play(main, id); ['pripojit', 'songy', 'nastaveni'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); }); P.postup = P.nastaveni;
   window.APP = { hw, volume, S, save, btn, go, main, clean, mission, shot: V.shot };
   function route() { clean(); document.body.classList.toggle('focus', /^#hra\//.test(location.hash)); const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); const l = LESSONS.find(x => x.id === a); if (l) lesson(l, Math.max(0, Math.min(l.steps.length - 1, (parseInt(b) || 1) - 1))); else (P[a] || P.home)(b); scrollTo(0, 0); }
   addEventListener('hashchange', route);
