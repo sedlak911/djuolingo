@@ -26,6 +26,10 @@
 | autor | v anglické verzi zůstala čeština (šedý text ve Feedbacku, návod k exportu) | 1.6.1: doplněno, test čte zdrojáky i obrazovku |
 | autor | web a Feedback jako odkaz na nový issue | 1.6.2 |
 | autor | odměny, úspěchy, upgrady, zvuky tlačítek a věci, které přivedou hráče zpátky; další animovaná zvířátka | 1.7 |
+| autor | první kliknutí se zvukem seká, některá kliknutí zní useknutě | opraveno po 1.7.1 |
+| autor | Trénink: pravý sloupec nejde scrollovat, připojení pultu je schované dole | opraveno po 1.7.1 |
+| autor | Feedback: stačí Zavřít, Na GitHub a Vymazat | opraveno po 1.7.1 |
+| autor | bílý rámeček po kliknutí na lenochoda | opraveno po 1.7.1 |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky

@@ -52,6 +52,35 @@
 - Moje songy: waveformy cvičných tracků jsou hotové předem (`web/js/waves.js`)
 - když hrají vlastní songy, cvičné tracky se neskládají v simulátoru ani v ukázkách
 
+## 1.8 (plán): na web a každý den
+- webová verze (běží od 1.6.2): jde nainstalovat a běží offline; ZIP a spouštění z disku zůstávají
+- přenos postupu z verze na disku na web (soubor `.djuo`), appka to při prvním otevření nabídne
+- denní pětiminutovka podle toho, co nejde
+- trénink ucha: rozjeté beaty, kolize basy, fráze
+
+K webu ještě rozhodnout:
+- název a maskot připomínají Duolingo: jestli web nechat pod tímhle jménem
+- zeptat se Kevina, Jimmyho a DJ Qvostyho, jestli můžou být v autorech veřejně
+
+## 1.9 (návrh)
+- rozbor nahrávky z Freestylu: kde ujel beat a kde se praly basy
+- tempo jako vlastnost stylu, příprava na 2.0
+
+## 2.0 (plán): house, rap a pop
+- house (kolem 128 BPM): dlouhé přechody, většina technik z DnB platí dál; dělat první
+- rap a pop jako jedna společná cesta: krátké přechody, skoro všude vokál, sloka a refrén místo dropu, každý song jiné BPM
+- nové taháky pro rap a pop: střih na první dobu, echo out, přechod přes instrumentálku, skok mezi různými BPM
+- styl se vybere na začátku a jde přepnout; ovládání pultu, EQ, hot cues a Camelot jsou společné, dosavadní postup zůstane
+- každý styl: vlastní cvičné tracky, taháky, mise, sety a pár lekcí o stavbě tracku
+- později přechody mezi styly, třeba z house do DnB
+- příprava v kódu: tempo jako vlastnost stylu. Teď je 174 napevno v `synth.js`, `songs.js`, `sim.js` a `metro.js`, rozbor songů hledá jen 160 až 184 BPM a čeká snare na 2 a 4, `save.js` bere jen 100 až 200 BPM
+- pro rap a pop navíc: tempo podle songu (od 70 BPM), značky sloka a refrén
+
 ## Nápady na dál
+- další styly: dubstep (140 BPM), techno
+- mobil a tablet, i na webu (zatím zavrženo, pult k nim připojí málokdo): cesta, cvičení a tahák bez pultu. Rozsypané je rozložení na výšku a na mobilu, simulátor musí rozlišovat prsty (`pointerId` ve `flx4.js`), Safari na iPhonu a iPadu neumí Web MIDI
+- přenos postupu QR kódem, bez songů
+- výzva pro kamaráda: stejné zadání setu přes krátký kód
 - opravit mapování pultů podle toho, kdo je vyzkouší
 - export do rekordboxu: upozornit na hot cues, které přibyly v rekordboxu a DJUOLINGO je nezná
+- vyměnit obrázky z rekordboxu: `list.jpg` a `cue-colors.jpg` ukazují skutečnou kolekci, `avalanche.jpg` cizí song. Nafotit s cvičnými tracky a upravit místa kliknutí a texty v `content.js` a `content3.js` (Najdi drop, Runaway 87 BPM)

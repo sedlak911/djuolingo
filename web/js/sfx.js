@@ -45,11 +45,13 @@
   };
   const BUTTON = new Set(['tap', 'page']);
 
+  /* The browser reports its time in steps of one audio buffer. A sound planned too close starts late and loses its beginning, so it sounds short and cut off. */
+  const lead = ac => Math.max(.03, (ac.baseLatency || 0) * 2 + .01);
   let live = null; const on = k => { const s = window.SET; return !s || s.get(BUTTON.has(k) ? 'taps' : 'sfx') !== false; };
   function play(k, x = {}) {
     if (!on(k) || !U.volume()) return;
     try {
-      const ac = U.audio(), go = () => { live = live || band(ac, ac.vol); SONG[k](live, ac.currentTime + .01 + (x.wait || 0), x); };
+      const ac = U.audio(), go = () => { live = live || band(ac, ac.vol); SONG[k](live, ac.currentTime + lead(ac) + (x.wait || 0), x); };
       if (ac.state === 'running') { go(); return; }
       /* the browser hasn't allowed sound yet: what would come late is dropped, so it doesn't all play at once */
       const t0 = performance.now(); ac.resume().then(() => { if (performance.now() - t0 < 400) go(); }, () => {});
@@ -58,6 +60,10 @@
   /* for tests: how loud and how long a sound is */
   async function measure(k, x = {}) { const o = new OfflineAudioContext(1, 44100 * 3, 44100); SONG[k](band(o, o.destination), .01, x); const d = (await o.startRendering()).getChannelData(0); let peak = 0, end = 0; d.forEach((v, i) => { v = Math.abs(v); if (v > peak) peak = v; if (v > .004) end = i; }); return { peak, sec: end / 44100 }; }
   window.SFX = { play, measure, names: Object.keys(SONG) };
+
+  /* Starting the sound system freezes the page for a moment. It happens right after the page loads, not on the first click; the press of the button then wakes it up. */
+  addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => { try { U.audio(); } catch (e) {} }));
+  addEventListener('pointerdown', () => { try { const ac = U.audio(); if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch (e) {} }, true);
 
   /* buttons click everywhere except where music matters or where the sound of the answer comes right away */
   const QUIET = '.sim,.free,.has-sim,.flx4,.op,.nb,.mem,.met,.plan,.mk,.ear,.vol,.club-s,.shop-i,.lab-h,[data-quiet]';
