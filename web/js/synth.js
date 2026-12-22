@@ -121,5 +121,5 @@
     // jemný master: ubrat pichlavé pásmo, zaoblit špičky
     let pk = 0; out.forEach(x => { bq(x, 'hp', 28); bq(x, 'pk', 3600, .8, -1); bq(x, 'lp', 14500); }); let e = 0; const a = Math.round(33 * BAR), z = Math.round(60 * BAR); for (let i = a; i < z; i += 7) e += out[0][i] ** 2 + out[1][i] ** 2; const g = .2 / Math.sqrt(e / ((z - a) / 7) / 2); out.forEach(x => { for (let i = 0; i < N; i++) { x[i] = Math.tanh(x[i] * g * 1.1) * .92; const v = Math.abs(x[i]); if (v > pk) pk = v; } }); return out;
   }
-  const api = { SR, BPM, BEAT, BAR, BARS, SECTIONS, TRACKS, render }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Synth = api;
+  const api = { SR, BPM, BEAT, BAR, BARS, SECTIONS, TRACKS, render, kit: { hz, rng, st, N8, SW, at8, bq, noise, kick, snare, hat, crash, put, reverb, echo, tone, padLoop, keysLoop, leadLoop, bassLoop, DR } }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Synth = api;
 })(this);

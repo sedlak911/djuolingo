@@ -23,7 +23,7 @@
     constructor(r, ui) { this.r = r; this.d = D[r.id]; this.ui = ui; this.on = false; }
     async load() {
       const tr = await U.load(this.ui.text), t = [tr.A, tr.B]; this.swap = [];
-      for (const i of [0, 1]) { if (!SO.own(SO.deck[i])) continue; this.ui.text('Připravuju tvůj song…'); const s = await SO.get(i); if (!s) continue; if ((i ? this.d.fb : this.d.fa)(s.m)) t[i] = s; else this.swap.push(s.title); }
+      for (const i of [0, 1]) { await SO.ready; if (!SO.side(i, this.r.id)) continue; this.ui.text('Připravuju tvůj song…'); const s = await SO.get(i, this.r.id); if (!s) continue; if ((i ? this.d.fb : this.d.fa)(s.m)) t[i] = s; else this.swap.push(s.title); }
       this.t = t; this.from = [this.d.a(t[0].m), this.d.b(t[1].m)];
     }
     async play(b) {

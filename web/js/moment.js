@@ -12,6 +12,7 @@
     filtr: { 0: { p: ['fader.b', 0, 1, 'fader B nahoru'], n: 'B stojí, takže ho nikdo neuslyší.' }, 1: { l: ['cfx.a', 0, 1, 'CFX A pomalu doprava'] }, 9: { l: ['fader.a', 1, 0, 'fader A dolů'], p: ['pad.C', 0, 1, 'pad na decku B'], n: 'Pravá první, levá hned za ní.' }, 11: { l: ['cfx.a', 1, 0, 'CFX A na střed'] } },
     double: { 0: { p: ['low.b', 0, -1, 'LOW B úplně doleva'], n: 'TRIM uber na obou kanálech taky předem.' }, 1: { p: ['pad.B', 0, 1, 'pad B na decku B'] }, 2: { p: ['fader.b', 0, 1, 'fader B pomalu nahoru'], n: 'Máš na to 11 taktů.' }, 33: { l: ['low.a', 0, -1, 'LOW A doleva'], p: ['low.b', -1, 0, 'LOW B na střed'] }, 41: { l: ['fader.a', 1, 0, 'fader A dolů'] } }
   };
+  /* další techniky si pohyby doplní samy */
   function moment(host, id) {
     const { h } = window.W, A = ACT[id]; if (!A) return null; const box = h('div', 'mom'), pic = h('div', 'mom-p'), tx = h('div', 'mom-t'); box.append(pic, tx); host.append(box); let cur = null, refs = {}, live = false, cn;
     const E = (p, t, a, x) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; p.append(e); return e; };
@@ -32,5 +33,5 @@
     const show = (bar, run = false) => { const a = A[bar] || (run ? { n: 'Teď nic nedělej, jen poslouchej.' } : null); if (cur === bar && live === run) return; cur = bar; live = run; box.classList.toggle('live', run); box.classList.toggle('none', !a); if (!a) { pic.replaceChildren(); tx.replaceChildren(); return; } draw(a); tx.replaceChildren(); cn = h('div', 'mom-c'); if (!run) ['3', '2', '1', 'TEĎ'].forEach((t, i) => cn.append(h('b', 'c' + i, t))); tx.append(cn); [['l', 'Levá ruka'], ['p', 'Pravá ruka']].forEach(([k, t]) => { if (!a[k]) return; const p = h('p', 'mom-h ' + k); p.append(h('b', '', t), h('span', '', a[k][3])); tx.append(p); }); if (a.n) tx.append(h('p', 'mom-n', a.n)); if (a.l && a.p && bar > 0 && !run) tx.append(h('p', 'mom-n dry', 'Zkus si to párkrát nasucho podle odpočtu.')); };
     return { show, drive, has: b => !!A[b], best: Number(Object.keys(A).find(b => b > 0 && A[b].l && A[b].p) ?? Object.keys(A)[0]) };
   }
-  window.MOMENT = moment;
+  window.MOMENT = Object.assign(moment, { ACT });
 })();

@@ -3,7 +3,7 @@
   'use strict';
   const { LESSONS, RECIPES, rec, MISSIONS, HELP, GLOSS, SOURCES, PHASES, WEEKS } = window.CONTENT, { h } = window.W, U = window.SimU;
   const rail = document.getElementById('rail'), main = document.getElementById('main');
-  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['freestyle', 'Freestyle']], TOOLS = [['tahak', 'Tahák'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['nastaveni', 'Nastavení'], ['pomoc', 'Nefunguje to']];
+  const MAIN = [['', 'Trénink'], ['pripojit', 'Můj pult'], ['songy', 'Moje songy'], ['sety', 'Stavba setu'], ['freestyle', 'Freestyle']], TOOLS = [['tahak', 'Tahák'], ['metronom', 'Metronom'], ['ovladani', 'Ovládání'], ['kolo', 'Camelot'], ['plan12', '12 týdnů'], ['slovnik', 'Slovníček'], ['nastaveni', 'Nastavení'], ['pomoc', 'Nefunguje to'], ['novinky', 'Co je nového']];
 
   /* ---- uložený postup ---- */
   const KEY = 'dnb-navod-1'; let S = { done: {}, step: {}, task: {}, checks: {} };
@@ -28,7 +28,7 @@
     const first = LESSONS.find(l => !S.done[l.id]), cl = LESSONS.find(l => l.id === cur), open = cl ? cl.phase : -1, box = h('div', 'groups');
     PHASES.forEach(([n, w], p) => { const ls = LESSONS.filter(l => l.phase === p), d = h('details'), s = h('summary'); d.name = 'faze'; d.open = p === open; s.append(h('b', '', n), h('span', '', `${ls.filter(l => S.done[l.id]).length}/${ls.length}`)); s.title = w; d.append(s); const ol = h('ol');
       ls.forEach((l, i) => { const li = h('li'), a = h('a', (cur === l.id ? 'cur ' : '') + (S.done[l.id] ? 'done' : '')); a.href = `#${l.id}/${(S.done[l.id] ? 0 : S.step[l.id] || 0) + 1}`; a.append(h('i', '', S.done[l.id] ? '✓' : i + 1), h('span', '', l.name)); if (cur === l.id) a.setAttribute('aria-current', 'page'); li.append(a); ol.append(li); }); d.append(ol); box.append(d); }); rail.append(box);
-    const ul = h('ul', 'tools'); TOOLS.forEach(([id, n]) => { const li = h('li'), a = h('a', cur === id ? 'cur' : '', n); a.href = '#' + id; li.append(a); ul.append(li); }); rail.append(ul, window.NOTES.button('nt'), volume());
+    const tb = h('details', 'tb'), ts = h('summary'); tb.name = 'faze'; tb.open = open < 0; ts.append(h('b', '', 'Pomůcky')); const ul = h('ul', 'tools'); tb.append(ts, ul); TOOLS.forEach(([id, n]) => { const li = h('li'), a = h('a', cur === id ? 'cur' : '', n); a.href = '#' + id; if (id === 'novinky' && window.NEWS.fresh()) a.append(h('em', 'dot on')); li.append(a); ul.append(li); }); box.append(tb); rail.append(window.NOTES.button('nt'), volume());
   }
 
   /* ---- vizuály ---- */
@@ -127,7 +127,7 @@
   const page = (cls, title, sub) => { const p = h('div', 'page ' + cls); p.append(h('h1', '', title)); if (sub) p.append(h('p', 'lead', sub)); main.replaceChildren(p); return p; };
   const P = {
     home() { window.GAME.map(main); drawRail(''); },
-    plan12() { const p = page('wide', 'Plán na 12 týdnů', 'Půl hodiny čtyřikrát týdně bohatě stačí. Když týden vynecháš, prostě pokračuj.'), g = h('div', 'weeks'), st = S.checks.weeks = S.checks.weeks || []; const R = [[0, 2], [2, 5], [5, 9], [9, 12]]; PHASES.forEach(([n], k) => { const c = h('section'); c.append(h('h2', '', n)); for (let i = R[k][0]; i < R[k][1]; i++) { const r = h('div', 'wk'), l = h('label'), x = h('input'); x.type = 'checkbox'; x.checked = !!st[i]; x.onchange = () => { st[i] = x.checked; save(); }; l.append(x, h('b', '', `Týden ${i + 1}`)); const a = h('a', '', WEEKS[i][0]); a.href = `#${WEEKS[i][1]}/1`; r.append(l, a); c.append(r); } g.append(c); }); p.append(g); drawRail('plan12'); },
+    plan12() { const p = page('wide', 'Plán na 12 týdnů', 'Půl hodiny čtyřikrát týdně bohatě stačí. Když týden vynecháš, prostě pokračuj.'), g = h('div', 'weeks'), st = S.checks.weeks = S.checks.weeks || []; const R = [[0, 2], [2, 5], [5, 9], [9, 12]]; PHASES.slice(0, 4).forEach(([n], k) => { const c = h('section'); c.append(h('h2', '', n)); for (let i = R[k][0]; i < R[k][1]; i++) { const r = h('div', 'wk'), l = h('label'), x = h('input'); x.type = 'checkbox'; x.checked = !!st[i]; x.onchange = () => { st[i] = x.checked; save(); }; l.append(x, h('b', '', `Týden ${i + 1}`)); const a = h('a', '', WEEKS[i][0]); a.href = `#${WEEKS[i][1]}/1`; r.append(l, a); c.append(r); } g.append(c); }); p.append(g); drawRail('plan12'); },
     freestyle() { const f = window.PAGES.freestyle(() => { booted = true; }); kill.push(() => f.stop()); if (booted) f.sim.boot(); drawRail('freestyle'); },
     simulator() { P.freestyle(); },
     tahak(sub) {
@@ -139,7 +139,7 @@
     pomoc() { const p = page('', 'Nefunguje to', 'Klikni na problém a projdi seznam odshora.'), d = h('div', 'faq'); HELP.forEach(([q, a]) => { const e = h('details'); e.name = 'faq'; e.append(h('summary', '', q)); const o = h('ol'); a.forEach(x => o.append(h('li', '', x))); e.append(o); d.append(e); }); p.append(d); drawRail('pomoc'); },
     slovnik() { const p = page('', 'Slovníček'), d = h('dl', 'gloss'); GLOSS.forEach(([a, b]) => { const x = h('div'); x.append(h('dt', '', a), h('dd', '', b)); d.append(x); }); const s = h('details', 'src'); s.append(h('summary', '', 'Z čeho návod vychází')); const u = h('ul'); SOURCES.forEach(([n, l]) => { const li = h('li'), a = h('a', '', n); a.href = l; a.target = '_blank'; a.rel = 'noopener'; li.append(a); u.append(li); }); s.append(u, h('p', '', 'Snímky jsou z rekordbox 7.3. Postup ovládání jsme v něm vyzkoušeli bez připojeného FLX4, funkce tlačítek na pultu jsou podle manuálu. Neoficiální fanouškovský návod, nesouvisí s AlphaTheta ani s Duolingo.')); p.append(d, s); drawRail('slovnik'); }
   };
-  P.hra = id => window.GAME.play(main, id); ['pripojit', 'songy', 'nastaveni'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); }); P.postup = P.nastaveni;
+  P.hra = id => window.GAME.play(main, id); ['pripojit', 'songy', 'nastaveni'].forEach(k => P[k] = () => { kill.push(window.PAGES[k]()); drawRail(k); }); P.postup = P.nastaveni; ['sety', 'metronom', 'novinky', 'ovladani'].forEach(k => P[k] = id => { kill.push(window.PAGES[k](id)); drawRail(k); });
   window.APP = { hw, volume, S, save, btn, go, main, clean, mission, shot: V.shot };
   function route() { clean(); document.body.classList.toggle('focus', /^#hra\//.test(location.hash)); const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); const l = LESSONS.find(x => x.id === a); if (l) lesson(l, Math.max(0, Math.min(l.steps.length - 1, (parseInt(b) || 1) - 1))); else (P[a] || P.home)(b); scrollTo(0, 0); }
   addEventListener('hashchange', route);

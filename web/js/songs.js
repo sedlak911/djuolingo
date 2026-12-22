@@ -35,20 +35,20 @@
   let db; const mem = new Map(); const idb = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open('djuolingo', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
   const tx = async (m, f) => { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('songs', m), q = f(t.objectStore('songs')); t.oncomplete = () => ok(q.result); t.onerror = () => no(t.error); t.onabort = () => no(t.error); }); };
   let deck = [null, null]; try { deck = JSON.parse(localStorage.getItem('dj-deck')) || deck; } catch (e) {}
-  /* c:A až c:F jsou cvičné tracky, ostatní id jsou vlastní songy */
+  /* c:A až c:L jsou cvičné tracky, ostatní id jsou vlastní songy */
   const own = d => !!d && !d.startsWith('c:');
   const G = window.Songs = { list: [], persistent: true, deck, raw: new Map(), cache: new Map() };
   G.init = async () => { try { G.list = (await tx('readonly', s => s.getAll())) || []; } catch (e) { G.persistent = false; } if (!G.list.length && !mem.size) G.deck = G.deck.map(d => own(d) ? null : d); };
   G.ready = G.init();
   G.save = async s => { G.cache.delete(s.id); if (G.persistent) try { await tx('readwrite', o => o.put(s)); } catch (e) { G.persistent = false; } };
-  G.remove = async s => { G.list = G.list.filter(x => x !== s); G.raw.delete(s.id); G.cache.delete(s.id); G.deck = G.deck.map(d => d === s.id ? null : d); keep(); if (G.persistent) try { await tx('readwrite', o => o.delete(s.id)); } catch (e) {} };
+  G.remove = async s => { G.list = G.list.filter(x => x !== s); G.raw.delete(s.id); G.cache.delete(s.id); G.deck = G.deck.map(d => d === s.id ? null : d); keep(); G.forget(s.id); if (G.persistent) try { await tx('readwrite', o => o.delete(s.id)); } catch (e) {} };
   const keep = () => { try { localStorage.setItem('dj-deck', JSON.stringify(G.deck)); } catch (e) {} };
   G.assign = (i, id) => { G.deck[i] = G.deck[i] === id ? null : id; if (G.deck[1 - i] === id && G.deck[i] === id) G.deck[1 - i] = null; keep(); };
   G.setDeck = d => { G.deck = d; keep(); };
   G.decode = async s => { if (G.raw.has(s.id)) return G.raw.get(s.id); const b = await window.SimU.audio().decodeAudioData(await s.blob.arrayBuffer()); if (G.raw.size > 1) G.raw.delete(G.raw.keys().next().value); G.raw.set(s.id, b); return b; };
   const mono = b => { const o = new Float32Array(b.length), n = Math.min(2, b.numberOfChannels); for (let c = 0; c < n; c++) { const d = b.getChannelData(c); for (let i = 0; i < o.length; i++) o[i] += d[i] / n; } return o; }; G.mono = mono;
   G.add = async file => {
-    if (file.size > 250e6) throw Error('Soubor je moc velký.'); const s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: file.name.replace(/\.[^.]+$/, ''), blob: new Blob([await file.arrayBuffer()], { type: file.type }) }; let b; try { b = await G.decode(s); } catch (e) { throw Error('Tenhle formát prohlížeč neumí. Zkus MP3, WAV nebo FLAC.'); }
+    if (file.size > 250e6) throw Error('Soubor je moc velký.'); const s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: file.name.replace(/\.[^.]+$/, ''), file: file.name, blob: new Blob([await file.arrayBuffer()], { type: file.type }) }; let b; try { b = await G.decode(s); } catch (e) { throw Error('Tenhle formát prohlížeč neumí. Zkus MP3, WAV nebo FLAC.'); }
     if (b.duration < 60) { G.raw.delete(s.id); throw Error('Song je moc krátký, potřebuju aspoň minutu.'); } if (b.duration > 720) { G.raw.delete(s.id); throw Error('Song je moc dlouhý, vejde se nejvýš 12 minut.'); } await new Promise(r => setTimeout(r, 30)); Object.assign(s, analyse(mono(b), b.sampleRate)); s.dur = b.duration; s.ok = false; G.list.push(s); await G.save(s); return s;
   };
   /* nový grid (z rekordboxu): stavba se spočítá znovu */
@@ -64,8 +64,17 @@
   G.setHot = (s, cues, track) => { s.hot = Object.fromEntries(Object.entries(cues).map(([n, p]) => [n, p * REF / s.bpm])); if (track) track.my = { ...cues }; const c = G.cache.get(s.id); clearTimeout(G.ht); G.ht = setTimeout(async () => { await G.save(s); if (c) G.cache.set(s.id, c); }, 400); };
   G.shape = (s, len) => { const bar = 240 / REF, total = Math.floor(len / bar + .05), pre = Math.max(0, s.drop - 16), intro = s.intro || 0, sec = [], put = (n, a, b) => { if (b > a) sec.push({ name: n, start: a, bars: b - a }); }; put('Začátek', 0, intro); put('Intro', intro, pre); put('Build-up', pre, s.drop); if (s.drop2) { put('Drop 1', s.drop, Math.max(s.drop + 1, s.drop2 - 16)); put('Build-up 2', Math.max(s.drop + 1, s.drop2 - 16), s.drop2); put('Drop 2', s.drop2, s.outro); } else put('Drop 1', s.drop, s.outro); put('Outro', s.outro, Math.max(total, s.outro + 1)); return { len, sections: sec, m: { intro, drop: s.drop, drop2: s.drop2 || s.drop, outro: s.outro, total }, cues: { 0: intro * bar, 1: pre * bar, 2: s.drop * bar, 3: s.outro * bar } }; };
   /* které cvičné tracky hrají: vybrané, jinak se dvojice každý den mění. Dvojice k sobě ladí. */
-  const PAIRS = ['AB', 'CE', 'FA', 'BC', 'DA'], MATE = { A: 'B', B: 'A', C: 'E', D: 'A', E: 'C', F: 'A' };
-  G.own = own; G.pair = () => { const c = G.deck.map(d => d && !own(d) ? d.slice(2) : null), n = new Date(), day = PAIRS[Math.floor((n - n.getTimezoneOffset() * 6e4) / 864e5) % 5]; return [0, 1].map(i => c[i] || (c[1 - i] ? MATE[c[1 - i]] : day[i])); };
-  G.get = async i => { await G.ready; const s = G.list.find(x => x.id === G.deck[i]); if (!s) return null; try { return await G.track(s); } catch (e) { return null; } };
+  const PAIRS = ['AB', 'CE', 'FA', 'BC', 'DA', 'GE', 'HA', 'IE', 'JD', 'KF', 'LB'], MATE = { A: 'B', B: 'A', C: 'E', D: 'A', E: 'C', F: 'A', G: 'E', H: 'A', I: 'E', J: 'D', K: 'F', L: 'B' };
+  G.own = own; G.pair = () => { const c = G.deck.map(d => d && !own(d) ? d.slice(2) : null), n = new Date(), free = PAIRS.filter(p => !G.sub['c:' + p[0]] && !G.sub['c:' + p[1]]), L = free.length ? free : PAIRS, day = L[Math.floor((n - n.getTimezoneOffset() * 6e4) / 864e5) % L.length]; return [0, 1].map(i => c[i] || (c[1 - i] ? MATE[c[1 - i]] : day[i])); };
+  /* sub: vypnutý cvičný track -> vlastní song místo něj; use: tahák -> [vlastní song vlevo, vpravo] */
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }; G.sub = read('dj-sub'); G.use = read('dj-use');
+  G.setSub = (c, id) => { if (id) { G.sub[c] = id; G.deck = G.deck.map(d => d === c ? id : d); if (G.deck[0] && G.deck[0] === G.deck[1]) G.deck[1] = null; keep(); } else delete G.sub[c]; write('dj-sub', G.sub); };
+  G.setUse = (r, i, id) => { const u = G.use[r] = (G.use[r] || [null, null]).slice(); if (u[i] === id) u[i] = null; else { u[i] = id; if (u[1 - i] === id) u[1 - i] = null; } if (!u[0] && !u[1]) delete G.use[r]; write('dj-use', G.use); };
+  G.forget = id => { for (const c in G.sub) if (G.sub[c] === id) delete G.sub[c]; for (const r in G.use) { G.use[r] = G.use[r].map(x => x === id ? null : x); if (!G.use[r].some(Boolean)) delete G.use[r]; } write('dj-sub', G.sub); write('dj-use', G.use); };
+  /* co songu chybí, aby zastoupil cvičný track */
+  G.lacks = s => { const total = Math.floor((s.dur - s.t0) * s.bpm / 240 + .05); return [!s.ok && 'potvrdit značky', s.drop - (s.intro || 0) < 16 && '16 taktů před dropem', !s.drop2 && 'druhý drop', total - s.outro < 16 && 'outro aspoň 16 taktů'].filter(Boolean); };
+  /* který vlastní song hraje na decku i, případně v taháku r */
+  G.side = (i, r) => { const has = x => G.list.some(s => s.id === x) ? x : null; return has(r && G.use[r] && G.use[r][i]) || (own(G.deck[i]) ? has(G.deck[i]) : has(G.sub['c:' + G.pair()[i]])); };
+  G.get = async (i, r) => { await G.ready; const id = G.side(i, r), s = id && !(i && G.side(0, r) === id) && G.list.find(x => x.id === id); if (!s) return null; try { return await G.track(s); } catch (e) { return null; } };
   G.analyse = analyse;
 })();

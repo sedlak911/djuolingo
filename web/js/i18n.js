@@ -1,7 +1,7 @@
-/* Jazyk. Appka je napsaná česky; v angličtině se texty překládají při vložení do stránky podle slovníku en.js. */
+/* Jazyk. Appka je napsaná česky; v angličtině se texty překládají při vložení do stránky podle slovníku en.js. Výchozí je angličtina. */
 (function () {
   'use strict';
-  let lang = 'cs'; try { lang = localStorage.getItem('dj-lang') === 'en' ? 'en' : 'cs'; } catch (e) {}
+  let lang = 'en'; try { lang = localStorage.getItem('dj-lang') === 'cs' ? 'cs' : 'en'; } catch (e) {}
   const set = l => { try { localStorage.setItem('dj-lang', l); } catch (e) {} location.reload(); }; document.documentElement.lang = lang;
   window.I18N = { lang, set, miss: new Set() }; window.T = s => s; if (lang === 'cs') return;
   const D = window.EN, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), low = {}, PAT = [];

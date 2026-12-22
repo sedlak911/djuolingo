@@ -1,0 +1,22 @@
+/* Co je nového a kdo za tím stojí. Novou verzi připiš nahoru. */
+(function () {
+  'use strict';
+  const { h } = window.W, A = window.APP;
+  const LOG = [
+    ['1.6', 'Víc obsahu', ['Hudební základy: metronom, doby, takty a ťukání do rytmu', 'Stavba setu: 15 úkolů a náhodné sety', '15 nových misí a 4 nové taháky', '8 nových typů cvičení a Namíchaný trénink', '6 nových cvičných tracků', 'Vlastní songy: vyber si taháky, vypni cvičné tracky, které nahradíš', 'Kontrola songu umí začít až o 32 taktů dřív', 'Jiné pulty: 9 dalších zkušebně, ostatní se appka naučí', 'Nápověda, jak ovládat všechno jen pultem', 'Appka mluví česky i anglicky, nový uživatel začíná v angličtině', 'Freestyle zvládne celý set: navrhuje další tracky, každý jde vyměnit, a umí ho nahrát', 'Export do rekordboxu: hot cues, grid a BPM', 'Poznámky se teď jmenují Feedback', 'Legendární jako ta druhá 1.6. Rush B, ale vždycky na první dobu!']],
+    ['1.5', 'Freestyle a angličtina', ['Freestyle, sám nebo s průvodcem', 'Ukázky transitionů hrají', 'Průvodce značkami u vlastních songů', 'Cues, grid a BPM z rekordboxu', 'Nastavení a angličtina']],
+    ['1.4', 'Dvě ruce stačí', ['V jednu chvíli děláš nejvýš dvě věci', 'Obrázek, co dělá která ruka']],
+    ['1.3', 'Postup jde s tebou', ['Přenos postupu do jiného prohlížeče nebo počítače', 'Poznámky', 'Číslo verze vpravo dole']],
+    ['1.2', 'Bez myši', ['Celý trénink jde odehrát z pultu', 'Šest cvičných tracků v různých stylech']],
+    ['1.1', 'Vlastní songy', ['Trénink na vlastních songách', 'Hlasitost', 'Jog se točí, jak má']],
+    ['1.0', 'Začátek', ['Lekce, mise, tahák a simulátor FLX4', 'Připojení pultu přes USB']]];
+  const WHO = [['Autor', 'Dominik', 'Nápad, zadání a všechna „ještě by bylo cool, kdyby“.'], ['Spoluautor', 'Claude', 'Kód, texty, tracky a lenochod.'], ['Hlavní tester', 'Kevin', 'Hraje to na opravdovém FLX4 a hned řekne, co nedává smysl.'], ['Guru', 'Jimmy', 'DJ, který Kevinovi dal hudbu na trénink.']];
+  const HONOR = ['DJ Qvosty'];
+  const KEY = 'dj-seen', seen = () => { try { return localStorage.getItem(KEY); } catch (e) { return window.VERZE; } };
+  window.NEWS = { fresh: () => seen() !== window.VERZE };
+  window.PAGES.novinky = () => {
+    try { localStorage.setItem(KEY, window.VERZE); } catch (e) {} document.querySelector('.ver')?.classList.remove('new'); const p = h('div', 'page wide nws'), g = h('div', 'nws-g'), l = h('div', 'nws-l'), r = h('div', 'nws-r'); p.append(h('h1', '', 'Co je nového'), g); g.append(l, r); LOG.forEach(([v, t, items], i) => { const d = h('details'); d.name = 'verze'; d.open = !i; const s = h('summary'); s.append(h('b', '', v), h('span', '', t)); const u = h('ul'); items.forEach(x => u.append(h('li', '', x))); d.append(s, u); l.append(d); });
+    r.append(h('h2', '', 'Kdo za tím stojí')); WHO.forEach(([a, n, t]) => { const d = h('div', 'nws-w'); d.append(h('span', '', a), h('b', '', n), h('p', '', t)); r.append(d); }); r.append(h('h2', '', 'Honorable mentions')); HONOR.forEach(n => { const d = h('div', 'nws-w'), b = h('b', '', n); b.dataset.raw = 1; d.append(b); r.append(d); }); A.main.replaceChildren(p); return () => {};
+  };
+  document.addEventListener('DOMContentLoaded', () => { const v = document.querySelector('.ver'); if (v) { v.style.pointerEvents = 'auto'; v.style.cursor = 'pointer'; v.title = 'Co je nového'; v.classList.toggle('new', window.NEWS.fresh()); v.onclick = () => A.go('novinky'); } });
+})();

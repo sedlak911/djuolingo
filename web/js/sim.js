@@ -87,13 +87,13 @@
     }
     async boot() {
       if (this.ready || this.booting) return; this.booting = true;
-      try { audio(); AC.resume(); const lab = this.load.querySelector('b'); this.tr = await load(t => lab.textContent = t); const G = window.Songs; this.own = [null, null]; if (G) for (const i of [0, 1]) { if (G.deck[i]) lab.textContent = 'Připravuju tvůj song…'; this.own[i] = await G.get(i); } }
+      try { audio(); AC.resume(); const lab = this.load.querySelector('b'); this.tr = await load(t => lab.textContent = t); const G = window.Songs; this.own = [null, null]; if (G) for (const i of [0, 1]) { if (G.side(i)) lab.textContent = 'Připravuju tvůj song…'; this.own[i] = await G.get(i); } }
       catch (e) { this.load.querySelector('b').textContent = 'Zvuk se nepodařilo zapnout. Zkus stránku otevřít v Chromu nebo Edge.'; this.booting = false; return; }
       if (this.dead) return; this.load.remove(); this.graph(); this.reset(); this.ready = true; if (this.opt.onReady) this.opt.onReady(this); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame(); }; loop();
       this.bg = setInterval(() => { if (document.hidden) this.logic(); }, 250);
     }
     graph() {
-      const ac = AC; this.out = ac.createGain(); this.out.gain.value = .75; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 16; lim.attack.value = .002; lim.release.value = .12; this.out.connect(lim); lim.connect(ac.vol);
+      const ac = AC; this.out = ac.createGain(); this.out.gain.value = .75; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 16; lim.attack.value = .002; lim.release.value = .12; this.out.connect(lim); lim.connect(ac.vol); this.lim = lim;
       this.dl = ac.createDelay(4); this.fb = ac.createGain(); this.fb.gain.value = .6; this.dl.connect(this.fb); this.fb.connect(this.dl); this.dl.connect(this.out);
       this.ch = [0, 1].map(() => {
         const c = { in: ac.createGain(), low: ac.createBiquadFilter(), low2: ac.createBiquadFilter(), mid: ac.createBiquadFilter(), hi: ac.createBiquadFilter(), lp: ac.createBiquadFilter(), hp: ac.createBiquadFilter(), fd: ac.createGain(), xf: ac.createGain(), send: ac.createGain(), an: ac.createAnalyser() };
@@ -157,7 +157,7 @@
         else if (k === 'sync') { if (sh) { d.range = { 6: 10, 10: 16, 16: 100, 100: 6 }[d.range]; this.msg(`Rozsah tempa ±${d.range === 100 ? 'WIDE' : d.range + ' %'}`); this.hw.set(side + '.tempo', clamp(d.tempo / d.range, -1, 1)); } else this.toggleSync(i); this.log({ k: 'sync', d: i }); }
         else if (k.startsWith('mode')) { const n = +k[4]; if (n === 1 || n === 3) d.mode = n; else this.msg('Tenhle režim padů simulátor neumí. V transitionu ho nepotřebuješ.'); }
         else if (k.startsWith('pad')) this.pad(d, +k.slice(3) - 1, sh);
-        else if (k === 'beat4') { if (d.loop) d.setLoop(null); else { const a = d.snap(d.pos()); d.setLoop({ a, b: a + BAR }); if (d.pos() < a && d.playing) d.start(a); } this.log({ k: 'loop', d: i }); }
+        else if (k === 'beat4') { if (d.loop) d.setLoop(null); else { const a = d.snap(d.pos()); d.setLoop({ a, b: a + BAR }); } this.log({ k: 'loop', d: i }); }
         else if (k === 'callL' || k === 'callR') { if (d.loop) { const l = (d.loop.b - d.loop.a) * (k === 'callL' ? .5 : 2); if (l >= BEAT / 4 && l <= BAR * 8) d.setLoop({ a: d.loop.a, b: d.loop.a + l }); } }
         if (sh && k !== 'shift' && !o) this.shift[side] = false;
       } else if (k === 'fxon') { this.fx.on = !this.fx.on; this.setFx(); this.log({ k: 'fx' }); }

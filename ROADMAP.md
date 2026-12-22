@@ -12,15 +12,23 @@
 - import cues, gridu, BPM a key z rekordboxu (XML)
 - Nastavení a angličtina
 
-## 1.6: víc obsahu
+## 1.6 (hotovo): víc obsahu
 - nové techniky, lekce a mise, i těžší (Kevin se učí rychle)
 - hudební základy hned na začátek cesty: metronom, držení tempa, doby, takty, fráze, vyťukávání do rytmu na padech
 - kontrola songu: volba, o kolik taktů dřív začne (4, 8, 16, 32), klik jede celou dobu
+- vlastní songy: vybrat, u kterých taháků hrají, a cvičný track vypnout, když má náhradu
+- Moje songy: Poslechnout projde značky songu, vedle je Tahák
 - víc cvičení na stavbu setu: různá zadání, sady tracků a cíle
 - pestřejší typy cvičení, ať to není monotónní
 - další cvičné tracky, volitelné balíčky k přidání
+- export do rekordboxu (XML s hot cues, gridem a BPM); Kevin ho ověří na jednom songu
+- Freestyle na dlouhé sessions: návrhy dalších tracků, výměna návrhu, nahrávání setu
+- jiné pulty: devět nejpoužívanějších zkušebně, ostatní se appka naučí; na obrázku zůstává FLX4
+- nápověda, jak appku ovládat jen pultem
+- angličtina jako výchozí jazyk
 - changelog v appce
-- autoři: autor (jméno zatím nevíme, zeptat se), Claude, hlavní tester Kevin, guru Jimmy
+- autoři: autor Dominik, Claude, hlavní tester Kevin, guru Jimmy
 
-## 1.7
-- export do rekordboxu (XML s cues, gridem a BPM); nejdřív ověřit na skutečném rekordboxu
+## Nápady na dál
+- opravit mapování pultů podle toho, kdo je vyzkouší
+- export do rekordboxu doladit podle toho, co Kevin zjistí
