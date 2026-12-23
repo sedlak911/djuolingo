@@ -58,6 +58,11 @@
 - Mixování ušima: tracky A a B mají barvu a stranu a jdou pustit zvlášť
 - zvuk se při prvním kliknutí neseká, Trénink se vejde do okna, Feedback má jen tři tlačítka
 
+## 1.7.3 (hotovo): bez padů
+- lekce, mise a blok v cestě: CUE, PLAY a jog místo hot cues
+- podržené CUE v simulátoru přehrává, po puštění se track vrátí
+- Cizí pult a klub: malá tlačítka hot cues a mechanický jog na CDJ
+
 ## 1.8 (plán): na web a každý den
 - webová verze (běží od 1.6.2): jde nainstalovat a běží offline; ZIP a spouštění z disku zůstávají
 - přenos postupu z verze na disku na web (soubor `.djuo`), appka to při prvním otevření nabídne

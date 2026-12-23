@@ -32,6 +32,7 @@
 | autor | bílý rámeček po kliknutí na lenochoda | 1.7.2 |
 | autor | podpora DDJ-GRV6 i s nákresem, nákresy dalších pultů | 1.7.2: GRV6, FLX2, FLX10 a nákresy všech dvanácti pultů, naostro nevyzkoušené |
 | autor | Mixování ušima: není poznat, co je track B | 1.7.2: A a B mají barvu, stranu a jdou pustit zvlášť |
+| Jimmy (přes autora) | v klubu mají hot cues malá tlačítka, a když tancuje s lidmi kolem, blbě se na ně trefuje | 1.7.3: lekce Bez padů, mise bez padů, podržení CUE v simulátoru |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky
@@ -40,6 +41,7 @@
 - nezkoušeno: memory cues, tónina, víc songů naráz
 
 ## Neověřeno na skutečném zařízení
+- podržení CUE a mise bez padů (1.7.3)
 - celý Freestyle a nové ukázky na pravém FLX4
 - XML z Kevinova rekordboxu (testy používají vyrobený soubor)
 - všech dvanáct dalších pultů včetně DDJ-GRV6; směr TEMPO u Hercules a Numarku je odhad, citlivost jogů u většiny taky

@@ -13,6 +13,7 @@ const LOAD=n=>{MIDI(0x96,0x45+n,127);MIDI(0x96,0x45+n,0)},KNOB=()=>{MIDI(0x96,0x
 const HOME=()=>{for(const k of ['trim1','trim2','hi1','hi2','mid1','mid2','low1','low2','cfx1','cfx2','xf','L.tempo','R.tempo'])raw(k,0);raw('fader1',.3);raw('fader2',.3)};
 const bar=i=>sm.bar(i),T1=()=>$('.mis-n').textContent,st=n=>until(()=>T1().startsWith(n)||/✓/.test(T1()),70000,'step '+n+' '),at=(b,i=0)=>until(()=>bar(i)>=b-.01,70000,'bar '+b+' '),swap=(a)=>{V('low1',a?-1:0);V('low2',a?0:-1)};
 const jogs=async()=>{for(let k=0;k<400&&!/✓/.test(T1());k++){const o=sm.off();if(Math.abs(o)>9)for(let i=0;i<3;i++)MIDI(0xB1,0x21,o>0?61:67);await w(90)}};
+const HOLD=on=>MIDI(0x91,12,on?127:0);
 const MB={
  async cues(){P('L.pad2');await w(80);L.push('wrong pad: '+$('.mis-t').innerText.replace(/\n/g,' / '));P('L.pad1');await st('2');for(const [n,b,s] of [[3,33,'3'],[2,17,'4'],[4,129,'✓']]){sm.decks[0].seek(sm.at(0,b)+.05);P('L.pad'+n);await st(s)}},
  async sync(){P('L.play');await st('2');P('R.pad1');await st('4');P('R.sync')},
@@ -42,6 +43,7 @@ Object.assign(MB,{
  async quickmix(){P('L.play');await st('2');await at(49);P('R.pad3');await st('3');V('fader1',0);await st('4');P('L.play');await st('5');P('L.sync');await st('6');V('fader1',1);await st('7');await at(49,1);P('L.pad7');await st('8');V('fader2',0);await st('9');P('R.play');await st('10');P('R.sync');await st('11');V('fader2',1);await st('12');await at(113);P('R.pad7');await st('13');V('fader1',0)},
  async late(){P('L.play');await st('2');P('R.mode3');await st('3');P('R.pad6');await w(120);P('R.pad4');await st('4');P('R.mode1');await st('5');await at(97);drp()},
  async nosync(){V('R.tempo',(174/172-1)*100/6);await st('2');P('L.play');await st('3');await at(129);P('R.pad1');await st('4');for(let k=0;k<200&&T1().startsWith('4');k++){const o=sm.off();if(Math.abs(o)>9)for(let i=0;i<3;i++)MIDI(0xB1,0x21,o>0?61:67);await w(90)}V('fader2',1);await st('6');await at(145);swap(1);await st('7');V('fader1',0)},
+ async nopads(){for(let k=0;k<200&&T1().startsWith('1');k++){if(sm.decks[1].p0<sm.at(1,17)-.02)MIDI(0xB1,0x21,74);await w(30)}HOLD(1);HOLD(0);await st('3');HOLD(1);await st('4');const p=sm.decks[1].pos()-sm.decks[1].cue;HOLD(0);await st('5');if(!(p>1)||Math.abs(sm.decks[1].p0-sm.decks[1].cue)>.001||!sm.decks[1].sync)throw 'preview '+p;V('fader2',0);await st('6');P('L.play');await st('7');await at(81);P('R.play');await st('8');V('fader2',1);await st('9');await at(97);drp()},
  async juggler(){P('L.play');for(const [n,b,p] of [['2',49,7],['3',105,3],['4',37,7],['5',101,3]]){await st(n);await until(()=>Math.abs(bar(0)-b)<.12&&bar(0)>=b-.01,70000,'jump ');P('L.pad'+p)}},
  async exam(){V('low2',-1);V('fader2',0);P('R.sync');await st('2');P('L.play');await st('3');await at(81);P('R.pad2');await st('4');V('fader2',1);await at(97);drp()}});
 const pads=()=>[...document.querySelectorAll('[data-pad]')],txt=b=>b.querySelector('span').textContent,hit=t=>{const b=pads().find(b=>(txt(b)===t||txt(b)===T(t))&&!b.disabled);if(!b)throw 'no such option '+t;P('L.pad'+(+b.dataset.pad+1))};

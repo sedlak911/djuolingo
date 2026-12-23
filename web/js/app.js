@@ -104,6 +104,7 @@
       if (s.live) { const l = s.live(sim); cnt.innerHTML = ''; const m = h('div', 'needle'), p = h('i'); p.style.left = 50 + Math.max(-1, Math.min(1, l.v)) * 46 + '%'; m.append(p); cnt.append(m, h('span', '', l.txt)); cnt.classList.add('wide'); }
       if (s.tick) { const r = s.tick(sim); if (r) { res(r); return; } }
       if (s.late && sim.bar(0) > s.late + 1.5 && !s.ok(sim)) { fail('Moc pozdě. Tahle změna patří přesně na začátek fráze.'); return; }
+      if (!s.pre && sim.decks.some(d => d.pre)) { hold = 0; return; } // holding CUE is only listening, the step waits
       if (s.event && !s.ok) return; const ok = s.ok ? s.ok(sim) : sim.decks.some(d => d.playing); if (!ok) { hold = 0; return; } hold += dt; if (hold < (s.hold || 0)) return;
       if (s.late) { const e = Math.round(s.late - (sim.bar(0))); next(e >= 2 ? `Fungovalo by to, ale bylo to o ${e} ${barWord(e)} brzo.` : 'Výborně, přesně na frázi.'); return; } next();
     }

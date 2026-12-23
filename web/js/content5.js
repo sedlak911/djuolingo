@@ -26,6 +26,8 @@
     tick() { if (since() > bars + 1.2) return { fail: 'Skok nepřišel. Zkus to znovu.' }; } });
   let loopA = 0;
 
+  const PLAYB = startAt(81, 17, 1);
+
   const NEW = {
     /* 1 */
     dlouhy: { anchor: 129, setup(s) { s.decks[0].p0 = s.at(0, 121); s.val('low2', -1); s.val('hi2', -.6); s.val('mid2', -.6); s.val('fader2', 0); s.decks[1].sync = true; }, steps: [
@@ -154,7 +156,19 @@
       { t: 'Teď po čtyřech. Na nule pad G.', ...jump(20, 6) },
       { t: 'Na nule pad C.', ...jump(24, 2), say: 'Dva dropy z jednoho tracku a ani jeden skok vedle.' }] },
 
-    /* 12 */
+    /* 12: B starts with CUE and PLAY, there are no hot cues on it */
+    nopads: { anchor: 97, setup(s) { const b = s.decks[1]; s.decks[0].p0 = s.at(0, 75); b.cues = {}; b.p0 = s.at(1, 17) - 2.2 * BAR; b.sync = true; s.val('low2', -1); }, steps: [
+      { t: 'Jogem dojeď na B na čáru „Build-up“.', sub: 'Je kousek před tebou. Odsud je to 16 taktů do dropu. Pady jsou dneska prázdné.', hl: ['R.jog'], ok: s => Math.abs(s.decks[1].p0 - s.at(1, 17)) < BEAT / 2, hold: .5 },
+      { t: 'Zmáčkni vpravo CUE.', sub: 'Místo se uloží na nejbližší dobu.', hl: ['R.cue'], event(s, e) { if (e.d !== 1 || e.k !== 'cue') return; const o = Math.round((s.decks[1].cue - s.at(1, 17)) / BEAT); return o ? { note: `Vedle o ${beatWord(o)}. Popojeď jogem na čáru a zmáčkni CUE znovu.` } : { ok: 'CUE bod sedí.' }; } },
+      { t: 'Podrž CUE a poslouchej.', sub: 'Hraje, jen dokud držíš. V klubu to máš jen ve sluchátkách.', hl: ['R.cue'], pre: 1, ok: s => s.decks[1].pre, hold: 1.5 },
+      { t: 'Pusť CUE.', sub: 'Track se vrátí na značku a čeká.', hl: [], ok: s => !s.decks[1].playing },
+      { t: 'Fader 2 dolů.', sub: 'LOW 2 je dole a SYNC svítí, to už umíš.', hl: ['fader2'], enter(s) { if (!s.decks[1].sync) { s.setMaster(0); s.decks[1].sync = true; } }, ok: s => s.get('fader2') < .04 },
+      { t: 'Pusť levý track.', hl: ['L.play'], check: 1, ok: s => s.decks[0].playing },
+      { t: 'Na nule zmáčkni vpravo PLAY.', sub: 'Oba tracky pak mají 16 taktů do dropu.', hl: ['R.play'], ...PLAYB, event(s, e) { return e.d === 1 && e.k === 'set' ? { note: 'Dneska bez padů. Spusť B tlačítkem PLAY.' } : e.d === 1 && e.k === 'hot' ? { fail: 'Dneska bez padů. Spusť B tlačítkem PLAY.' } : PLAYB.event(s, e); } },
+      { t: 'Zvedej fader 2 nahoru.', hl: ['fader2'], count: s => 97 - s.bar(0), ok: s => s.get('fader2') > .9 },
+      { t: 'Na nule: fader 1 dolů a LOW 2 na střed!', sub: 'Levá fader 1, pravá LOW 2.', hl: ['fader1', 'low2'], ...onBar(0, 97, bDrop), say: 'Drop swap bez jediného padu. Tohle zahraješ na každém pultu.' }] },
+
+    /* 13 */
     exam: { anchor: 97, setup(s) { s.decks[0].p0 = s.at(0, 75); }, steps: [
       { t: 'Zkouška: drop swap bez nápovědy. Připrav B.', sub: 'Víš, co udělat.', hl: [], ok: s => s.get('low2') < -.85 && s.get('fader2') < .04 && s.decks[1].sync },
       { t: 'Pusť A.', hl: [], check: 1, ok: s => s.decks[0].playing },
@@ -166,7 +180,7 @@
   };
   Object.assign(MISSIONS, NEW);
 
-  const FIT = { dlouhy: [8, 31, 24], twodrops: [22, 0, 16], tripleswap: [4, 32, 8], filterswap: [22, 16, 16], roll: [6, 4, 16], cuts: [4, 24, 8], late: [16, 8, 20], nosync: [8, 31, 24], exam: [22, 16, 16] };
+  const FIT = { dlouhy: [8, 31, 24], twodrops: [22, 0, 16], tripleswap: [4, 32, 8], filterswap: [22, 16, 16], roll: [6, 4, 16], cuts: [4, 24, 8], late: [16, 8, 20], nosync: [8, 31, 24], nopads: [22, 16, 20], exam: [22, 16, 16] };
   for (const id in NEW) fit(id, FIT[id]);
 
   /* ---- lessons ---- */
@@ -207,6 +221,9 @@
       node('v3a', 'Dlouhé intro', [ch('Proč na B loopuješ intro?', ['Aby drop vyšel na správnou frázi', 'Aby byl hlasitější', 'Kvůli key'], 'Loop přidá celé takty.'), press('Zapni vpravo loop', 'R.beat4', 'Loop na příchozím tracku.'), m('layer', 'Natáhni intro a pusť ho na frázi')]),
       node('v3b', 'Skoky', [press('Zmáčkni vlevo pad G', 'L.pad7', 'Spodní řada, třetí zleva.'), press('Zmáčkni vlevo pad C', 'L.pad3', 'Horní řada, třetí zleva.'), ch('Zmáčkneš pad o dobu dřív. Co se stane?', ['Doby sedí, ale fráze je o dobu vedle', 'Nic', 'Track se zastaví'], 'Quantize drží dobu, ne takt.'), m('juggler', 'Skákej mezi dropy')]),
       node('v3c', 'Crossfader', [press('Sáhni na crossfader', 'xf', 'Vodorovný posuvník dole uprostřed.'), ch('Crossfader úplně vlevo. Co hraje?', ['Jen A', 'Jen B', 'Oba'], 'Strana crossfaderu říká, koho slyšíš.'), m('cuts', 'Střihy na frázi')])] },
+    { name: 'Bez padů', sub: 'Když se tancuje i kolem pultu', les: 'bezpadu', nodes: [
+      node('w1a', 'CUE a PLAY', [ch('Proč se v klubu nespoléhat jen na hot cues?', ['Tlačítka jsou malá a v pohybu se netrefíš', 'V klubu jsou zakázané', 'Kazí zvuk'], 'Fungují i tam, jen se na ně hůř trefuje.'), press('Ulož CUE bod na pravém decku', 'R.cue', 'Track musí stát.'), ch('Track stojí na CUE bodu a ty CUE podržíš. Co se stane?', ['Hraje, dokud držíš', 'CUE bod se smaže', 'Zapne se loop'], 'Takhle si start poslechneš ve sluchátkách.'), order('Seřaď start bez padů', ['Najít místo jogem', 'Uložit ho tlačítkem CUE', 'Poslechnout si ho', 'Na frázi zmáčknout PLAY'], 'První tři věci máš hotové dávno předem.'), press('Pusť pravý track z CUE bodu', 'R.play', 'Velké tlačítko, najdeš ho i poslepu.'), ch('Čím se liší memory cue od hot cue?', ['Track na ní zastaví a čeká', 'Hraje hlasitěji', 'Jde uložit jen jedna'], 'Hot cue po stisku hned hraje.')]),
+      node('w1x', 'Drop swap bez padů', [m('nopads', 'Pusť B jen přes CUE a PLAY')])] },
     { name: 'Pod tlakem', sub: 'Rychlost, záchrana, zkouška', les: 'zkousky', nodes: [
       node('v4a', 'Záchrana', [pairs(['Pad 2', '1 doba dopředu'], ['Pad 4', '2 doby dopředu'], ['Pad 6', '4 doby dopředu'], ['Pad 8', '8 dob dopředu']), press('Přepni pravé pady na BEAT JUMP', 'R.mode3', 'Tlačítko nad pady.'), m('late', 'Oprav pozdní start před dropem')]),
       node('v4b', 'Rychlý mix', [order('Seřaď přípravu dalšího dropu', ['Zastavit tichý deck', 'SYNC na něm', 'Fader nahoru', 'Pad na frázi', 'Druhý fader dolů'], 'Připravuje se potichu.'), ch('Proč před zvednutím faderu deck zastavíš?', ['Jinak ho lidi uslyší', 'Aby šetřil baterii', 'Není to potřeba'], 'Tichý deck pořád běží.'), m('quickmix', 'Čtyři dropy rychle za sebou')]),

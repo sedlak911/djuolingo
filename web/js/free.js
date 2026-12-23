@@ -60,7 +60,7 @@
     skip() { const n = Math.floor(this.p.t - this.bar(this.a) - (this.k === 'filtr' ? 12 : 8)); if (n > 0) this.s.decks[this.a].seek(this.s.decks[this.a].pos() + n * BAR); }
     say(t, sub, hl, x = {}) { this.now = { t, sub, hl, ...x }; this.ui.show(this.now); }
     tick() {
-      const D = this.s.decks, on = D.map(d => d.playing); if (this.a != null && !on[this.a]) { const b = 1 - this.a; const done = this.fin; this.clear(); this.fin = false; if (on[b]) this.a = b; if (!done) this.note = ''; }
+      const D = this.s.decks, on = D.map(d => d.playing && !d.pre); if (this.a != null && !on[this.a]) { const b = 1 - this.a; const done = this.fin; this.clear(); this.fin = false; if (on[b]) this.a = b; if (!done) this.note = ''; }
       if (this.a == null) { if (on[0] && on[1]) this.a = this.s.get('fader1') >= this.s.get('fader2') ? 0 : 1; else if (on[0] || on[1]) this.a = on[0] ? 0 : 1; else { this.say('Pusť track, kterým chceš začít.', 'PLAY vlevo nebo vpravo.', ['L.play', 'R.play'], { start: true }); return; } const x = this.a + 1; if (this.s.get('fader' + x) < .5) { this.need = x; } }
       const a = this.a, b = 1 - a, x = a + 1; if (this.main !== a) { this.main = a; this.since = this.bar(a); }
       if (this.fin) { if (on[a]) { this.say(`Zastav deck ${x}.`, 'Už ho není slyšet.', [S(a) + '.play'], { stop: a, note: this.note }); return; } }

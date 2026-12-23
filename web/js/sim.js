@@ -34,7 +34,7 @@
   async function load(onText, need = [true, true]) { const [A, B] = await Promise.all(window.Songs.pair().map((id, i) => need[i] ? track(id, onText) : null)); return { A, B }; }
 
   class Deck {
-    constructor(sim, i) { this.sim = sim; this.i = i; this.p0 = 0; this.t0 = 0; this.playing = false; this.tempo = 0; this.native = 174; this.sync = false; this.bend = 0; this.cue = 0; this.cues = {}; this.mode = 1; this.loop = null; this.range = 6; this.turn = 0; this.push = 0; this.hand = false; }
+    constructor(sim, i) { this.sim = sim; this.i = i; this.p0 = 0; this.t0 = 0; this.playing = false; this.tempo = 0; this.native = 174; this.sync = false; this.bend = 0; this.cue = 0; this.cues = {}; this.mode = 1; this.loop = null; this.range = 6; this.turn = 0; this.push = 0; this.hand = false; this.pre = false; }
     baseRate() { if (this.sync && this.sim.master !== this.i) return this.sim.decks[this.sim.master].rate(true); return this.native / 174 * (1 + this.tempo / 100); }
     rate(noBend) { return this.baseRate() * (noBend ? 1 : 1 + this.bend); }
     bpm() { return this.rate(true) * 174; }
@@ -58,14 +58,15 @@
     pos() { if (!this.playing || this.hand) return this.p0; let p = this.p0 + (AC.currentTime - this.t0) * this.r; if (this.loop && p >= this.loop.b) p = this.loop.a + (p - this.loop.a) % (this.loop.b - this.loop.a); return Math.min(p, this.track.len); }
     rebase() { if (this.hand) return; this.p0 = this.pos(); this.t0 = AC.currentTime; this.r = this.rate(); if (this.src) this.src.playbackRate.setValueAtTime(this.r, AC.currentTime); }
     kill() { if (this.src) { const s = this.src, g = this.sg; g.gain.setTargetAtTime(0, AC.currentTime, .004); try { s.stop(AC.currentTime + .03); } catch (e) {} this.src = null; } }
-    start(p) {
-      this.kill(); this.hand = this.auto = false; this.r = this.rate(); const s = this.src = AC.createBufferSource(), g = this.sg = AC.createGain(); s.buffer = this.track.buf; s.playbackRate.value = this.r; s.connect(g); g.connect(this.sim.ch[this.i].in);
+    /* pre: a preview, it plays only while CUE is held */
+    start(p, pre = this.playing && this.pre) {
+      this.kill(); this.pre = pre; this.hand = this.auto = false; this.r = this.rate(); const s = this.src = AC.createBufferSource(), g = this.sg = AC.createGain(); s.buffer = this.track.buf; s.playbackRate.value = this.r; s.connect(g); g.connect(this.sim.ch[this.i].in);
       let at = AC.currentTime; if (p < 0) { at += -p / this.r; } if (this.loop) { s.loop = true; s.loopStart = this.loop.a; s.loopEnd = this.loop.b; }
       s.start(at, Math.max(0, p)); this.p0 = p; this.t0 = AC.currentTime; this.playing = true; this.sim.fixMaster(this.i);
     }
     phase() { const b = this.pos() / BEAT; const f = b - Math.floor(b); return f < .5 ? f : f - 1; }
     aligned(p) { const m = this.sim.decks[1 - this.i]; if (this.playing) return p + this.phase() * BEAT; if (this.sync && m.playing) return p + m.phase() * BEAT; return p; }
-    play() { if (this.playing) { this.p0 = this.pos(); this.playing = this.hand = this.auto = false; this.kill(); this.sim.fixMaster(); } else this.start(this.aligned(this.sync ? this.snap(this.p0) : this.p0)); }
+    play() { if (this.playing) { this.p0 = this.pos(); this.playing = this.hand = this.auto = this.pre = false; this.kill(); this.sim.fixMaster(); } else this.start(this.aligned(this.sync ? this.snap(this.p0) : this.p0)); }
     snap(p) { return Math.max(0, Math.round(p / BEAT) * BEAT); }
     seek(p) { p = clamp(p, 0, this.track.len - 1); if (this.playing) this.start(p); else this.p0 = p; }
     setLoop(l) { const p = this.pos(); this.loop = l; if (this.playing) this.start(p); }
@@ -118,7 +119,7 @@
     real(i, b) { const m = this.decks[i].track.m; return { 1: (i && m.intro || 0) + 1, 17: Math.max(1, m.drop - 15), 33: m.drop + 1, 97: m.drop2 + 1, 129: m.outro + 1, 161: m.total + 1 }[b]; }
     at(i, b) { const a = i ? null : this.opt.anchor; if (a) return bars(this.real(0, a) + b - a); return bars(this.real(i, b) ?? b); }
     bar(i) { const a = i ? 33 : this.opt.anchor || 1; return this.decks[i].pos() / BAR + 1 - this.real(i, a) + a; }
-    fixMaster(i) { const o = this.decks; if (!o[this.master].playing) { const p = o.findIndex(d => d.playing); if (p >= 0 && p !== this.master) this.setMaster(p); } }
+    fixMaster(i) { const o = this.decks, on = d => d.playing && !d.pre; if (!on(o[this.master])) { const p = o.findIndex(on); if (p >= 0 && p !== this.master) this.setMaster(p); } }
     setMaster(i) { const keep = this.decks.map(d => d.bpm()); this.master = i; const d = this.decks[i]; if (d.sync) { d.sync = false; this.setTempo(i, (keep[i] / d.native - 1) * 100); } this.decks.forEach(x => x.playing && x.rebase()); }
     setTempo(i, t) { const d = this.decks[i]; d.tempo = t; this.hw.set((i ? 'R' : 'L') + '.tempo', clamp(t / d.range, -1, 1)); this.decks.forEach(x => x.playing && x.rebase()); }
     val(id, v) { this.hw.set(id, v); this.apply(id, v); }
@@ -147,6 +148,7 @@
       if (type === 'switch') { this.fx.ch = v; this.setFx(); return; }
       if (type === 'master') { this.setMaster(i); return; }
       if (type === 'release' && k === 'shift' && o && o.held) { this.shift[side] = false; return; }
+      if (type === 'release' && k === 'cue') { if (d.pre && d.playing) { d.play(); d.p0 = d.cue; } return; }
       if (type === 'touch') { d.auto = false; if (v) { if (d.playing) this.msg('Ruka na vršku track zastaví. K popostrčení ber boční kroužek.'); d.grab(); } else d.letgo(); return; }
       if (type === 'jog') { const push = d.playing && !(o && o.top) && !d.hand; d.jog(v, o && o.top); if (push) this.log({ k: 'nudge', d: i }); return; }
       if (type !== 'press') return;
@@ -154,8 +156,8 @@
         const sh = o && o.shift != null ? o.shift : this.shift[side];
         if (k === 'shift') { this.shift[side] = o && o.held ? true : !this.shift[side]; return; }
         if (o && o.bank != null && k.startsWith('pad')) { if (o.bank === 0) d.mode = 1; else if (o.bank === 2) d.mode = 3; else { this.msg('Pady na pultu jsou v jiném režimu. Zmáčkni HOT CUE.'); return; } }
-        if (k === 'play') { d.play(); this.log({ k: 'play', d: i }); }
-        else if (k === 'cue') { if (sh) { d.seek(0); if (d.playing) d.play(); } else if (d.playing) { d.play(); d.p0 = d.cue; } else { d.cue = d.snap(d.p0); d.p0 = d.cue; this.msg(`CUE bod uložen na ${barTxt(d.cue)}.`); } this.log({ k: 'cue', d: i }); }
+        if (k === 'play') { if (d.pre && d.playing) { d.pre = false; this.fixMaster(); } else d.play(); this.log({ k: 'play', d: i }); }
+        else if (k === 'cue') { if (sh) { d.seek(0); if (d.playing) d.play(); } else if (d.playing) { d.play(); d.p0 = d.cue; } else if (Math.abs(d.p0 - d.cue) < .001) d.start(d.aligned(d.cue), true); else { d.cue = d.snap(d.p0); d.p0 = d.cue; this.msg(`CUE bod uložen na ${barTxt(d.cue)}.`); } this.log({ k: 'cue', d: i }); }
         else if (k === 'sync') { if (sh) { d.range = { 6: 10, 10: 16, 16: 100, 100: 6 }[d.range]; this.msg(`Rozsah tempa ±${d.range === 100 ? 'WIDE' : d.range + ' %'}`); this.hw.set(side + '.tempo', clamp(d.tempo / d.range, -1, 1)); } else this.toggleSync(i); this.log({ k: 'sync', d: i }); }
         else if (k.startsWith('mode')) { const n = +k[4]; if (n === 1 || n === 3) d.mode = n; else this.msg('Tenhle režim padů simulátor neumí. V transitionu ho nepotřebuješ.'); }
         else if (k.startsWith('pad')) this.pad(d, +k.slice(3) - 1, sh);
@@ -179,7 +181,7 @@
       if (d.mode === 3) { const j = [-1, 1, -2, 2, -4, 4, -8, 8][n] * BEAT; d.seek(d.pos() + j); return; }
       if (sh) { delete d.cues[n]; this.log({ k: 'del', d: d.i, n }); return; }
       if (d.cues[n] == null) { d.cues[n] = d.snap(d.pos()); this.log({ k: 'set', d: d.i, n, p: d.cues[n] }); this.msg(`Hot cue ${'ABCDEFGH'[n]} uložen na ${barTxt(d.cues[n])}.`); return; }
-      d.loop = null; d.start(d.aligned(d.cues[n])); this.log({ k: 'hot', d: d.i, n });
+      d.loop = null; d.start(d.aligned(d.cues[n]), false); this.log({ k: 'hot', d: d.i, n });
     }
     key(e) {
       if (!this.ready || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
