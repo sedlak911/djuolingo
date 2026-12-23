@@ -71,7 +71,11 @@
 - freestyle bez lekcí: telefon, tablet, na notebooku klávesnice
 - tempo i doby se srovnají samy, jogy nejsou potřeba
 - vlastní songy ze souborů, na iPhonu z aplikace Soubory; BPM, první doba a drop se najdou samy a jdou opravit
-- jde přidat na plochu a běží bez internetu
+- jde přidat na plochu a běží bez internetu, návod je pod otazníkem
+- průvodce, zapíná se pod otazníkem: říká, co a kdy udělat (phrase cut, echo out, filter out, drop swap, bass swap, double drop) a navrhne další track
+- skutečný pult: mini ho pozná (FLX4 a dvanáct dalších), na displeji nechá jen křivky a hraje se na pultu, průvodce mluví o faderech a knobech. Android v Chromu, iPhone přes aplikaci MIDIWeb, protože Safari neumí Web MIDI. Poslech ve sluchátkách jen tam, kde zařízení pustí čtyři výstupy
+- nová verze se stáhne na pozadí; spustí se sama, když nikdo nehraje, jinak při dalším otevření
+- odkaz na poslání: `mini/#deck` otevře nápovědu rovnou u pultu
 - web je výchozí v angličtině
 
 ## 1.8 (plán): na web a každý den

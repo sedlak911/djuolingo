@@ -37,6 +37,9 @@
 | autor | Camelot: vybrané pole po najetí myší zezelená | 1.7.4: zůstane žluté |
 | autor | malý web na telefon: freestyle s vlastní hudbou, bez lekcí; na notebooku klávesnice, jogy nejsou potřeba | DJUOLINGO mini |
 | autor | web má být výchozí v angličtině | hotovo |
+| autor | mini: pod otazníkem návod, jak ho dát na plochu iPhonu, a zap/vyp režim, který říká, co dělat | průvodce a Přidat na plochu v nápovědě |
+| autor | mini: po připojení pultu k telefonu jen křivky, pult se pozná sám a hraje se na něm; Kevin má jen pevné PC a na party by djoval z telefonu | pult v mini, Android i iPhone (přes MIDIWeb) |
+| autor | návod, jak to nainstalovat, a ať se nainstalovaná aplikace s internetem aktualizuje | návod na webu a v nápovědě, aktualizace sama |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky
@@ -49,4 +52,5 @@
 - celý Freestyle a nové ukázky na pravém FLX4
 - XML z Kevinova rekordboxu (testy používají vyrobený soubor)
 - DJUOLINGO mini na iPhonu a iPadu (Safari): zvuk, přidání songů ze Souborů, plocha, provoz bez internetu; rozbor BPM na opravdových songách
+- pult v mini: FLX4 s Androidem (Chrome) i iPhonem (MIDIWeb), jestli zvuk jde do MASTER na pultu, sluchátka zvlášť, zpoždění zvuku, uložení songů v MIDIWeb a jestli pult po připojení sám řekne polohu faderů
 - všech dvanáct dalších pultů včetně DDJ-GRV6; směr TEMPO u Hercules a Numarku je odhad, citlivost jogů u většiny taky

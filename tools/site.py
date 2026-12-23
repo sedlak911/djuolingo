@@ -17,8 +17,11 @@ open(p, 'w', encoding='utf8', newline='\n').write(s)
 # mini keeps its files in the phone: a new version is made only when one of them changes
 sw = out + '/mini/sw.js'
 s = open(sw, encoding='utf8').read()
+files = re.findall(r"'([^']+)'", re.search(r'FILES = \[(.*?)\]', s)[1])
+lost = set(re.findall(r'(?:src|href)="([^"]+)"', open(out + '/mini/index.html', encoding='utf8').read())) - set(files)
+assert not lost, 'missing in FILES in site/mini/sw.js: ' + ', '.join(lost)
 h = hashlib.sha256()
-for f in re.findall(r"'([^']+)'", re.search(r'FILES = \[(.*?)\]', s)[1]):
+for f in files:
     h.update(open(os.path.join(out, 'mini', 'index.html' if f == './' else f), 'rb').read())
 s, n = re.subn(r"const V = 'dev'", f"const V = '{h.hexdigest()[:10]}'", s)
 assert n == 1, "const V = 'dev' is missing in site/mini/sw.js"

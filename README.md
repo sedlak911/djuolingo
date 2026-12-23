@@ -42,7 +42,9 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `site/mini/` | DJUOLINGO mini, freestyle pro telefon, tablet a klávesnici |
 | `site/mini/engine.js` | zvuk: dva decky v jednom tempu, start čeká na dobu |
 | `site/mini/analyse.js`, `library.js` | BPM a značky songů, vlastní songy v databázi `djuolingo-mini` |
-| `site/mini/sw.js` | mini bez internetu, verzi do něj píše `tools/site.py` |
+| `site/mini/guide.js` | průvodce v mini: najde místo na přechod a vede krok za krokem |
+| `site/mini/board.js` | skutečný pult v mini, rozpoznání a čísla zpráv bere z `web/js/midi.js` a `controllers.js` |
+| `site/mini/sw.js` | mini bez internetu a jeho aktualizace, verzi do něj píše `tools/site.py` |
 | `tools/` | pomocné skripty |
 
 ## Skripty
@@ -55,7 +57,7 @@ Spouštěj je z kořene projektu.
 - `node tools/wav.js` a potom `python tools/mp3.py` znovu vyrobí cvičné MP3 (potřebuje `pip install lameenc mutagen`)
 - `node tools/waves.js` znovu vyrobí waveformy cvičných tracků (`web/js/waves.js`), pusť ho po každé změně v `synth.js` nebo `tracks2.js`
 - `node tools/test/run.mjs` otestuje jog, uložení a přenos postupu, ovládání bez myši a songy (potřebuje Node 22+ a Chrome)
-- `node tools/test/run.mjs mini-sync mini-songs mini-hands mini-sizes mini-web` otestuje mini: decky v rytmu, vlastní songy, prsty a klávesy, velikosti obrazovek, jazyk a provoz bez internetu
+- `node tools/test/run.mjs mini-sync mini-songs mini-hands mini-sizes mini-web mini-guide1 mini-guide2 mini-guide3 mini-guide4 mini-deck mini-deck1 mini-deck2 mini-deck3 mini-update` otestuje mini: decky v rytmu, vlastní songy, prsty a klávesy, velikosti obrazovek, jazyk, plochu a provoz bez internetu, průvodce, pult (simulovaný) a aktualizaci
 - `node tools/test/run.mjs u1a u4x` nechá robota projít vybrané lekce přes MIDI zprávy, `BOARD=grv6` před tím vybere jiný nákres pultu
 
 - `node tools/test/translations.mjs` vypíše texty bez angličtiny
