@@ -33,6 +33,8 @@
 | autor | podpora DDJ-GRV6 i s nákresem, nákresy dalších pultů | 1.7.2: GRV6, FLX2, FLX10 a nákresy všech dvanácti pultů, naostro nevyzkoušené |
 | autor | Mixování ušima: není poznat, co je track B | 1.7.2: A a B mají barvu, stranu a jdou pustit zvlášť |
 | Jimmy (přes autora) | v klubu mají hot cues malá tlačítka, a když tancuje s lidmi kolem, blbě se na ně trefuje | 1.7.3: lekce Bez padů, mise bez padů, podržení CUE v simulátoru |
+| autor | na MacBooku Air je design rozbitý (uříznutá lišta, úzké texty, malý seznam songů) | 1.7.4: rozložení pro nízké okno, hlídá ho test `laptop` |
+| autor | Camelot: vybrané pole po najetí myší zezelená | 1.7.4: zůstane žluté |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky

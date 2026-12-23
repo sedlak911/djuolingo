@@ -3189,5 +3189,8 @@ window.EN = {
 "Pusť B jen přes CUE a PLAY": "Launch B using only CUE and PLAY",
 "Nová lekce Bez padů: CUE, PLAY a jog místo hot cues, když se kolem tebe tancuje": "New lesson Without pads: CUE, PLAY and the jog instead of hot cues, for when there's dancing all around you",
 "Mise: drop swap bez jediného padu": "Mission: a drop swap without a single pad",
-"Podržené CUE v simulátoru přehrává track, dokud ho nepustíš": "Holding CUE in the simulator plays the track until you let go"
+"Podržené CUE v simulátoru přehrává track, dokud ho nepustíš": "Holding CUE in the simulator plays the track until you let go",
+"Na menším notebooku se všechno vejde do okna": "Everything fits the window on a smaller laptop",
+"Camelot wheel: vybrané pole zůstane žluté": "Camelot wheel: the picked field stays yellow",
+"Na menší notebook": "For smaller laptops"
 };

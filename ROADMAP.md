@@ -63,6 +63,10 @@
 - podržené CUE v simulátoru přehrává, po puštění se track vrátí
 - Cizí pult a klub: malá tlačítka hot cues a mechanický jog na CDJ
 
+## 1.7.4 (hotovo): na menší notebook
+- rozložení pro nízké okno (MacBook Air 13"), hlídá ho test `laptop`
+- Camelot wheel: vybrané pole zůstane žluté i pod myší
+
 ## 1.8 (plán): na web a každý den
 - webová verze (běží od 1.6.2): jde nainstalovat a běží offline; ZIP a spouštění z disku zůstávají
 - přenos postupu z verze na disku na web (soubor `.djuo`), appka to při prvním otevření nabídne
