@@ -67,6 +67,13 @@
 - rozložení pro nízké okno (MacBook Air 13"), hlídá ho test `laptop`
 - Camelot wheel: vybrané pole zůstane žluté i pod myší
 
+## DJUOLINGO mini (jen na webu, `site/mini/`)
+- freestyle bez lekcí: telefon, tablet, na notebooku klávesnice
+- tempo i doby se srovnají samy, jogy nejsou potřeba
+- vlastní songy ze souborů, na iPhonu z aplikace Soubory; BPM, první doba a drop se najdou samy a jdou opravit
+- jde přidat na plochu a běží bez internetu
+- web je výchozí v angličtině
+
 ## 1.8 (plán): na web a každý den
 - webová verze (běží od 1.6.2): jde nainstalovat a běží offline; ZIP a spouštění z disku zůstávají
 - přenos postupu z verze na disku na web (soubor `.djuo`), appka to při prvním otevření nabídne
@@ -93,7 +100,7 @@ K webu ještě rozhodnout:
 
 ## Nápady na dál
 - další styly: dubstep (140 BPM), techno
-- mobil a tablet, i na webu (zatím zavrženo, pult k nim připojí málokdo): cesta, cvičení a tahák bez pultu. Rozsypané je rozložení na výšku a na mobilu, simulátor musí rozlišovat prsty (`pointerId` ve `flx4.js`), Safari na iPhonu a iPadu neumí Web MIDI
+- lekce na mobilu a tabletu, i na webu (freestyle tam jde v mini, lekce zatím zavržené, pult k nim připojí málokdo): cesta, cvičení a tahák bez pultu. Rozsypané je rozložení na výšku a na mobilu, simulátor musí rozlišovat prsty (`pointerId` ve `flx4.js`), Safari na iPhonu a iPadu neumí Web MIDI
 - přenos postupu QR kódem, bez songů
 - výzva pro kamaráda: stejné zadání setu přes krátký kód
 - opravit mapování pultů podle toho, kdo je vyzkouší

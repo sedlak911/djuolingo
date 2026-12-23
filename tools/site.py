@@ -1,5 +1,5 @@
-# Puts the website together in build/site: the landing page from site/, the app from web/ in app/ and the ZIP to download
-import os, re, shutil, subprocess, sys
+# Puts the website together in build/site: the landing page and mini from site/, the app from web/ in app/ and the ZIP to download
+import hashlib, os, re, shutil, subprocess, sys
 v = re.search(r"VERSION = '([\d.]+)'", open('web/js/version.js', encoding='utf8').read())[1]
 out, zipf = 'build/site', f'DJUOLINGO-v{v}.zip'
 shutil.rmtree(out, ignore_errors=True)
@@ -14,4 +14,13 @@ assert n == 1, 'the data-zip link is missing in site/index.html'
 for f in set(re.findall(r'(?:src|href)="((?:app|img)/[^"]+)"', s)):
     assert os.path.exists(f'{out}/{f}'), 'missing file ' + f
 open(p, 'w', encoding='utf8', newline='\n').write(s)
+# mini keeps its files in the phone: a new version is made only when one of them changes
+sw = out + '/mini/sw.js'
+s = open(sw, encoding='utf8').read()
+h = hashlib.sha256()
+for f in re.findall(r"'([^']+)'", re.search(r'FILES = \[(.*?)\]', s)[1]):
+    h.update(open(os.path.join(out, 'mini', 'index.html' if f == './' else f), 'rb').read())
+s, n = re.subn(r"const V = 'dev'", f"const V = '{h.hexdigest()[:10]}'", s)
+assert n == 1, "const V = 'dev' is missing in site/mini/sw.js"
+open(sw, 'w', encoding='utf8', newline='\n').write(s)
 print(out, 'v' + v)

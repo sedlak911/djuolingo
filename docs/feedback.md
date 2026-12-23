@@ -35,6 +35,8 @@
 | Jimmy (přes autora) | v klubu mají hot cues malá tlačítka, a když tancuje s lidmi kolem, blbě se na ně trefuje | 1.7.3: lekce Bez padů, mise bez padů, podržení CUE v simulátoru |
 | autor | na MacBooku Air je design rozbitý (uříznutá lišta, úzké texty, malý seznam songů) | 1.7.4: rozložení pro nízké okno, hlídá ho test `laptop` |
 | autor | Camelot: vybrané pole po najetí myší zezelená | 1.7.4: zůstane žluté |
+| autor | malý web na telefon: freestyle s vlastní hudbou, bez lekcí; na notebooku klávesnice, jogy nejsou potřeba | DJUOLINGO mini |
+| autor | web má být výchozí v angličtině | hotovo |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky
@@ -46,4 +48,5 @@
 - podržení CUE a mise bez padů (1.7.3)
 - celý Freestyle a nové ukázky na pravém FLX4
 - XML z Kevinova rekordboxu (testy používají vyrobený soubor)
+- DJUOLINGO mini na iPhonu a iPadu (Safari): zvuk, přidání songů ze Souborů, plocha, provoz bez internetu; rozbor BPM na opravdových songách
 - všech dvanáct dalších pultů včetně DDJ-GRV6; směr TEMPO u Hercules a Numarku je odhad, citlivost jogů u většiny taky

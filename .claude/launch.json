@@ -1,1 +1,6 @@
-{"version":"0.0.1","configurations":[{"name":"navod","runtimeExecutable":"python","runtimeArgs":["-m","http.server","8123","--bind","127.0.0.1","-d","web"],"port":8123}]}
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "web", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.mjs", "4180"], "port": 4180 }
+  ]
+}

@@ -4,6 +4,8 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 
 **Na webu:** https://sedlak911.github.io/djuolingo/
 
+**Na telefonu:** https://sedlak911.github.io/djuolingo/mini/, jen dva decky na freestyle, bez lekcí
+
 **Spuštění z disku:** otevři `web/START.html`.
 
 | Složka | Obsah |
@@ -36,7 +38,11 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/news.js` | Co je nového a autoři |
 | `web/practice-tracks/` | dvanáct cvičných MP3 k importu do rekordboxu |
 | `web/README.txt` | návod pro toho, kdo ZIP dostane |
-| `site/` | úvodní stránka webu, česky i anglicky |
+| `site/` | úvodní stránka webu, česky i anglicky, výchozí je angličtina |
+| `site/mini/` | DJUOLINGO mini, freestyle pro telefon, tablet a klávesnici |
+| `site/mini/engine.js` | zvuk: dva decky v jednom tempu, start čeká na dobu |
+| `site/mini/analyse.js`, `library.js` | BPM a značky songů, vlastní songy v databázi `djuolingo-mini` |
+| `site/mini/sw.js` | mini bez internetu, verzi do něj píše `tools/site.py` |
 | `tools/` | pomocné skripty |
 
 ## Skripty
@@ -45,9 +51,11 @@ Spouštěj je z kořene projektu.
 
 - `python tools/zip.py` zabalí `web/` do `google-drive-exports/DJUOLINGO-vX.Y.zip`, verzi bere z `web/js/version.js`. Před každým odesláním ji zvyš
 - `python tools/site.py` složí web do `build/site`. Na GitHubu to po změně v `main` udělá sám `.github/workflows/pages.yml`
+- `node tools/serve.mjs` pustí web místně na http://localhost:4180/, mini je na `/mini/`. Mini ze souboru neběží, cvičné tracky si bere z `web/`
 - `node tools/wav.js` a potom `python tools/mp3.py` znovu vyrobí cvičné MP3 (potřebuje `pip install lameenc mutagen`)
 - `node tools/waves.js` znovu vyrobí waveformy cvičných tracků (`web/js/waves.js`), pusť ho po každé změně v `synth.js` nebo `tracks2.js`
 - `node tools/test/run.mjs` otestuje jog, uložení a přenos postupu, ovládání bez myši a songy (potřebuje Node 22+ a Chrome)
+- `node tools/test/run.mjs mini-sync mini-songs mini-hands mini-sizes mini-web` otestuje mini: decky v rytmu, vlastní songy, prsty a klávesy, velikosti obrazovek, jazyk a provoz bez internetu
 - `node tools/test/run.mjs u1a u4x` nechá robota projít vybrané lekce přes MIDI zprávy, `BOARD=grv6` před tím vybere jiný nákres pultu
 
 - `node tools/test/translations.mjs` vypíše texty bez angličtiny
