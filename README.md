@@ -67,3 +67,7 @@ Kód je anglicky, texty v appce česky. Id lekcí, misí v taháku a klíče v �
 Testy posílají napodobené MIDI zprávy. Ostatní pulty než FLX4 zatím nikdo nezkusil naostro. Export je ověřený v rekordboxu 7.3.0.
 
 Neoficiální fanouškovský projekt, nesouvisí s AlphaTheta ani s Duolingo. Písma Barlow a Nunito mají licenci OFL (`web/css`).
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE): appku smíš zdarma používat, upravovat a sdílet, ale ne na ní vydělávat. Licence neplatí pro písma v `web/css` (OFL) a pro snímky z rekordboxu ve `web/img`, ty patří svým autorům.
