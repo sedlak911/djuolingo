@@ -25,19 +25,31 @@ window.EXTRA = c => {
         /* the constant delay of the sound card and the hand is subtracted, only regularity is judged */
         const ds = want.map(w => { const [k, m] = near(w, 0); return m < Math.min(.22, 60 / e.bpm * .45) ? hits[k][0] - w[0] : null; }).filter(x => x != null).sort((a, b) => a - b), off = ds.length ? Math.max(-.16, Math.min(.16, ds[ds.length >> 1])) : 0, used = new Set(); let ok = 0, sum = 0; want.forEach(w => { const [k, m] = near(w, off); if (k >= 0 && !used.has(k) && m < Math.min(.12, 60 / e.bpm * .3)) { used.add(k); ok++; sum += m; } }); const more = hits.length - used.size, ms = Math.round(sum / Math.max(1, ok) * 1000);
         if (ok >= want.length * .8 && more <= Math.max(1, want.length * .15)) { c.good(`Trefil jsi ${ok} z ${want.length}, v průměru ${ms} ms vedle.`); return; }
-        const t = !hits.length ? 'Neslyšel jsem žádné ťuknutí.' : more > want.length * .15 && ok >= want.length * .8 ? 'Ťukáš víc, než máš.' : `Sedělo ${ok} z ${want.length}.`; miss(); sfx('no'); say.dataset.t = ''; say.textContent = t + ' Zkus to znovu, klidně si počítej nahlas.'; go.textContent = on() ? 'Znovu (PLAY)' : 'Znovu'; go.hidden = false; pads.hidden = true; if (++tries > 2) { const b = btn('Nechat na později', '', () => no('Nevadí.', 'Tohle je cvik. Vrátí se ti příště.')); if (!body.querySelector('.rh-l')) { b.classList.add('rh-l'); body.append(b); } }
+        const t = !hits.length ? 'Neslyšel jsem žádné ťuknutí.' : more > want.length * .15 && ok >= want.length * .8 ? 'Ťukáš víc, než máš.' : `Sedělo ${ok} z ${want.length}.`; miss(); sfx('no'); say.dataset.t = ''; say.textContent = t + ' Zkus to znovu, klidně si počítej nahlas.'; go.textContent = on() ? 'Znovu (PLAY)' : 'Znovu'; go.hidden = false; pads.hidden = true; if (++tries > 2) { const b = btn('Nechat na později', '', () => c.later()); if (!body.querySelector('.rh-l')) { b.classList.add('rh-l'); body.append(b); } }
       }
       let tries = 0; c.hot((t, id) => { if (t !== 'press') return; const m = id.match(/pad(\d)$/); if (m) { if ((+m[1] - 1) % 4 < 2) tap((+m[1] - 1) % 4); } else if (id === 'space') tap(0); else if (/play$/.test(id) && !going) run(); }); MI.blink(['L.play']);
     },
 
-    /* counting in the dark */
+    /* counting in the dark: the counter goes out, with e.music the track keeps playing. After two misses the counter stays on, after three the exercise can be left. */
     dark(e) {
-      const n = e.target - e.from, big = h('div', 'pbig', '–'), say = h('p', 'rh-s', `Prvních ${e.hear} ${plural(e.hear, 'takt', 'takty', 'taktů')} uslyšíš, zbytek počítáš v hlavě.`), go = play('Pustit hudbu', () => run()), now = btn('Teď!', 'pri huge', () => hit()); now.hidden = true; body.append(say, big, go, now);
-      let ns = [], t0 = 0, raf = 0, busy = false, g, dead = false; const stop = () => { cancelAnimationFrame(raf); kill(ns); }; c.off(() => { dead = true; stop(); }); const at = () => (U.audio().currentTime - t0) / U.BAR;
-      async function run() { if (busy || ns.length) return; busy = true; const ac = U.audio(); ac.resume(); const d = await tracks(go); busy = false; if (dead) return; go.hidden = true; now.hidden = false; const s = ac.createBufferSource(); g = ac.createGain(); s.buffer = d[e.track].buf; s.connect(g); g.connect(ac.vol); t0 = ac.currentTime + .06; g.gain.setValueAtTime(.7, t0); g.gain.setValueAtTime(.7, t0 + e.hear * U.BAR - .02); g.gain.linearRampToValueAtTime(0, t0 + e.hear * U.BAR + .02); s.start(t0, U.bars(e.from)); ns.push(s); draw(); }
-      function draw() { raf = requestAnimationFrame(draw); const b = at(), t = b < e.hear ? String(Math.max(1, Math.floor(b) + 1)) : '?'; if (big.dataset.t !== t) { big.dataset.t = t; big.textContent = t; } if (b > n + 2) { stop(); no('Uteklo ti to.', 'Počítej nahlas: jedna, dva, tři, čtyři, dva, dva, tři, čtyři. První číslo je takt.'); } }
-      function hit() { if (!live() || !ns.length) return; const o = (at() - n) * 4, a = Math.abs(o); cancelAnimationFrame(raf); if (at() > e.hear) { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(.7, U.audio().currentTime, .03); setTimeout(stop, 2500); } else stop(); const r = Math.max(1, Math.round(a)); a < .6 ? c.good(a < .2 ? 'Úplně přesně. Bez jediného zvuku.' : 'Tohle je pod půl doby. Q by to srovnalo.') : no(`O ${r} ${plural(r, 'dobu', 'doby', 'dob')} ${o < 0 ? 'brzo' : 'pozdě'}.`, 'Počítej nahlas a klepej si nohou. Ta čas drží líp než hlava.'); }
-      c.hot((t, id) => { if (t === 'press' && space(id)) ns.length ? hit() : run(); }); MI.blink(['L.play']);
+      const n = e.target - e.from, intro = e.music ? `Hudba hraje celou dobu. Počítadlo po ${e.hear} taktech zhasne, dál počítáš ty.` : `Prvních ${e.hear} ${plural(e.hear, 'takt', 'takty', 'taktů')} uslyšíš, zbytek počítáš v hlavě.`;
+      const big = h('div', 'pbig', '–'), say = h('p', 'rh-s', intro), go = play('Pustit hudbu', () => run()), now = btn('Teď!', 'pri huge', () => hit()), skip = btn('Nechat na později', '', () => { stop(); c.later(); }); now.hidden = skip.hidden = true; body.append(say, big, go, now, skip);
+      let ns = [], t0 = 0, raf = 0, tm = 0, busy = false, going = false, g, dead = false, tries = 0, missed = -1e9; const stop = () => { going = false; cancelAnimationFrame(raf); clearTimeout(tm); kill(ns); }; c.off(() => { dead = true; stop(); }); const at = () => (U.audio().currentTime - t0) / U.BAR, show = t => { if (big.dataset.t !== t) { big.dataset.t = t; big.textContent = t; } };
+      async function run() {
+        if (busy || going || !live() || performance.now() - missed < 350) return; busy = true; stop(); const ac = U.audio(); ac.resume(); const d = await tracks(go); busy = false; if (dead || !live()) return;
+        going = true; go.hidden = skip.hidden = true; now.hidden = false; say.textContent = tries > 1 ? `Počítadlo svítí celou dobu. Zmáčkni PLAY, jakmile ukáže ${n + 1}.` : intro;
+        const s = ac.createBufferSource(); g = ac.createGain(); s.buffer = d[e.track].buf; s.connect(g); g.connect(ac.vol); t0 = ac.currentTime + .06; g.gain.setValueAtTime(.7, t0); if (!e.music) { g.gain.setValueAtTime(.7, t0 + e.hear * U.BAR - .02); g.gain.linearRampToValueAtTime(0, t0 + e.hear * U.BAR + .02); } s.start(t0, U.bars(e.from)); ns.push(s); draw();
+      }
+      function draw() { raf = requestAnimationFrame(draw); const b = at(); show(tries > 1 || b < e.hear ? String(Math.min(n + 1, Math.max(1, Math.floor(b) + 1))) : '?'); if (b > n + 2) { stop(); fail('Uteklo ti to.', 'Počítej nahlas: jedna, dva, tři, čtyři, dva, dva, tři, čtyři. První číslo je takt.'); } }
+      /* with music the drop can be heard, so late counts less than early: whoever waits for it is late */
+      function hit() {
+        if (!live() || !going) return; const o = (at() - n) * 4, a = Math.abs(o), dark = at() > e.hear; going = false; cancelAnimationFrame(raf);
+        if (dark) { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(.7, U.audio().currentTime, .03); tm = setTimeout(stop, 2500); } else stop();
+        if (e.music ? o > -1 && o < .5 : a < .6) { c.good(a < .2 ? e.music ? 'Úplně přesně. Takty máš v hlavě.' : 'Úplně přesně. Bez jediného zvuku.' : a < .5 ? 'Tohle je pod půl doby. Q by to srovnalo.' : o < 0 ? 'Kousek brzo, ale takty máš spočítané správně.' : 'Kousek pozdě, ale takty máš spočítané správně.'); return; }
+        const r = Math.max(1, Math.round(a)); fail(`O ${r} ${plural(r, 'dobu', 'doby', 'dob')} ${o < 0 ? 'brzo' : 'pozdě'}.`, 'Počítej nahlas a klepej si nohou. Ta čas drží líp než hlava.');
+      }
+      function fail(t, tip) { miss(); sfx('no'); tries++; missed = performance.now(); show('–'); say.textContent = t + ' ' + (tries > 1 ? 'Teď ti počítadlo nechám svítit.' : tip); go.textContent = on() ? 'Znovu (PLAY)' : 'Znovu'; go.hidden = false; now.hidden = true; skip.hidden = tries < 3; }
+      c.hot((t, id) => { if (t === 'press' && space(id)) going ? hit() : run(); }); MI.blink(['L.play']);
     },
 
     /* what changed? touch it */

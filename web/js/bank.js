@@ -30,16 +30,19 @@
       { a: { low: [1, 25], drop: 1 }, b: { low: [17, 33], drop: 17 }, opts: ['Dvě basy naráz', 'B je moc nahlas', 'Dva vokály', 'Vše je v pořádku'], ok: 0, why: 'Od taktu 17 do 25 hrají obě basy.' }
     ] },
 
-    /* The track plays from bar `from` and goes silent after `hear` bars. Press PLAY at the start of bar `target`. */
+    /* Press PLAY at the start of bar `target`. The counter shows the first `hear` bars, then it goes dark. With `music` the track keeps playing,
+       otherwise it goes silent together with the counter. lv = 0 with music, 1 to 3 by the length of the silence (4, 8, 12 bars). */
     { id: 'dark', name: 'Počítej potmě', items: [
-      { track: 'A', from: 25, hear: 4, target: 33, say: 'Po tichu přijde drop. Trefíš ho?' },
-      { track: 'B', from: 21, hear: 8, target: 33, say: 'Čtyři takty potmě do dropu.' },
-      { track: 'A', from: 57, hear: 4, target: 65, say: 'Kdy začne breakdown?' },
-      { track: 'B', from: 85, hear: 8, target: 97, say: 'Druhý drop. Počítej nahlas.' },
-      { track: 'A', from: 113, hear: 8, target: 129, say: 'Najdi začátek outra.' },
-      { track: 'B', from: 1, hear: 8, target: 17, say: 'Intro končí, začne build-up.' },
-      { track: 'A', from: 81, hear: 4, target: 97, say: 'Dvanáct taktů potmě. Zvládneš.' },
-      { track: 'B', from: 17, hear: 4, target: 33, say: 'Skoro celý build-up bez zvuku.' }
+      { lv: 0, music: 1, track: 'A', from: 25, hear: 4, target: 33 },
+      { lv: 0, music: 1, track: 'B', from: 21, hear: 4, target: 33 },
+      { lv: 1, track: 'A', from: 25, hear: 4, target: 33 },
+      { lv: 1, track: 'B', from: 21, hear: 8, target: 33 },
+      { lv: 1, track: 'A', from: 57, hear: 4, target: 65 },
+      { lv: 1, track: 'B', from: 85, hear: 8, target: 97 },
+      { lv: 2, track: 'A', from: 113, hear: 8, target: 129 },
+      { lv: 2, track: 'B', from: 1, hear: 8, target: 17 },
+      { lv: 3, track: 'A', from: 81, hear: 4, target: 97 },
+      { lv: 3, track: 'B', from: 17, hear: 4, target: 33 }
     ] },
 
     /* At bar `at` something changes on channel 1. Answer: touch the same control (and in the right direction). */
@@ -126,9 +129,9 @@
     ] }
   ];
 
-  /* bank.draw('pick') returns the next exercise of that type; nothing repeats until all of them had a turn */
+  /* bank.draw('pick') returns the next exercise of that type, draw('dark', 1) only from that level; nothing repeats until all of them had a turn */
   const KIND = { pick: ['pick', 'Rychle: co pustíš dál?'], wave: ['wave', 'Co je tady špatně?'], dark: ['dark', ''], knob: ['knob', 'Kdo to pohnul?'], rhythm: ['rhythm', ''], blitz: ['blitz', 'Pravda, nebo ne?'], situation: ['choice', ''], next: ['choice', ''], copy: ['copy', ''], memory: ['mem', 'Zapamatuj si pady'] }, bags = {};
   const make = (id, it) => { const [k, q] = KIND[id], n = it.target - it.from; return { ...it, k, q: it.q || q || (k === 'dark' ? `Zmáčkni PLAY přesně za ${n} taktů` : k === 'copy' ? `Nastav to podle obrázku: ${it.name}` : it.name) }; };
-  root.BANK = { types: Object.keys(KIND), get: (id, i) => make(id, root.EXERCISES.find(c => c.id === id).items[i]), draw(id) {
-    const all = root.EXERCISES.find(c => c.id === id).items; if (id === 'blitz') return make(id, { items: all.slice().sort(() => Math.random() - .5).slice(0, 6) }); const b = bags[id] && bags[id].length ? bags[id] : bags[id] = all.map((_, i) => i); return make(id, all[b.splice(Math.floor(Math.random() * b.length), 1)[0]]); } };
+  root.BANK = { types: Object.keys(KIND), get: (id, i) => make(id, root.EXERCISES.find(c => c.id === id).items[i]), draw(id, lv) {
+    const all = root.EXERCISES.find(c => c.id === id).items; if (id === 'blitz') return make(id, { items: all.slice().sort(() => Math.random() - .5).slice(0, 6) }); const key = id + (lv ?? ''), b = bags[key] && bags[key].length ? bags[key] : bags[key] = all.map((_, i) => i).filter(i => lv == null || all[i].lv === lv); return make(id, all[b.splice(Math.floor(Math.random() * b.length), 1)[0]]); } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -40,6 +40,7 @@
 | autor | mini: pod otazníkem návod, jak ho dát na plochu iPhonu, a zap/vyp režim, který říká, co dělat | průvodce a Přidat na plochu v nápovědě |
 | autor | mini: po připojení pultu k telefonu jen křivky, pult se pozná sám a hraje se na něm; Kevin má jen pevné PC a na party by djoval z telefonu | pult v mini, Android i iPhone (přes MIDIWeb) |
 | autor | návod, jak to nainstalovat, a ať se nainstalovaná aplikace s internetem aktualizuje | návod na webu a v nápovědě, aktualizace sama |
+| autor | lekce Potmě je moc těžká; nechat hrát hudbu a schovat jen počítadlo | hotovo, vyjde v další verzi: ticho až v pozdějších lekcích, po chybách pomůže počítadlo, jde nechat na později |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky
