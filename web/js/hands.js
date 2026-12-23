@@ -21,5 +21,7 @@
   const tip = h('div', 'hw-tip', 'Klikni jednou kamkoli do okna, jinak prohlížeč nepustí zvuk. Pak už stačí pult.'); tip.setAttribute('role', 'status');
   const up = () => { const on = MI.state === 'on'; document.body.classList.toggle('hw', on); if (on && navigator.userActivation && !navigator.userActivation.hasBeenActive) document.body.append(tip); else tip.remove(); };
   ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { if (tip.isConnected) { tip.remove(); window.SimU.audio().resume(); } }, true));
+  /* controllers for four decks: lessons use deck 1 and 2 only */
+  const four = h('div', 'hw-tip', 'Pult je přepnutý na deck 3 nebo 4. Přepni ho na deck 1 a 2.'); four.setAttribute('role', 'status'); let fourT; MI.listeners.add(t => { if (t === 'deck34') { document.body.append(four); clearTimeout(fourT); fourT = setTimeout(() => four.remove(), 5000); } else if (t === 'press') four.remove(); });
   MI.stateFns.add(up); if (document.body) up(); else document.addEventListener('DOMContentLoaded', up);
 })();

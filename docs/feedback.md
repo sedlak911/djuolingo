@@ -30,6 +30,8 @@
 | autor | Trénink: pravý sloupec nejde scrollovat, připojení pultu je schované dole | opraveno po 1.7.1 |
 | autor | Feedback: stačí Zavřít, Na GitHub a Vymazat | opraveno po 1.7.1 |
 | autor | bílý rámeček po kliknutí na lenochoda | opraveno po 1.7.1 |
+| autor | podpora DDJ-GRV6 i s nákresem, nákresy dalších pultů | po 1.7.1: GRV6, FLX2, FLX10 a nákresy všech dvanácti pultů, naostro nevyzkoušené |
+| autor | Mixování ušima: není poznat, co je track B | po 1.7.1: A a B mají barvu, stranu a jdou pustit zvlášť |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky
@@ -40,4 +42,4 @@
 ## Neověřeno na skutečném zařízení
 - celý Freestyle a nové ukázky na pravém FLX4
 - XML z Kevinova rekordboxu (testy používají vyrobený soubor)
-- všech devět dalších pultů; směr TEMPO u Hercules a Numarku je odhad, citlivost jogů u většiny taky
+- všech dvanáct dalších pultů včetně DDJ-GRV6; směr TEMPO u Hercules a Numarku je odhad, citlivost jogů u většiny taky

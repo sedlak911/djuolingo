@@ -14,9 +14,10 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/sets.js`, `setlab.js` | Stavba setu: pravidla, zadání a stránka |
 | `web/js/metro.js` | metronom |
 | `web/js/midi.js` | propojení s pultem přes Web MIDI, cizí pult překládá na ovladače FLX4 |
-| `web/js/controllers.js`, `learn.js` | čísla MIDI devíti dalších pultů a učení neznámého pultu |
+| `web/js/controllers.js`, `learn.js` | čísla MIDI dvanácti dalších pultů a učení neznámého pultu |
+| `web/js/boards.js` | nákresy těch dvanácti pultů a výběr, který je na obrazovce |
 | `web/js/helper.js` | nápověda, jak appku ovládat jen pultem |
-| `web/js/sim.js`, `flx4.js` | simulátor a nákres pultu |
+| `web/js/sim.js`, `flx4.js` | simulátor a kreslení pultu, samotný FLX4 je ve `flx4.js` |
 | `web/js/moment.js` | obrázek, co v danou chvíli dělá která ruka |
 | `web/js/demo.js` | ukázky transitionů se zvukem |
 | `web/js/free.js` | Freestyle, průvodce, návrhy tracků a nahrávání |
@@ -47,7 +48,7 @@ Spouštěj je z kořene projektu.
 - `node tools/wav.js` a potom `python tools/mp3.py` znovu vyrobí cvičné MP3 (potřebuje `pip install lameenc mutagen`)
 - `node tools/waves.js` znovu vyrobí waveformy cvičných tracků (`web/js/waves.js`), pusť ho po každé změně v `synth.js` nebo `tracks2.js`
 - `node tools/test/run.mjs` otestuje jog, uložení a přenos postupu, ovládání bez myši a songy (potřebuje Node 22+ a Chrome)
-- `node tools/test/run.mjs u1a u4x` nechá robota projít vybrané lekce přes MIDI zprávy
+- `node tools/test/run.mjs u1a u4x` nechá robota projít vybrané lekce přes MIDI zprávy, `BOARD=grv6` před tím vybere jiný nákres pultu
 
 - `node tools/test/translations.mjs` vypíše texty bez angličtiny
 

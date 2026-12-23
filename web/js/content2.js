@@ -139,7 +139,7 @@
       { h: 'Hraj na pady', p: 'Dej cues na kick, snare a vokál a vyťukej vlastní rytmus.', why: 'Říká se tomu cue drumming. Začni v intru, kde hraje jen pár zvuků, a drž se jednoduchého: kick na 1, snare na 2 a 4. Zkus to ve Freestyle.', v: { type: 'link', to: 'freestyle', label: 'Otevřít Freestyle' } }] },
 
     { id: 'usi', name: 'Mixování ušima', goal: 'Poznáš, který track utíká.', steps: [
-      { h: 'Kdo je napřed?', p: 'A hraje vlevo, B vpravo. Dej si sluchátka.', task: 'Uhodni čtyřikrát správně', v: { type: 'widget', name: 'drift' } },
+      { h: 'Kdo je napřed?', p: 'Dej si sluchátka. Klikni na A a pak na B, ať víš, jak který zní.', task: 'Uhodni čtyřikrát správně', v: { type: 'widget', name: 'drift' } },
       { h: 'Srovnej to naslepo', p: 'Waveformy nevidíš.', task: SIM, v: mis('byear') },
       { h: 'Pět minut denně', p: 'Stačí na začátku každého tréninku.', v: checks('nas', ['SYNC vypnutý na obou deckách', 'Srovnám tempo podle čísla', 'Srovnám doby jogem, oči mimo obrazovku', 'Udržím to 32 taktů', 'Zkusil jsem to s pěti různými dvojicemi']) }] },
 

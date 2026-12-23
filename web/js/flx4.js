@@ -1,4 +1,4 @@
-/* DDJ-FLX4 as a clickable SVG. The layout matches the real controller. */
+/* The controller as a clickable SVG. The DDJ-FLX4 is drawn here, the layouts of the others are in boards.js. Every board has the same control ids, so lessons don't care which one is on the screen. */
 (function () {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
@@ -48,14 +48,12 @@
     depth: ['LEVEL/DEPTH', 'Síla efektu.', ''],
     fxon: ['BEAT FX ON/OFF', 'Zapne nebo vypne efekt.', 'RELEASE FX']
   };
-  function info(id) {
-    if (id[1] === '.') {
-      const k = id.slice(2), side = id[0] === 'L' ? 'levý deck' : 'pravý deck';
-      if (k.startsWith('pad')) return [`Pad ${k.slice(3)}`, `Uloží nebo spustí hot cue ${'ABCDEFGH'[k.slice(3) - 1]} (${side}).`, 'Smaže hot cue'];
-      const d = deckInfo[k]; return [`${d[0]}`, d[1], d[2]];
-    }
-    if (mixInfo[id]) return mixInfo[id];
-    const m = id.match(/^(.*?)([12])$/), b = mixInfo[m[1]]; return [`${b[0]}, kanál ${m[2]}`, b[1], b[2]];
+  /* Labels differ between controllers: a board can rename a part (text) or describe it anew (array). What SHIFT does is known only for the FLX4. */
+  function info(id, B = window.BOARD.cur()) {
+    const side = id[1] === '.', m = side ? null : /^(trim|hi|mid|low|cfx|ch|fader)([12])$/.exec(id), key = side ? id.slice(2) : m ? m[1] : id, where = side ? (id[0] === 'L' ? 'levý deck' : 'pravý deck') : '';
+    if (side && key.startsWith('pad')) return [`Pad ${key.slice(3)}`, `Uloží nebo spustí hot cue ${'ABCDEFGH'[key.slice(3) - 1]} (${where}).`, 'Smaže hot cue'];
+    const d = (side ? deckInfo : mixInfo)[key], own = B.info && B.info[key], r = Array.isArray(own) ? own : [own || d[0], d[1], B.draw && key !== 'cue' ? '' : d[2]];
+    return m ? [`${r[0]}, kanál ${m[2]}`, r[1], r[2]] : [...r];
   }
 
   function el(tag, a, parent, text) {
@@ -68,25 +66,29 @@
 
   class FLX4 {
     constructor(host, opt = {}) {
-      this.opt = opt; this.parts = {}; this.vals = {};
-      const s = this.svg = el('svg', { viewBox: '-6 -14 941 538', class: 'flx4', role: 'group', 'aria-label': 'Nákres pultu DDJ-FLX4' });
+      this.opt = opt; this.parts = {}; this.vals = {}; const B = this.board = opt.board || window.BOARD.cur();
+      const s = this.svg = el('svg', { viewBox: `-6 -14 941 ${B.vh}`, class: 'flx4', role: 'group', 'aria-label': 'Nákres pultu ' + B.short }); if (B.draw) s.style.aspectRatio = '941/' + B.vh;
       s.innerHTML = `<defs>
         <linearGradient id="fBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4b4e"/><stop offset=".45" stop-color="#37383b"/><stop offset="1" stop-color="#2c2d2f"/></linearGradient>
         <linearGradient id="fRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3b3e"/><stop offset="1" stop-color="#101112"/></linearGradient>
         <linearGradient id="fPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#48494c"/><stop offset="1" stop-color="#333437"/></linearGradient>
-        <linearGradient id="fCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5c5f"/><stop offset=".5" stop-color="#1a1b1c"/><stop offset="1" stop-color="#3b3c3e"/></linearGradient></defs>`;
-      el('rect', { x: 215, y: -10, width: 12, height: 14, rx: 2, fill: '#222' }, s);
+        <linearGradient id="fCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5c5f"/><stop offset=".5" stop-color="#1a1b1c"/><stop offset="1" stop-color="#3b3c3e"/></linearGradient>
+        <linearGradient id="fMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d8f92"/><stop offset=".5" stop-color="#5d5f62"/><stop offset="1" stop-color="#86888b"/></linearGradient></defs>`;
+      if (B.draw) B.draw(this); else this.flx4();
+      this.hl = el('g', { class: 'hl', 'pointer-events': 'none' }, s);
+      host.appendChild(s); if (window.FLXMIDI && opt.midi !== false) window.FLXMIDI.view = this;
+      if (opt.tip !== false) this.tips(host);
+    }
+    flx4() {
+      const s = this.svg; el('rect', { x: 215, y: -10, width: 12, height: 14, rx: 2, fill: '#222' }, s);
       [314, 341].forEach(x => el('rect', { x, y: -9, width: 14, height: 12, rx: 2, fill: '#b9babb' }, s));
       el('rect', { x: 0, y: 0, width: 929, height: 514, rx: 16, fill: 'url(#fBody)' }, s);
       el('rect', { x: 316, y: 0, width: 297, height: 514, fill: '#29292b' }, s);
       el('path', { d: 'M316 0V514M613 0V514M390 60V446M540 60V446', stroke: '#151617', 'stroke-width': 1.2, fill: 'none' }, s);
       this.deck('L', 0); this.deck('R', D); this.mixer();
-      this.hl = el('g', { class: 'hl', 'pointer-events': 'none' }, s);
-      host.appendChild(s); if (window.FLXMIDI && opt.midi !== false) window.FLXMIDI.view = this;
-      if (opt.tip !== false) this.tips(host);
     }
     part(id, kind) {
-      const g = el('g', { 'data-id': id, class: `p ${kind}`, tabindex: kind === 'deco' ? -1 : 0, role: kind === 'knob' || kind === 'fader' ? 'slider' : 'button', 'aria-label': info(id)[0] }, this.svg);
+      const g = el('g', { 'data-id': id, class: `p ${kind}`, tabindex: kind === 'deco' ? -1 : 0, role: kind === 'knob' || kind === 'fader' ? 'slider' : 'button', 'aria-label': info(id, this.board)[0] }, this.svg);
       this.parts[id] = g; return g;
     }
     lbl(x, y, t, c = 'lb') { el('text', { x, y, class: c }, this.svg, t); }
@@ -126,8 +128,47 @@
       const g = this.part(id, 'btn');
       el('rect', { x: x - w / 2 - 2, y: y - h / 2 - 2, width: w + 4, height: h + 4, fill: 'transparent' }, g);
       el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1.6, class: 'face', fill: style.fill || '#141516', stroke: style.stroke || '#6d6e70', 'stroke-width': style.sw || 1 }, g);
-      if (txt) el('text', { x, y: y + 2.4, class: 'bt xs', fill: style.tc || '#ff9a3d' }, g, txt);
+      if (txt) { const t = el('text', { x, y: y + 2.4, class: 'bt xs', fill: style.tc || '#ff9a3d' }, g, txt), n = (w - 2) / (txt.length * 3.3); if (n < 1) t.style.fontSize = (5.8 * n).toFixed(1) + 'px'; }
       g._r = [x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6]; this.press(g, id);
+    }
+    jog(id, cx, cy, R, face) {
+      const j = this.part(id, 'jog'), q = R / 136;
+      el('circle', { cx, cy, r: R, fill: '#0d0e0f' }, j); el('circle', { cx, cy, r: 131 * q, fill: 'url(#fRing)' }, j);
+      const rot = el('g', {}, j);
+      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; el('ellipse', { cx: cx + 125 * q * Math.cos(a), cy: cy + 125 * q * Math.sin(a), rx: 9 * q, ry: 5 * q, fill: '#1b1c1d', transform: `rotate(${i / 26 * 360 + 90} ${cx + 125 * q * Math.cos(a)} ${cy + 125 * q * Math.sin(a)})` }, rot); }
+      el('circle', { cx, cy, r: 115 * q, fill: face === 'metal' ? 'url(#fMetal)' : 'url(#fPlate)', stroke: '#1b1c1d', 'stroke-width': 2 }, j);
+      const rot2 = el('g', {}, j);
+      if (face === 'screen') { el('circle', { cx, cy, r: 45 * q, fill: '#07090b', stroke: '#5c5e61', 'stroke-width': 2 }, j); el('path', { d: `M${cx - 30 * q} ${cy}H${cx + 30 * q}`, stroke: '#4fa3ff', 'stroke-width': 9 * q, 'stroke-dasharray': '2 1.5', opacity: .55 }, j); }
+      else { el('circle', { cx, cy, r: 43 * q, fill: 'none', stroke: '#c9c9c9', 'stroke-width': 5 * q, 'stroke-dasharray': '1 1.2' }, j); el('circle', { cx, cy, r: 37 * q, fill: '#3b3c3f', stroke: '#c9c9c9', 'stroke-width': 3 * q }, j); }
+      el('path', { d: `M${cx} ${cy - 113 * q}V${cy - 92 * q}`, stroke: face === 'metal' ? '#111' : '#fff', 'stroke-width': 3, class: 'mark' }, rot2);
+      j._rot = a => { rot.setAttribute('transform', `rotate(${a} ${cx} ${cy})`); rot2.setAttribute('transform', `rotate(${a} ${cx} ${cy})`); };
+      let turn = 0; j._turn = d => { turn = (turn + d * 180 / Math.PI) % 360; j._rot(turn); };
+      j._rot(0); j._c = [cx, cy, R + 2]; this.jogDrag(j, id, cx, cy);
+    }
+    pads(S, xs, ys, w, h = w, stroke = '#ff9a3d') {
+      for (let i = 0; i < 8; i++) this.rect(`${S}.pad${i + 1}`, xs(i), ys(i), w, h, '', { stroke, sw: 1.8, fill: '#1d1e1f' });
+      for (let i = 0; i < 8; i++) this.parts[`${S}.pad${i + 1}`]._t = el('text', { x: xs(i), y: ys(i) + 5, class: 'pt' }, this.parts[`${S}.pad${i + 1}`], '');
+    }
+    levels(at, y, n = 10, step = 8) { this.meters = at.map(x => [...Array(n)].map((_, i) => el('rect', { x: x - 2, y: y - i * step, width: 4, height: step - 2, fill: '#101112', 'data-c': i > n * .8 ? '#ff4b3e' : i > n / 2 ? '#ff9a3d' : '#a6e03a' }, this.svg))); }
+    /* horizontal slider: crossfader and the TEMPO of the DDJ-REV1 */
+    hfader(id, x, y, half, h = 40) {
+      const g = this.part(id, 'fader'), n = h / 2; el('rect', { x: x - half - 14, y: y - n - 1, width: half * 2 + 28, height: h + 2, fill: 'transparent' }, g); el('rect', { x: x - half - 5, y: y - 2.5, width: half * 2 + 10, height: 5, rx: 2, fill: '#0c0c0d' }, g); el('path', { d: `M${x - half - 3} ${y - n + 1}V${y + n - 1}M${x + half + 3} ${y - n + 1}V${y + n - 1}`, stroke: '#8b8c8e', 'stroke-width': 1.3 }, g);
+      const cap = el('g', {}, g); el('rect', { x: -8, y: y - n, width: 16, height: h, rx: 2, fill: 'url(#fCap)', stroke: '#111' }, cap); el('path', { d: `M0 ${y - n}V${y + n}`, stroke: '#fff', 'stroke-width': 1.8 }, cap);
+      const gh = el('path', { d: `M0 ${y - n - 4}V${y + n + 4}`, class: 'ghost' }, g); g._ghost = v => { gh.style.display = v == null ? 'none' : 'block'; if (v != null) gh.setAttribute('transform', `translate(${x + v * half} 0)`); }; g._ghost(null);
+      g._set = v => { this.vals[id] = v; cap.setAttribute('transform', `translate(${x + v * half} 0)`); g.setAttribute('aria-valuenow', Math.round(v * 100)); }; this.drag(g, id, () => this.vals[id], (v0, dx) => clamp(v0 + dx / half * (id === 'xf' ? 1 : .35), -1, 1)); g._set(0); g._r = [x - half - 15, y - n - 3, half * 2 + 30, h + 6];
+    }
+    chswitch(x, y) { const g = this.part('fxch', 'btn'); el('rect', { x: x - 18, y: y - 7, width: 36, height: 14, fill: '#0e0f10', stroke: '#6d6e70' }, g); const c = el('rect', { x: x - 17, y: y - 6, width: 12, height: 12, fill: '#6b6c6e', class: 'face' }, g); g._r = [x - 21, y - 10, 42, 20]; g._set = v => c.setAttribute('x', x - 17 + v * 11); this.press(g, 'fxch'); }
+    /* one part from the description in boards.js */
+    put(id, p, x, y, at) {
+      if (p.t === 'k') { this.knob(id, x, y, p.r); if (p.l) this.lbl(x, y - p.r - 6, p.l); return; }
+      if (p.t === 's') { this.lbl(x, y - 11, p.l); this.chswitch(x, y); return; }
+      if (p.t === 'g') { /* BEAT FX channel as a group of buttons, a click takes the next one */
+        const g = this.part(id, 'btn'), P = p.at.map(q => [at[0](q[0]), at[1](q[1]), q[2]]), F = P.map(q => { const r = el('rect', { x: q[0] - 8, y: q[1] - 5, width: 16, height: 10, rx: 1.6, fill: '#141516', stroke: '#8c8c8c', class: 'face' }, g); el('text', { x: q[0], y: q[1] + 2.2, class: 'bt xs', fill: '#fff' }, g, q[2]); return r; });
+        p.dim.forEach(q => { const h = el('g', { class: 'dc' }, this.svg), x = at[0](q[0]), y = at[1](q[1]); el('rect', { x: x - 8, y: y - 5, width: 16, height: 10, rx: 1.6, fill: '#141516', stroke: '#8c8c8c' }, h); el('text', { x, y: y + 2.2, class: 'bt xs', fill: '#fff' }, h, q[2]); });
+        const xs = P.map(q => q[0]), ys = P.map(q => q[1]), a = Math.min(...xs), b = Math.min(...ys); g._r = [a - 11, b - 8, Math.max(...xs) - a + 22, Math.max(...ys) - b + 16]; g._set = v => F.forEach((r, i) => r.setAttribute('fill', i === v ? '#b5651d' : '#141516')); g._set(0); this.press(g, id); return;
+      }
+      if (p.t === 'r') { this.round(id, x, y, p.r, p.f || '#121314', p.txt, p.c); if (p.l) this.lbl(x, y - p.r - 6, p.l); return; }
+      this.rect(id, x, y, p.w, p.h, p.txt, { tc: p.c, fill: p.f, stroke: p.s }); if (p.l) this.lbl(x, y - p.h / 2 - 4.5, p.l);
     }
     deck(S, o) {
       const p = k => `${S}.${k}`;
@@ -136,22 +177,11 @@
       this.round(p('in'), o + 43, 52, 12, '#ff9a3d'); this.round(p('out'), o + 92, 52, 12, '#ff9a3d');
       this.round(p('beat4'), o + 142, 52, 8, '#0f1011'); this.round(p('callL'), o + 191, 52, 7, '#0f1011', '◄', '#ddd'); this.round(p('callR'), o + 231, 52, 7, '#0f1011', '►', '#ddd');
       this.round(p('sync'), o + 278, 52, 11, '#1b1611', 'BEAT|SYNC'); this.box(o + 278, 76, 'TEMPO RANGE');
-      const j = this.part(p('jog'), 'jog'), cx = o + 160, cy = 216;
-      el('circle', { cx, cy, r: 136, fill: '#0d0e0f' }, j); el('circle', { cx, cy, r: 131, fill: 'url(#fRing)' }, j);
-      const rot = el('g', {}, j);
-      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; el('ellipse', { cx: cx + 125 * Math.cos(a), cy: cy + 125 * Math.sin(a), rx: 9, ry: 5, fill: '#1b1c1d', transform: `rotate(${i / 26 * 360 + 90} ${cx + 125 * Math.cos(a)} ${cy + 125 * Math.sin(a)})` }, rot); }
-      el('circle', { cx, cy, r: 115, fill: 'url(#fPlate)', stroke: '#1b1c1d', 'stroke-width': 2 }, j);
-      const rot2 = el('g', {}, j);
-      el('circle', { cx, cy, r: 43, fill: 'none', stroke: '#c9c9c9', 'stroke-width': 5, 'stroke-dasharray': '1 1.2' }, j); el('circle', { cx, cy, r: 37, fill: '#3b3c3f', stroke: '#c9c9c9', 'stroke-width': 3 }, j);
-      el('path', { d: `M${cx} ${cy - 113}V${cy - 92}`, stroke: '#fff', 'stroke-width': 3, class: 'mark' }, rot2);
-      j._rot = a => { rot.setAttribute('transform', `rotate(${a} ${cx} ${cy})`); rot2.setAttribute('transform', `rotate(${a} ${cx} ${cy})`); };
-      let turn = 0; j._turn = d => { turn = (turn + d * 180 / Math.PI) % 360; j._rot(turn); };
-      j._rot(0); j._c = [cx, cy, 138]; this.jogDrag(j, p('jog'), cx, cy);
+      this.jog(p('jog'), o + 160, 216, 136);
       this.lbl(o + 43, 337, 'SHIFT'); this.rect(p('shift'), o + 43, 351, 15, 15);
       this.round(p('cue'), o + 43, 403, 22, '#121314', 'CUE'); this.round(p('play'), o + 43, 457, 22, '#121314', '►/II', '#b6e34a'); this.lbl(o + 43, 491, 'PLAY/PAUSE');
       ['HOT CUE', 'PAD FX1', 'BEAT JUMP', 'SAMPLER'].forEach((t, i) => this.rect(p('mode' + (i + 1)), o + 96 + i * 43, 380, 34, 11, t, { stroke: '#ff9a3d' }));
-      for (let i = 0; i < 8; i++) this.rect(p('pad' + (i + 1)), o + 96 + (i % 4) * 43, i < 4 ? 424 : 467, 33, 33, '', { stroke: '#ff9a3d', sw: 1.8, fill: '#1d1e1f' });
-      for (let i = 0; i < 8; i++) { const g = this.parts[p('pad' + (i + 1))]; g._t = el('text', { x: o + 96 + (i % 4) * 43, y: (i < 4 ? 424 : 467) + 5, class: 'pt' }, g, ''); }
+      this.pads(S, i => o + 96 + (i % 4) * 43, i => i < 4 ? 424 : 467, 33);
       this.lbl(o + 252, 353, '–'); this.lbl(o + 252, 472, '+'); this.vfader(p('tempo'), o + 278, 350, 468, 36, 0, 1); this.lbl(o + 278, 491, 'TEMPO');
     }
     mixer() {
@@ -162,19 +192,21 @@
         [['trim', 73, 11, 'TRIM'], ['hi', 119, 15, 'HI'], ['mid', 167, 15, 'MID'], ['low', 215, 15, 'LOW'], ['cfx', 262, 15, 'CFX']].forEach(([k, y, r, t]) => { this.knob(k + n, x, y, r); this.lbl(x, y - r - 6, t); });
         this.rect('ch' + n, x, 310, 27, 11, 'CUE', { stroke: '#ff9a3d' }); this.lbl(x, 332, n, 'lb b'); this.vfader('fader' + n, x, 350, 428, 42, 0);
       });
-      this.meters = [456, 474].map(x => [...Array(10)].map((_, i) => el('rect', { x: x - 2, y: 200 - i * 8, width: 4, height: 6, fill: '#101112', 'data-c': i > 8 ? '#ff4b3e' : i > 5 ? '#ff9a3d' : '#a6e03a' }, this.svg)));
+      this.levels([456, 474], 200);
       this.lbl(355, 146, 'MIC LEVEL'); this.knob('mic', 355, 167, 11);
       this.round('smartcfx', 355, 262, 9, '#1b1611', 'SMART|CFX'); this.lbl(355, 299, 'PHONES MIX'); this.knob('hpmix', 355, 319, 12);
       this.lbl(355, 350, 'PHONES LEVEL'); this.knob('hplevel', 355, 370, 12); this.round('smartfader', 355, 425, 9, '#1b1611', 'SMART|FADER');
       this.lbl(575, 50, 'MASTER LEVEL'); this.knob('master', 575, 73, 15); this.rect('mcue', 575, 120, 27, 11, 'CUE', { stroke: '#ff9a3d' });
       this.lbl(575, 171, 'BEAT FX', 'lb b'); this.lbl(575, 202, '1    2   1&2');
-      const sw = this.part('fxch', 'btn'); el('rect', { x: 557, y: 208, width: 36, height: 14, fill: '#0e0f10', stroke: '#6d6e70' }, sw); const c = el('rect', { x: 558, y: 209, width: 12, height: 12, fill: '#6b6c6e', class: 'face' }, sw); sw._r = [554, 205, 42, 20]; sw._set = v => c.setAttribute('x', 558 + v * 11); this.press(sw, 'fxch');
+      this.chswitch(575, 215);
       this.lbl(575, 251, 'FX SELECT'); this.rect('fxsel', 575, 263, 28, 13, '▼', { tc: '#ddd' }); this.lbl(575, 299, 'BEAT'); this.rect('beatL', 560, 311, 20, 12, '◄', { tc: '#ddd' }); this.rect('beatR', 590, 311, 20, 12, '►', { tc: '#ddd' });
       this.lbl(575, 348, 'LEVEL/DEPTH'); this.knob('depth', 575, 371, 15); this.lbl(575, 405, 'ON/OFF'); this.round('fxon', 575, 426, 12, '#8a5626');
       const g = this.part('xf', 'fader'); el('rect', { x: 415, y: 460, width: 100, height: 42, fill: 'transparent' }, g); el('rect', { x: 424, y: 478, width: 82, height: 5, rx: 2, fill: '#0c0c0d' }, g); el('path', { d: 'M426 462V500M504 462V500', stroke: '#8b8c8e', 'stroke-width': 1.3 }, g);
       const cap = el('g', {}, g); el('rect', { x: -8, y: 461, width: 16, height: 40, rx: 2, fill: 'url(#fCap)', stroke: '#111' }, cap); el('path', { d: 'M0 461V501', stroke: '#fff', 'stroke-width': 1.8 }, cap);
       g._set = v => { this.vals.xf = v; cap.setAttribute('transform', `translate(${465 + v * 36} 0)`); }; this.drag(g, 'xf', () => this.vals.xf, (v0, dx) => clamp(v0 + dx / 36, -1, 1)); g._set(0); g._r = [414, 458, 102, 46];
     }
+    /* the part of the picture with both channels, for the exercise with a copy of the mixer */
+    crop(ids = []) { if (this.board.crop) return this.board.crop; const B = this.board, R = []; for (const q of ['trim', 'hi', 'mid', 'low', 'cfx', 'ch', 'fader']) for (const n of [1, 2]) { const id = q + n; if ((q !== 'trim' || B.rows.trim) || ids.includes(id)) R.push(id); } const box = [...new Set([...R, ...ids])].map(id => this.parts[id]).filter(Boolean).map(g => g._c ? [g._c[0] - g._c[2], g._c[1] - g._c[2] - 8, g._c[0] + g._c[2], g._c[1] + g._c[2]] : [g._r[0], g._r[1], g._r[0] + g._r[2], g._r[1] + g._r[3]]), a = Math.min(...box.map(q => q[0])) - 8, b = Math.max(-14, Math.min(...box.map(q => q[1])) - 6); return [a, b, Math.max(...box.map(q => q[2])) + 8 - a, Math.max(...box.map(q => q[3])) + 6 - b].map(Math.round); }
     scale() { return 941 / this.svg.getBoundingClientRect().width; }
     emit(type, id, v, o) { if (this.opt.on) this.opt.on(type, id, v, o); }
     press(g, id) {
@@ -194,7 +226,7 @@
     }
     jogDrag(g, id, cx, cy) {
       g.addEventListener('pointerdown', e => {
-        e.preventDefault(); this.emit('press', id); const pt = ev => { const r = this.svg.getBoundingClientRect(), k = 941 / r.width; return [(ev.clientX - r.left) * k - 6 - cx, (ev.clientY - r.top) * k - 14 - cy]; };
+        e.preventDefault(); this.emit('press', id); const pt = ev => { const r = this.svg.getBoundingClientRect(), k = this.scale(); return [(ev.clientX - r.left) * k - 6 - cx, (ev.clientY - r.top) * k - 14 - cy]; };
         let a = Math.atan2(...pt(e).reverse());
         const mv = ev => { const b = Math.atan2(...pt(ev).reverse()); let d = b - a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; a = b; this.spin(id, d); if (this.opt.live) this.emit('jog', id, d); };
         const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); this.emit('release', id); };
@@ -230,12 +262,12 @@
     flash(id, ok) { const g = this.parts[id]; if (!g) return; const c = ok ? 'good' : 'bad'; g.classList.add(c); setTimeout(() => g.classList.remove(c), 600); }
     tips(host) {
       const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; host.appendChild(t); let timer;
-      const show = g => { const i = info(g.dataset.id); t.replaceChildren(); const b = document.createElement('b'); b.textContent = i[0]; t.append(b, i[1]); if (i[2]) { const s = document.createElement('span'); s.textContent = 'SHIFT + : ' + i[2]; t.append(s); } t.hidden = false; const r = g.getBoundingClientRect(), h = host.getBoundingClientRect(); const x = clamp(r.left + r.width / 2 - h.left - 140, 0, h.width - 280); t.style.left = x + 'px'; const above = r.top - h.top > 130 || r.height > 200; t.style.top = (r.height > 200 ? r.top - h.top + 20 : above ? r.top - h.top - t.offsetHeight - 10 : r.bottom - h.top + 10) + 'px'; };
+      const show = g => { const i = info(g.dataset.id, this.board); t.replaceChildren(); const b = document.createElement('b'); b.textContent = i[0]; t.append(b, i[1]); if (i[2]) { const s = document.createElement('span'); s.textContent = 'SHIFT + : ' + i[2]; t.append(s); } t.hidden = false; const r = g.getBoundingClientRect(), h = host.getBoundingClientRect(); const x = clamp(r.left + r.width / 2 - h.left - 140, 0, h.width - 280); t.style.left = x + 'px'; const above = r.top - h.top > 130 || r.height > 200; t.style.top = (r.height > 200 ? r.top - h.top + 20 : above ? r.top - h.top - t.offsetHeight - 10 : r.bottom - h.top + 10) + 'px'; };
       this.svg.addEventListener('pointerover', e => { const g = e.target.closest('[data-id]'); clearTimeout(timer); if (!g) { t.hidden = true; return; } timer = setTimeout(() => show(g), this.opt.tipDelay ?? 350); });
       this.svg.addEventListener('pointerleave', () => { clearTimeout(timer); t.hidden = true; }); this.svg.addEventListener('pointerdown', () => { clearTimeout(timer); t.hidden = true; });
     }
   }
   function arc(x, y, r, a0, a1) { const p = a => [x + r * Math.sin(a * Math.PI / 180), y - r * Math.cos(a * Math.PI / 180)]; const [ax, ay] = p(a0), [bx, by] = p(a1); return `M${ax} ${ay}A${r} ${r} 0 1 1 ${bx} ${by}`; }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  window.FLX4 = FLX4; window.FLX4info = info;
+  FLX4.el = el; window.FLX4 = FLX4; window.FLX4info = info;
 })();

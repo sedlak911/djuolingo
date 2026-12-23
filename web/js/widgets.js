@@ -88,16 +88,23 @@
   function ear(host, o) {
     host.classList.add('ear'); let nodes = [], dead = false, ans = null, okn = 0, off = 0, busy = false; const NEED = 4;
     const sc = h('p', 'ear-s', `0 ze ${NEED}`), play = h('button', 'btn pri huge', 'Pustit ukázku'), row = h('div', 'ear-o'), msg = h('p', 'fb', o.intro); msg.setAttribute('role', 'status');
-    const bs = o.opts.map(([k, t]) => { const b = h('button', 'btn opt', t); b.disabled = true; b.onclick = () => { if (ans == null) return; const g = k === ans; if (g) okn++; sc.textContent = `${Math.min(okn, NEED)} ze ${NEED}`; msg.textContent = (g ? 'Správně. ' : `Ne, správně je: ${o.opts.find(x => x[0] === ans)[1]}. `) + o.why[ans]; msg.className = 'fb ' + (g ? 'good' : 'bad'); ans = null; bs.forEach(x => x.disabled = true); play.textContent = okn >= NEED ? 'Ještě jednu' : 'Další ukázka'; if (okn === NEED && o.done) o.done(); }; row.append(b); return b; }); host.append(sc, play, row, msg);
-    const stop = () => { nodes.forEach(n => { try { n.stop(); } catch (e) {} n.disconnect(); }); nodes = []; };
+    const bs = o.opts.map(([k, t]) => { const b = h('button', 'btn opt', t); b.disabled = true; b.onclick = () => { if (ans == null) return; const g = k === ans; if (g) okn++; sc.textContent = `${Math.min(okn, NEED)} ze ${NEED}`; msg.textContent = (g ? 'Správně. ' : `Ne, správně je: ${o.opts.find(x => x[0] === ans)[1]}. `) + o.why[ans]; msg.className = 'fb ' + (g ? 'good' : 'bad'); ans = null; bs.forEach(x => x.disabled = true); play.textContent = okn >= NEED ? 'Ještě jednu' : 'Další ukázka'; if (okn === NEED && o.done) o.done(); }; row.append(b); return b; }); const who = o.solo && sides(solo); if (who) host.append(who.el); host.append(sc, play, row, msg);
+    async function solo(i) { if (busy) return; busy = true; stop(); const ac = U.audio(); ac.resume(); const d = await U.load(t => msg.textContent = t); busy = false; if (dead) return; msg.textContent = ans == null ? o.intro : o.ask; msg.className = 'fb'; nodes = o.solo(ac, d, i); who.on(i, nodes[0]); }
+    const stop = () => { if (who) who.on(-1); nodes.forEach(n => { try { n.stop(); } catch (e) {} n.disconnect(); }); nodes = []; };
     play.onclick = async () => { if (busy) return; busy = true; stop(); const ac = U.audio(); ac.resume(); const d = await U.load(t => msg.textContent = t); busy = false; if (dead) return; if (ans == null) { ans = o.opts[Math.floor(Math.random() * o.opts.length)][0]; off = o.make ? o.make(ans) : 0; } nodes = o.start(ac, d, ans, off); bs.forEach(x => x.disabled = false); play.textContent = 'Pustit znovu'; msg.textContent = o.ask; msg.className = 'fb'; };
     return () => { dead = true; stop(); };
   }
   const srcAt = (ac, buf, at, len, t, dest, g = .6) => { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = buf; v.gain.value = g; s.connect(v); v.connect(dest); s.start(t, at, len); return s; };
+  /* which track is which: A on the left, B on the right, a click plays it alone. The one we ask about has a frame. */
+  function sides(play) {
+    const el = h('div', 'sides'), bs = [['A', 'v levém uchu', 'Pustit jen A'], ['B', 'v pravém uchu', 'Pustit jen B']].map(([l, w, t], i) => { const b = h('button', 'side ' + 'ab'[i]); b.dataset.side = l; b.append(h('b', '', l), h('span', '', w), h('i', '', t)); b.onclick = () => play(i); el.append(b); return b; });
+    return { el, on(i, node) { bs.forEach((b, k) => b.classList.toggle('on', k === i)); if (node) node.addEventListener('ended', () => bs[i].classList.remove('on')); } };
+  }
   const EAR = {};
   EAR.eq = { intro: 'Nejdřív uslyšíš 2 takty celé, potom 4 takty s jedním staženým knoflíkem.', ask: 'Co po dvou taktech zmizelo?', opts: [['low', 'LOW'], ['mid', 'MID'], ['hi', 'HI']], why: { low: 'Zmizel kick a basa.', mid: 'Zmizelo tělo snare a melodie.', hi: 'Zmizely činely, zvuk se zatlumil.' },
     start(ac, d, a) { const f = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), t = ac.currentTime + .05; [f, f2].forEach(x => { x.type = { low: 'lowshelf', mid: 'peaking', hi: 'highshelf' }[a]; x.frequency.value = { low: 180, mid: 1000, hi: 3500 }[a]; x.Q.value = .5; x.gain.setValueAtTime(0, t); x.gain.setValueAtTime(-22, t + 2 * U.BAR); }); f.connect(f2); f2.connect(ac.vol); return [srcAt(ac, d[Math.random() < .5 ? 'A' : 'B'].buf, U.bars(33), 6 * U.BAR, t, f)]; } };
   EAR.drift = { intro: 'Soustřeď se na snare. Jeden úder, nebo dva těsně za sebou?', ask: 'Jak je na tom B (vpravo)?', opts: [['ahead', 'B je napřed'], ['ok', 'Sedí'], ['behind', 'B je pozadu']], why: { ahead: 'Snare vpravo přišla dřív. Přibrzdi ho jogem.', ok: 'Obě snare splynuly v jednu.', behind: 'Snare vpravo přišla později. Popožeň ho jogem.' }, make: a => a === 'ok' ? 0 : (a === 'ahead' ? 1 : -1) * (.05 + Math.random() * .035),
+    solo(ac, d, i) { const n = ac.createStereoPanner(); n.pan.value = i ? .9 : -.9; n.connect(ac.vol); return [srcAt(ac, d['AB'[i]].buf, U.bars(33), 4 * U.BAR, ac.currentTime + .05, n)]; },
     start(ac, d, a, off) { const t = ac.currentTime + .05, mk = p => { const n = ac.createStereoPanner(), l = ac.createBiquadFilter(); l.type = 'highpass'; l.frequency.value = 160; n.pan.value = p; l.connect(n); n.connect(ac.vol); return l; }; return [srcAt(ac, d.A.buf, U.bars(33), 6 * U.BAR, t, mk(-.9)), srcAt(ac, d.B.buf, U.bars(33) + off, 6 * U.BAR, t, mk(.9))]; } };
   const eqquiz = (host, opt) => ear(host, { ...EAR.eq, ...opt }), drift = (host, opt) => ear(host, { ...EAR.drift, ...opt });
 
@@ -113,5 +120,5 @@
       if (set.length === 6) { const pk = set.findIndex(t => t[2] === Math.max(...set.map(x => x[2]))); const win = good >= 4; msg.textContent = `${good} z 5 transitionů sedí. ` + (win ? (pk < 2 ? 'Jen vrchol přišel hned na začátku, zkus ho posunout dál.' : 'Tohle bych si poslechl.') : 'Vrať pár tracků a zkus jinou cestu.'); msg.className = 'fb ' + (win ? 'good' : 'bad'); if (win && opt.done) opt.done(); } }
     draw(); return () => {};
   }
-  window.W = { EAR, wheel, phrase, find, plan, eqquiz, drift, setb, relation, h };
+  window.W = { EAR, sides, wheel, phrase, find, plan, eqquiz, drift, setb, relation, h };
 })();

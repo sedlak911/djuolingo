@@ -80,7 +80,7 @@ window.EXTRA = c => {
 
     /* set the mixer like the picture */
     copy(e) {
-      const row = h('div', 'copy'), pic = h('div', 'copy-p'); row.append(pic); body.append(row); const p = new window.FLX4(pic, { tipDelay: 1e9 }); p.svg.setAttribute('viewBox', '356 -8 226 470'); p.svg.setAttribute('aria-hidden', 'true'); const all = { fader1: 1, fader2: 1, ...e.start, ...e.goal }; for (const k in all) p.set(k, all[k]); p.svg.style.pointerEvents = 'none';
+      const row = h('div', 'copy'), pic = h('div', 'copy-p'); row.append(pic); body.append(row); const p = new window.FLX4(pic, { tipDelay: 1e9 }); const [cx, cy, cw, ch] = p.crop(Object.keys(e.goal || {})); p.svg.setAttribute('viewBox', [cx, cy, cw, ch].join(' ')); if (p.board.draw) { p.svg.style.aspectRatio = `${cw}/${ch}`; pic.style.setProperty('--cr', (cw / ch * .96).toFixed(3)); if (cw / ch > .75) pic.style.setProperty('--cw', '36%'); } p.svg.setAttribute('aria-hidden', 'true'); const all = { fader1: 1, fader2: 1, ...e.start, ...e.goal }; for (const k in all) p.set(k, all[k]); p.svg.style.pointerEvents = 'none';
       c.T.set({ ...e, blind: true, host: row, q: '' });
     },
 

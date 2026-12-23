@@ -23,7 +23,7 @@
 - další cvičné tracky, volitelné balíčky k přidání
 - export do rekordboxu (XML s hot cues, gridem a BPM)
 - Freestyle na dlouhé sessions: návrhy dalších tracků, výměna návrhu, nahrávání setu
-- jiné pulty: devět nejpoužívanějších zkušebně, ostatní se appka naučí; na obrázku zůstává FLX4
+- jiné pulty: dvanáct nejpoužívanějších zkušebně (i DDJ-GRV6, FLX2 a FLX10), každý má svůj nákres; ostatní se appka naučí
 - nápověda, jak appku ovládat jen pultem
 - angličtina jako výchozí jazyk
 - changelog v appce

@@ -1,5 +1,5 @@
 /* Connection to a real controller over Web MIDI (Chrome, Edge). The FLX4 is described here, others are in controllers.js, or the user teaches them to the app (learn.js).
-   The screen always shows the FLX4 and messages from another controller are translated to its controls.
+   Messages from another controller are translated to the control ids of the FLX4; boards.js draws the controller that is connected.
    The message numbers follow the publicly documented MIDI interface of the FLX4. */
 (function () {
   'use strict';
@@ -22,11 +22,12 @@
 
   const knob = o => { if (sh.L || sh.R || (o && o.shift)) emit('help'); else return true; };
   const turn = (dir, shifted) => { if (shifted || sh.L || sh.R) { emit('nav', 'browse', dir); return; } emit('turn', 'browse', dir); emit('press', 'browse', null, { turn: true }); emit('release', 'browse'); };
-  /* another controller: map = { press, shift, abs, pads, jog, touch, turn, led }, keys are "status:number" in hex */
+  /* another controller: map = { press, shift, abs, pads, jog, touch, turn, led, fxch, four }, keys are "status:number" in hex; four = it has decks 3 and 4, which the app does not use */
   const hex = v => v.toString(16).toUpperCase().padStart(2, '0'), rel = (m, x) => (m === 'center64' ? x - 64 : x < 64 ? x : x - 128);
   function other(map, d) {
     const st = d[0] & 0xF0, x = d[2]; if (st === 0x90 || st === 0x80) {
       const on = st === 0x90 && x > 0, k = `${hex(0x90 | d[0] & 0x0F)}:${hex(d[1])}`, t = on ? 'press' : 'release'; if (map.touch && map.touch[k]) { emit('touch', map.touch[k] + '.jog', on); return; }
+      if (map.fxch && k in map.fxch) { if (on) emit('switch', 'fxch', map.fxch[k]); return; } if (map.four && on && (d[0] & 0x0F) > 1 && (d[0] & 0x0F) < 4 && (d[1] === 0x0B || d[1] === 0x0C || d[1] === 0x58)) { emit('deck34'); return; }
       for (const [s, base, S, bank, shifted] of map.pads || []) if (s === k.slice(0, 2) && d[1] >= base && d[1] < base + 8) { emit(t, `${S}.pad${d[1] - base + 1}`, null, { shift: !!shifted || sh[S], bank }); return; }
       const id = map.press[k], sid = !id && map.shift && map.shift[k]; if (id || sid) { const i = id || sid, m = /^([LR])\.shift$/.exec(i); if (m) { sh[m[1]] = on; emit(t, i, null, { held: true }); return; } if (i === 'browse' && on && !knob({ shift: !!sid })) return; emit(t, i, null, { shift: !!sid || /^[LR]/.test(i) && sh[i[0]], bank: 0 }); return; }
       return;

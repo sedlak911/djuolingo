@@ -9,7 +9,7 @@ ENGLISH (česky níž)
 
 With the FLX4 connected you don't need a mouse: LOAD 2 = continue, LOAD 1 = again,
 the rotary knob in the middle = pick a lesson, SHIFT + press the knob = help.
-Another controller? Nine more work as an experiment, the app can learn the rest
+Another controller? Twelve more work as an experiment, the app can learn the rest
 (My controller).
 
 No internet needed. Your progress is saved in the browser.
@@ -35,7 +35,7 @@ Appka se otevře anglicky. Češtinu zapneš v menu vlevo: Settings > Language >
 
 S připojeným pultem nepotřebuješ myš: LOAD 2 = pokračovat, LOAD 1 = znovu,
 otočný knoflík uprostřed = výběr lekce, SHIFT + stisk knoflíku = nápověda.
-Máš jiný pult? Devět dalších funguje zkušebně, ostatní se appka naučí (Můj pult).
+Máš jiný pult? Dvanáct dalších funguje zkušebně, třeba DDJ-GRV6, ostatní se appka naučí (Můj pult).
 
 Internet není potřeba. Postup se ukládá v prohlížeči.
 Nová verze: otevři ji ve stejném prohlížeči a postup tam bude.

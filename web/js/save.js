@@ -9,7 +9,7 @@
 
   X.pack = async withSongs => {
     await SO.ready; const songs = withSongs ? SO.list : [];
-    const head = { app: 'DJUOLINGO', v: VER, saved: new Date().toISOString(), progress: S, deck: SO.deck, sub: SO.sub, use: SO.use, vol: U.volume(), flip: MI.flip, notes: window.NOTES.get(), set: opt, songs: songs.map(s => ({ ...Object.fromEntries(F.map(k => [k, s[k]])), wave: [...s.wave], size: s.blob.size, type: s.blob.type })) };
+    const head = { app: 'DJUOLINGO', v: VER, saved: new Date().toISOString(), progress: S, deck: SO.deck, sub: SO.sub, use: SO.use, vol: U.volume(), flip: MI.flip, board: window.BOARD.pick || window.BOARD.seen, notes: window.NOTES.get(), set: opt, songs: songs.map(s => ({ ...Object.fromEntries(F.map(k => [k, s[k]])), wave: [...s.wave], size: s.blob.size, type: s.blob.type })) };
     const j = new TextEncoder().encode(JSON.stringify(head)), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, j.length); return new Blob([MAGIC, n, j, ...songs.map(s => s.blob)]);
   };
 
@@ -39,7 +39,7 @@
       const o = Object.fromEntries(F.map(k => [k, s[k]])); o.name = String(s.name).slice(0, 200); o.t0 = num(s.t0); o.intro = Math.max(0, Math.min(Math.round(num(s.intro)), Math.max(0, s.drop - 8))); o.key = /^(1[0-2]|[1-9])[AB]$/.test(s.key) ? s.key : ''; o.rb = s.rb === true; o.file = typeof s.file === 'string' ? s.file.slice(0, 240) : undefined; o.off = Math.max(-.1, Math.min(.1, num(s.off))); o.hot = Object.fromEntries(Object.entries(obj(s.hot)).filter(([k, v]) => /^[0-7]$/.test(k) && num(v, -1) >= 0)); if (!Object.keys(o.hot).length) delete o.hot; o.wave = Uint8Array.from(s.wave); o.blob = new Blob([await file.slice(s.at, s.at + s.size).arrayBuffer()], { type: String(s.type || '') }); SO.list.push(o); await SO.save(o); map[s.id] = s.id; n++;
     }
     if (!SO.deck.some(Boolean) && Array.isArray(d.deck)) SO.setDeck([0, 1].map(i => { const c = d.deck[i]; return typeof c !== 'string' ? null : c.startsWith('c:') ? (window.Synth.TRACKS[c.slice(2)] ? c : null) : map[c] || null; }));
-    if (fresh('dj-vol') && typeof d.vol === 'number') U.volume(num(d.vol, 35)); if (fresh('flx4-tempo') && d.flip === true) MI.setFlip(true); if (fresh(KEY) && d.set) ['sfx', 'taps', 'calm'].forEach(k => { if (typeof d.set[k] === 'boolean') window.SET.set(k, d.set[k]); }); if (n) try { navigator.storage.persist(); } catch (e) {}
+    if (fresh('dj-vol') && typeof d.vol === 'number') U.volume(num(d.vol, 35)); if (fresh('flx4-tempo') && d.flip === true) MI.setFlip(true); if (fresh('dj-board') && typeof d.board === 'string') window.BOARD.set(d.board); if (fresh(KEY) && d.set) ['sfx', 'taps', 'calm'].forEach(k => { if (typeof d.set[k] === 'boolean') window.SET.set(k, d.set[k]); }); if (n) try { navigator.storage.persist(); } catch (e) {}
     for (const c in obj(d.sub)) if (window.Synth.TRACKS[c.slice(2)] && map[d.sub[c]] && !SO.sub[c]) SO.setSub(c, map[d.sub[c]]); for (const r in obj(d.use)) if (window.CONTENT.rec(r) && Array.isArray(d.use[r]) && !SO.use[r]) [0, 1].forEach(i => { const id = map[d.use[r][i]]; if (id) SO.setUse(r, i, id); });
     return { lessons: Object.keys(GM.stars).length, plus, songs: n, kept: SO.persistent };
   };
