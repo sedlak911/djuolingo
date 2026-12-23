@@ -3,6 +3,7 @@
   'use strict';
   const { h } = window.W, A = window.APP;
   const LOG = [
+    ['1.7.2', 'Tvůj pult na obrazovce', ['Nové pulty zkušebně: DDJ-GRV6, DDJ-FLX2 a DDJ-FLX10', 'Na obrázku je tvůj pult, ne vždycky FLX4. Vybereš ho na stránce Můj pult', 'Mixování ušima: track A i B si pustíš zvlášť, ať víš, který je který', 'První kliknutí se zvukem se už neseká', 'Trénink: pravý sloupec se vejde do okna']],
     ['1.7.1', 'Bez čekání', ['Songy a cvičné tracky jsou připravené rychleji a appka při tom nezamrzne', 'Moje songy: vlna cvičného tracku je vidět hned', 'Když hrají tvoje songy, cvičné tracky se vůbec nechystají']],
     ['1.7', 'Můj klub', ['Můj klub: lenochod a pět dalších zvířátek, která přibývají s hodností', 'Žetony za úkoly a úspěchy, za ně oblečení a vybavení klubu', 'Tři úkoly na každý den a 30 úspěchů', 'Co ti nešlo, vrátí se zítra. Co ti šlo, až za čas', 'Nedokončená lekce pokračuje, kde skončila', 'Zvuky tlačítek, odpovědí a odměn', 'Moje songy: cvičné tracky nahradíš vlastními jedním tlačítkem', 'Cvičné tracky mají anglické názvy', 'Připomínka tréninku do kalendáře']],
     ['1.6.2', 'Na webu', ['DJUOLINGO běží i na webu, bez stahování', 'Feedback jde poslat jako issue na GitHub']],

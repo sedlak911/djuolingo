@@ -26,12 +26,12 @@
 | autor | v anglické verzi zůstala čeština (šedý text ve Feedbacku, návod k exportu) | 1.6.1: doplněno, test čte zdrojáky i obrazovku |
 | autor | web a Feedback jako odkaz na nový issue | 1.6.2 |
 | autor | odměny, úspěchy, upgrady, zvuky tlačítek a věci, které přivedou hráče zpátky; další animovaná zvířátka | 1.7 |
-| autor | první kliknutí se zvukem seká, některá kliknutí zní useknutě | opraveno po 1.7.1 |
-| autor | Trénink: pravý sloupec nejde scrollovat, připojení pultu je schované dole | opraveno po 1.7.1 |
-| autor | Feedback: stačí Zavřít, Na GitHub a Vymazat | opraveno po 1.7.1 |
-| autor | bílý rámeček po kliknutí na lenochoda | opraveno po 1.7.1 |
-| autor | podpora DDJ-GRV6 i s nákresem, nákresy dalších pultů | po 1.7.1: GRV6, FLX2, FLX10 a nákresy všech dvanácti pultů, naostro nevyzkoušené |
-| autor | Mixování ušima: není poznat, co je track B | po 1.7.1: A a B mají barvu, stranu a jdou pustit zvlášť |
+| autor | první kliknutí se zvukem seká, některá kliknutí zní useknutě | 1.7.2 |
+| autor | Trénink: pravý sloupec nejde scrollovat, připojení pultu je schované dole | 1.7.2 |
+| autor | Feedback: stačí Zavřít, Na GitHub a Vymazat | 1.7.2 |
+| autor | bílý rámeček po kliknutí na lenochoda | 1.7.2 |
+| autor | podpora DDJ-GRV6 i s nákresem, nákresy dalších pultů | 1.7.2: GRV6, FLX2, FLX10 a nákresy všech dvanácti pultů, naostro nevyzkoušené |
+| autor | Mixování ušima: není poznat, co je track B | 1.7.2: A a B mají barvu, stranu a jdou pustit zvlášť |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky

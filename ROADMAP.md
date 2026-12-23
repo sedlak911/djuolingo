@@ -23,7 +23,7 @@
 - další cvičné tracky, volitelné balíčky k přidání
 - export do rekordboxu (XML s hot cues, gridem a BPM)
 - Freestyle na dlouhé sessions: návrhy dalších tracků, výměna návrhu, nahrávání setu
-- jiné pulty: dvanáct nejpoužívanějších zkušebně (i DDJ-GRV6, FLX2 a FLX10), každý má svůj nákres; ostatní se appka naučí
+- jiné pulty: devět nejpoužívanějších zkušebně, ostatní se appka naučí; na obrázku zůstává FLX4 (vlastní nákresy od 1.7.2)
 - nápověda, jak appku ovládat jen pultem
 - angličtina jako výchozí jazyk
 - changelog v appce
@@ -51,6 +51,12 @@
 - cvičné tracky se skládají mimo stránku, takže nezamrzne, a dvojice je hotová asi za 2 s místo 4
 - Moje songy: waveformy cvičných tracků jsou hotové předem (`web/js/waves.js`)
 - když hrají vlastní songy, cvičné tracky se neskládají v simulátoru ani v ukázkách
+
+## 1.7.2 (hotovo): tvůj pult na obrazovce
+- DDJ-GRV6, FLX2 a FLX10 zkušebně, celkem dvanáct dalších pultů
+- každý pult má svůj nákres, vybere se podle připojeného nebo ručně (`web/js/boards.js`)
+- Mixování ušima: tracky A a B mají barvu a stranu a jdou pustit zvlášť
+- zvuk se při prvním kliknutí neseká, Trénink se vejde do okna, Feedback má jen tři tlačítka
 
 ## 1.8 (plán): na web a každý den
 - webová verze (běží od 1.6.2): jde nainstalovat a běží offline; ZIP a spouštění z disku zůstávají
