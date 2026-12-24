@@ -12,6 +12,8 @@ the rotary knob in the middle = pick a lesson, SHIFT + press the knob = help.
 Another controller? Twelve more work as an experiment, the app can learn the rest
 (My controller).
 
+No controller? Use the keyboard, the ? key shows the shortcuts.
+
 No internet needed. Your progress is saved in the browser.
 New version: open it in the same browser and your progress is there.
 Another browser or computer: Settings in the menu on the left, Move progress.
@@ -36,6 +38,8 @@ Appka se otevře anglicky. Češtinu zapneš v menu vlevo: Settings > Language >
 S připojeným pultem nepotřebuješ myš: LOAD 2 = pokračovat, LOAD 1 = znovu,
 otočný knoflík uprostřed = výběr lekce, SHIFT + stisk knoflíku = nápověda.
 Máš jiný pult? Dvanáct dalších funguje zkušebně, třeba DDJ-GRV6, ostatní se appka naučí (Můj pult).
+
+Nemáš pult? Stačí klávesnice, zkratky ukáže klávesa ?.
 
 Internet není potřeba. Postup se ukládá v prohlížeči.
 Nová verze: otevři ji ve stejném prohlížeči a postup tam bude.

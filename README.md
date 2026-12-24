@@ -18,18 +18,18 @@ Interaktivní trénink mixování drum and bass na DDJ-FLX4. Běží v Chromu ne
 | `web/js/midi.js` | propojení s pultem přes Web MIDI, cizí pult překládá na ovladače FLX4 |
 | `web/js/controllers.js`, `learn.js` | čísla MIDI dvanácti dalších pultů a učení neznámého pultu |
 | `web/js/boards.js` | nákresy těch dvanácti pultů a výběr, který je na obrazovce |
-| `web/js/helper.js` | nápověda, jak appku ovládat jen pultem |
+| `web/js/helper.js` | nápověda, jak appku ovládat bez myši: pult a klávesnice |
 | `web/js/sim.js`, `flx4.js` | simulátor a kreslení pultu, samotný FLX4 je ve `flx4.js` |
 | `web/js/moment.js` | obrázek, co v danou chvíli dělá která ruka |
 | `web/js/demo.js` | ukázky transitionů se zvukem |
 | `web/js/free.js` | Freestyle, průvodce, návrhy tracků a nahrávání |
-| `web/js/marks.js` | průvodce značkami u vlastních songů |
+| `web/js/marks.js` | průvodce značkami u vlastních songů, lupa s dobami kolem značky |
 | `web/js/rekordbox.js` | import a export kolekce rekordboxu (XML) |
 | `web/js/i18n.js`, `en.js` | angličtina: slovník a překlad při vložení do stránky |
 | `web/js/notes.js` | Feedback: poznámky pro zpětnou vazbu |
 | `web/js/save.js` | přenos postupu a songů souborem `.djuo` |
-| `web/js/hands.js` | ovládání bez myši (LOAD 1, LOAD 2, otočný knoflík) |
-| `web/js/songs.js` | rozbor vlastních songů, výběr cvičných tracků |
+| `web/js/hands.js` | ovládání bez myši (LOAD 1, LOAD 2, otočný knoflík) a klávesové zkratky |
+| `web/js/songs.js` | rozbor vlastních songů (BPM, key, části), výběr cvičných tracků |
 | `web/js/synth.js`, `tracks2.js` | dvanáct cvičných tracků složených kódem |
 | `web/js/waves.js` | hotové waveformy cvičných tracků, vyrábí je `tools/waves.js` |
 | `web/js/rewards.js`, `club.js` | úkoly, úspěchy, hodnosti, žetony, opakování po dnech; Můj klub |

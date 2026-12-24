@@ -2,7 +2,7 @@
 window.L=[];addEventListener('error',e=>L.push('JSERR '+e.message+' '+e.lineno+' '+(e.filename||'').split('/').pop()));addEventListener('unhandledrejection',e=>L.push('REJ '+(e.reason&&e.reason.stack||e.reason)));
 {const ob=Sim.prototype.boot;Sim.prototype.boot=function(){window.sm=this;return ob.call(this)}}
 const w=ms=>new Promise(r=>setTimeout(r,ms)),$=q=>document.querySelector(q),MIDI=(...a)=>FLXMIDI.handle(a);
-const until=async(f,t=60000,n='')=>{const s=performance.now();while(!f()){if(performance.now()-s>t)throw 'TIMEOUT '+n+f+' @ '+($('.mis')||$('.ses-b')||document.body).innerText.replace(/\n/g,' / ').slice(0,200);await w(4)}};
+const until=async(f,t=60000,n='')=>{const s=performance.now();while(!f()){if(performance.now()-s>t)throw 'TIMEOUT '+n+f+' '+[FLXMIDI.state,FLXMIDI.last,'view '+(FLXMIDI.view?FLXMIDI.view.svg.isConnected:'none')]+' @ '+($('.mis')||$('.ses-b')||document.body).innerText.replace(/\n/g,' / ').slice(0,200);await w(4)}};
 const N={play:11,cue:12,sync:0x58,in:16,out:17,beat4:0x4d,callL:0x51,callR:0x53,mode1:0x1b,mode2:0x1e,mode3:0x20,mode4:0x22},NS={cue:0x48,play:0x0e},C={tempo:0,trim:4,hi:7,mid:11,low:15,fader:19},Z={L:0,R:0},MD={L:0,R:0};
 function P(id){const [s,k]=id.split('.');const c=s==='R'?1:0;if(k){if(k==='shift'){Z[s]=1;MIDI(0x90+c,0x3f,127);return}if(k==='jog'){for(let i=0;i<6;i++)MIDI(0xB0+c,0x21,70);return}if(k==='tempo'){V(id,.6);return}
  if(k.startsWith('mode'))MD[s]={1:0,3:2}[k[4]]||1;const pad=k.match(/pad(\d)/);const [st,n]=pad?[(c?0x99:0x97)+Z[s],MD[s]*16+ +pad[1]-1]:[0x90+c,(Z[s]&&NS[k])||N[k]];MIDI(st,n,127);MIDI(st,n,0);if(Z[s]){Z[s]=0;MIDI(0x90+c,0x3f,0)}return}

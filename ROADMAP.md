@@ -67,6 +67,13 @@
 - rozložení pro nízké okno (MacBook Air 13"), hlídá ho test `laptop`
 - Camelot wheel: vybrané pole zůstane žluté i pod myší
 
+## 1.7.5 (hotovo): tvoje songy v lekcích
+- vlastní songy hrají i v malých cvičeních a cvičný track nahradí i song s krátkým outrem
+- key se odhaduje ze zvuku (ověřeno jen na cvičných trackách), u songu i dvojice je vidět, jestli sedí BPM a key
+- kontrola značek má lupu s dobami a odpočtem do dropu; Moje songy radí, které songy se k sobě hodí
+- bez pultu jde všechno z klávesnice, zkratky ukáže klávesa ?
+- lekce Potmě: hudba hraje dál, zhasne jen počítadlo
+
 ## DJUOLINGO mini (jen na webu, `site/mini/`)
 - freestyle bez lekcí: telefon, tablet, na notebooku klávesnice
 - tempo i doby se srovnají samy, jogy nejsou potřeba

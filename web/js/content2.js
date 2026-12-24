@@ -81,7 +81,7 @@
 
   /* When the player's own song fits a mission: [bars before the anchor, bars after it, minimum bars before the drop of B] */
   const FIT = { sync: [0, 32, 1], manual: [0, 32, 1], byear: [0, 32, 1], eqtour: [0, 24, 0], beatjump: [0, 32, 0], blend: [8, 31, 24], dropswap: [22, 16, 16], filtr: [10, 8, 8], double: [22, 28, 16], basy: [4, 32, 8], echo: [7, 8, 8] };
-  for (const id in MISSIONS) MISSIONS[id].fit = (m, i) => { if (id === 'cues') return i || (m.drop >= 24 && m.outro > m.drop + 16); const f = FIT[id]; if (!f) return false; if (i) return m.drop - (m.intro || 0) >= f[2] && m.total - m.drop >= 32; const a = { 33: m.drop, 97: m.drop2, 129: m.outro }[MISSIONS[id].anchor]; return a - f[0] >= 0 && a + f[1] <= m.total; };
+  for (const id in MISSIONS) MISSIONS[id].fit = (m, i) => { if (id === 'cues') return i || (m.drop >= 24 && m.outro > m.drop + 16); const f = FIT[id]; if (!f) return false; if (i) return m.drop - (m.intro || 0) >= f[2] && m.total - m.drop >= 32; const a = { 33: m.drop, 97: m.drop2, 129: m.out ?? m.outro }[MISSIONS[id].anchor]; return a - f[0] >= 0 && a + f[1] <= m.total; };
   /* ---- lessons ---- */
   const add = (phase, list) => list.forEach(l => LESSONS.push({ ...l, phase }));
   add(1, [

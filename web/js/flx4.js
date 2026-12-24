@@ -211,7 +211,16 @@
     emit(type, id, v, o) { if (this.opt.on) this.opt.on(type, id, v, o); }
     press(g, id) {
       g.addEventListener('pointerdown', e => { e.preventDefault(); g.classList.add('down'); this.emit('press', id); const up = () => { g.classList.remove('down'); this.emit('release', id); removeEventListener('pointerup', up); }; addEventListener('pointerup', up); });
-      g.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); this.emit('press', id); this.emit('release', id); } });
+      this.enter(g, () => { this.emit('press', id); this.emit('release', id); });
+    }
+    enter(g, f) { g.addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) f(); }); }
+    /* arrow keys: to the nearest control in that direction, or along the given list */
+    walk([dx, dy], list) {
+      const at = document.activeElement && document.activeElement.closest('[data-id]'), cur = at && this.svg.contains(at) ? at : null, go = g => { if (g) g.focus({ preventScroll: true }); };
+      if (list) { const L = list.filter(id => this.parts[id]), i = cur ? L.indexOf(cur.dataset.id) : -1; go(this.parts[L[i < 0 ? 0 : (i + dx + dy + L.length) % L.length]]); return; }
+      if (!cur) { go(this.parts['L.play']); return; }
+      const mid = g => { const r = g.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(cur); let best, m = 1e9;
+      for (const g of Object.values(this.parts)) { if (g === cur || g.getAttribute('tabindex') !== '0') continue; const p = mid(g), a = (p[0] - x) * dx + (p[1] - y) * dy, b = Math.abs((p[0] - x) * dy) + Math.abs((p[1] - y) * dx); if (a > 3 && a + b * 2.5 < m) { m = a + b * 2.5; best = g; } } go(best);
     }
     drag(g, id, get, calc) {
       g.addEventListener('pointerdown', e => {
@@ -220,11 +229,12 @@
         const up = () => { g.classList.remove('down'); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) this.emit('tap', id); };
         addEventListener('pointermove', mv); addEventListener('pointerup', up);
       });
-      g.addEventListener('dblclick', () => this.emit('reset', id));
+      g.addEventListener('dblclick', () => this.emit('reset', id)); this.enter(g, () => { this.emit('press', id); this.emit('tap', id); });
       g.addEventListener('wheel', e => { if (!this.opt.live) return; e.preventDefault(); const f = id.startsWith('fader'), t = id.endsWith('tempo'); const st = t ? .0083 : .08; const s = e.deltaY > 0 ? (t ? 1 : -1) : (t ? -1 : 1); g._set(clamp(get() + s * st, f ? 0 : -1, 1)); this.emit('value', id, this.vals[id]); }, { passive: false });
       g.addEventListener('keydown', e => { const s = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (!s) return; if (!this.opt.live) return; e.preventDefault(); e.stopPropagation(); const f = id.startsWith('fader'), t = id.endsWith('tempo'); g._set(clamp(get() + s * (t ? -.0083 : .1), f ? 0 : -1, 1)); this.emit('value', id, this.vals[id]); });
     }
     jogDrag(g, id, cx, cy) {
+      this.enter(g, () => { this.emit('press', id); this.emit('release', id); });
       g.addEventListener('pointerdown', e => {
         e.preventDefault(); this.emit('press', id); const pt = ev => { const r = this.svg.getBoundingClientRect(), k = this.scale(); return [(ev.clientX - r.left) * k - 6 - cx, (ev.clientY - r.top) * k - 14 - cy]; };
         let a = Math.atan2(...pt(e).reverse());
@@ -269,5 +279,5 @@
   }
   function arc(x, y, r, a0, a1) { const p = a => [x + r * Math.sin(a * Math.PI / 180), y - r * Math.cos(a * Math.PI / 180)]; const [ax, ay] = p(a0), [bx, by] = p(a1); return `M${ax} ${ay}A${r} ${r} 0 1 1 ${bx} ${by}`; }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  FLX4.el = el; window.FLX4 = FLX4; window.FLX4info = info;
+  FLX4.el = el; FLX4.MIX = [1, 2].flatMap(n => ['trim', 'hi', 'mid', 'low', 'cfx', 'fader'].map(k => k + n)).concat('xf'); window.FLX4 = FLX4; window.FLX4info = info;
 })();

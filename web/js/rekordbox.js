@@ -17,7 +17,7 @@
   RB.find = s => RB.list.find(t => stem(t.f) === stem(s.name + '.x'));
   RB.apply = async s => {
     const t = RB.find(s); if (!t) return false; let off = 0;
-    if (t.key) s.key = t.key;
+    if (t.key) { s.key = t.key; s.kd = false; }
     if (t.g) {
       let bpm = t.g.bpm, d0 = t.g.at - (t.g.b - 1) * 60 / bpm; while (bpm < 120) bpm *= 2; while (bpm > 200) bpm /= 2; const bt = 60 / bpm, bar = bt * 4;
       /* rekordbox and the browser may read an MP3 a few tens of ms apart: the offset is found from the drums */
@@ -41,7 +41,7 @@
       const add = (n, x, name, c, end) => { c = c || (n >= 0 ? [1, 3, 5].map(i => parseInt(COL[n].slice(i, i + 2), 16)) : null); marks.push(`<POSITION_MARK${at({ Name: name || '', Type: end != null ? 4 : 0, Start: sec(x), ...(end != null ? { End: sec(end) } : {}), Num: n, ...(c ? { Red: c[0], Green: c[1], Blue: c[2] } : {}) })}/>`); };
       const hot = {}; for (const k in s.hot || {}) hot[k] = s.hot[k] + t0; for (let n = 0; n < 8; n++) { const o = old.find(c => c.n === n); if (hot[n] != null) { const same = o && Math.abs(o.at - hot[n]) < .03; add(n, same ? o.at : hot[n], same ? o.name : NAMES[n] && Math.abs(hot[n] - t0 - std[n] * B) < .05 ? window.T(NAMES[n]) : '', same ? o.c : null, same ? o.e : null); } else if (std[n] != null && !Object.values(hot).some(x => Math.abs(x - t0 - std[n] * B) < .05)) add(n, t0 + std[n] * B, window.T(NAMES[n])); } old.filter(c => c.n < 0).forEach(c => add(-1, c.at, c.name, c.c, c.e));
       const tempo = t && s.rb && t.T ? t.T.map(q => [q.at, q.bpm, q.b]) : [[t0, s.bpm, 1]], i = p.lastIndexOf('/');
-      out.push(`<TRACK${at({ TrackID: out.length + 1, Name: t && t.title || s.name, ...(t && t.x || {}), ...(!(t && t.x && t.x.Tonality) && s.key ? { Tonality: s.key } : {}), TotalTime: Math.round(s.dur), AverageBpm: s.bpm.toFixed(2), Location: 'file://localhost/' + p.replace(/^\//, '').split('/').map((q, k) => k ? encodeURIComponent(q) : encodeURIComponent(q).replace('%3A', ':')).join('/') })}>\n${tempo.map(([a, b, c]) => `<TEMPO${at({ Inizio: sec(a), Bpm: b.toFixed(2), Metro: '4/4', Battito: c })}/>`).concat(marks).join('\n')}\n</TRACK>`);
+      out.push(`<TRACK${at({ TrackID: out.length + 1, Name: t && t.title || s.name, ...(t && t.x || {}), ...(!(t && t.x && t.x.Tonality) && s.key && !s.kd ? { Tonality: s.key } : {}), TotalTime: Math.round(s.dur), AverageBpm: s.bpm.toFixed(2), Location: 'file://localhost/' + p.replace(/^\//, '').split('/').map((q, k) => k ? encodeURIComponent(q) : encodeURIComponent(q).replace('%3A', ':')).join('/') })}>\n${tempo.map(([a, b, c]) => `<TEMPO${at({ Inizio: sec(a), Bpm: b.toFixed(2), Metro: '4/4', Battito: c })}/>`).concat(marks).join('\n')}\n</TRACK>`);
     });
     return { n: out.length, xml: `<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS Version="1.0.0">\n<PRODUCT${at({ Name: 'DJUOLINGO', Version: window.VERSION, Company: '' })}/>\n<COLLECTION Entries="${out.length}">\n${out.join('\n')}\n</COLLECTION>\n<PLAYLISTS>\n<NODE Type="0" Name="ROOT" Count="1">\n<NODE Name="DJUOLINGO" Type="1" KeyType="0" Entries="${out.length}">\n${out.map((_, i) => `<TRACK Key="${i + 1}"/>`).join('\n')}\n</NODE>\n</NODE>\n</PLAYLISTS>\n</DJ_PLAYLISTS>\n` };
   };

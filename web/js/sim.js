@@ -23,7 +23,7 @@
   }).catch(async () => { await new Promise(r => setTimeout(r, 30)); const [l, r] = S.render(id); return { l, r, wf: analyse(l.map((v, i) => (v + r[i]) / 2)) }; });
   async function build(id) {
     const { l, r, wf } = await compose(id), buf = audio().createBuffer(2, l.length, SR); buf.copyToChannel(l, 0); buf.copyToChannel(r, 1);
-    const t = { ...S.TRACKS[id], buf, wf, len: LEN, sections: S.SECTIONS, m: { drop: 32, drop2: 96, outro: 128, total: 160 }, cues: { 0: 0, 1: bars(17), 2: bars(33), 3: bars(129) } };
+    const t = { ...S.TRACKS[id], buf, wf, len: LEN, sections: S.SECTIONS, m: { drop: 32, drop2: 96, outro: 128, out: 128, total: 160 }, cues: { 0: 0, 1: bars(17), 2: bars(33), 3: bars(129) } };
     made.set(id, t); if (made.size > 3) made.delete(made.keys().next().value); return t;
   }
   async function track(id, onText) {
@@ -32,6 +32,14 @@
   }
   /* need: which deck wants its practice track; the other one plays an own song */
   async function load(onText, need = [true, true]) { const [A, B] = await Promise.all(window.Songs.pair().map((id, i) => need[i] ? track(id, onText) : null)); return { A, B }; }
+
+  /* The pair for the small exercises: own songs when they have the bars from..to, otherwise practice tracks. at(b) says where bar b of a practice track is in this one.
+     sure: only songs with confirmed markers, for exercises that need an exact grid. */
+  async function duo(onText, from, to, sure) {
+    const G = window.Songs, own = []; await G.ready; for (const i of [0, 1]) { if (onText && G.side(i)) onText('Připravuju tvůj song…'); own[i] = await G.get(i); }
+    const move = m => to >= 129 ? m.out - 128 : to >= 97 ? m.drop2 - 96 : to >= 33 ? m.drop - 32 : m.intro, ok = own.map(t => !!t && (!sure || t.ok) && from - 1 + move(t.m) >= 0 && to + move(t.m) <= t.m.total), p = await load(onText, ok.map(x => !x));
+    const [A, B] = own.map((t, i) => { const q = ok[i] ? t : i ? p.B : p.A, d = ok[i] ? move(t.m) : 0; return { ...q, at: b => bars(b + d) }; }); return { A, B };
+  }
 
   class Deck {
     constructor(sim, i) { this.sim = sim; this.i = i; this.p0 = 0; this.t0 = 0; this.playing = false; this.tempo = 0; this.native = 174; this.sync = false; this.bend = 0; this.cue = 0; this.cues = {}; this.mode = 1; this.loop = null; this.range = 6; this.turn = 0; this.push = 0; this.hand = false; this.pre = false; }
@@ -116,7 +124,7 @@
     put(i, track, cues) { const d = this.decks[i]; if (d.playing) d.play(); d.kill(); d.track = track; d.p0 = d.cue = d.tempo = d.turn = 0; d.loop = null; d.native = 174; d.cues = { ...cues }; this.hw.set((i ? 'R' : 'L') + '.tempo', 0); this.log({ k: 'load', d: i }); }
     stdCues(which = [0, 1]) { which.forEach(i => this.decks[i].cues = { ...this.decks[i].track.cues }); }
     /* Missions count in bars of the practice track. Here they are converted to the real song. */
-    real(i, b) { const m = this.decks[i].track.m; return { 1: (i && m.intro || 0) + 1, 17: Math.max(1, m.drop - 15), 33: m.drop + 1, 97: m.drop2 + 1, 129: m.outro + 1, 161: m.total + 1 }[b]; }
+    real(i, b) { const m = this.decks[i].track.m; return { 1: (i && m.intro || 0) + 1, 17: Math.max(1, m.drop - 15), 33: m.drop + 1, 97: m.drop2 + 1, 129: m.out + 1, 161: m.total + 1 }[b]; }
     at(i, b) { const a = i ? null : this.opt.anchor; if (a) return bars(this.real(0, a) + b - a); return bars(this.real(i, b) ?? b); }
     bar(i) { const a = i ? 33 : this.opt.anchor || 1; return this.decks[i].pos() / BAR + 1 - this.real(i, a) + a; }
     fixMaster(i) { const o = this.decks, on = d => d.playing && !d.pre; if (!on(o[this.master])) { const p = o.findIndex(on); if (p >= 0 && p !== this.master) this.setMaster(p); } }
@@ -189,6 +197,8 @@
       const map = { q: 'L.play', p: 'R.play', w: 'L.sync', o: 'R.sync', 1: 'L.pad1', 2: 'L.pad2', 3: 'L.pad3', 4: 'L.pad4', 7: 'R.pad1', 8: 'R.pad2', 9: 'R.pad3', 0: 'R.pad4' };
       const cz = { '+': 1, 'ě': 2, 'š': 3, 'č': 4, 'ý': 7, 'á': 8, 'í': 9, 'é': 0 }; const kk = map[k] != null ? k : cz[k];
       if (e.repeat && k !== ',' && k !== '.') return;
+      /* arrows: left and right pick a control, first of all the one that shines, up and down turn it (flx4.js) */
+      const arw = { arrowleft: -1, arrowright: 1, arrowup: -1, arrowdown: 1 }[k]; if (arw) { const hl = (this.hw._hk || '').split(',').filter(id => this.hw.parts[id]); this.hw.walk([arw, 0], hl.length ? hl : window.FLX4.MIX); e.preventDefault(); return; }
       if (map[kk]) { P(map[kk]); e.preventDefault(); } else if (k === 'x') this.swapBass(); else if (k === ',') this.input('jog', 'R.jog', -.06); else if (k === '.') this.input('jog', 'R.jog', .06);
     }
     /* what stands differently on the real controller than on the screen */
@@ -238,5 +248,5 @@
     }
     destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearInterval(this.bg); removeEventListener('keydown', this.keyH); if (this.decks) this.decks.forEach(d => { d.kill(); d.playing = false; }); if (this.out) setTimeout(() => this.out.disconnect(), 60); this.host.innerHTML = ''; this.host.classList.remove('sim'); }
   }
-  window.Sim = Sim; window.SimU = { volume, analyse, BEAT, BAR, LEN, bars, barTxt, CUE_COL, load, track, audio };
+  window.Sim = Sim; window.SimU = { volume, analyse, BEAT, BAR, LEN, bars, barTxt, CUE_COL, load, duo, track, audio };
 })();

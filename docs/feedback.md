@@ -40,7 +40,14 @@
 | autor | mini: pod otazníkem návod, jak ho dát na plochu iPhonu, a zap/vyp režim, který říká, co dělat | průvodce a Přidat na plochu v nápovědě |
 | autor | mini: po připojení pultu k telefonu jen křivky, pult se pozná sám a hraje se na něm; Kevin má jen pevné PC a na party by djoval z telefonu | pult v mini, Android i iPhone (přes MIDIWeb) |
 | autor | návod, jak to nainstalovat, a ať se nainstalovaná aplikace s internetem aktualizuje | návod na webu a v nápovědě, aktualizace sama |
-| autor | lekce Potmě je moc těžká; nechat hrát hudbu a schovat jen počítadlo | hotovo, vyjde v další verzi: ticho až v pozdějších lekcích, po chybách pomůže počítadlo, jde nechat na později |
+| autor | lekce Potmě je moc těžká; nechat hrát hudbu a schovat jen počítadlo | 1.7.5: ticho až v pozdějších lekcích, po chybách pomůže počítadlo, jde nechat na později |
+| autor | v lekcích chybí ovládání z klávesnice, třeba odpovědi A, B, C; stačí, když není připojený pult | 1.7.5: všechna cvičení, mise i Moje songy jdou z klávesnice, zkratky ukáže klávesa ? |
+| autor | při přidávání a nahrazování songů má být vidět, že chci stejné BPM a key; zkratky jako Delete | 1.7.5: u songu i dvojice je napsané, jestli sedí |
+| autor | ať appka BPM a key pozná sama | 1.7.5: key je odhad ze zvuku a jde opravit; ověřený jen na cvičných trackách |
+| autor | při přidávání songu není vidět, kdy přišel drop a jestli vlajka sedí; přiblížení a červené čáry na dobách | 1.7.5: lupa s odpočtem a červenými čarami, vlajka na dropu blikne |
+| bratr autora | nahrál svoje songy, ale v lekcích hrají dál cvičné tracky | 1.7.5: vlastní songy hrají i v poslechu, počítání a „kdo to pohnul“ |
+| bratr autora | A.M.C: Nitro prý nemá v outru 16 taktů, tak nejde nahradit | 1.7.5: stačí 32 taktů od posledního dropu do konce, mix začne o fráze dřív |
+| autor | doporučit songy, kterými jde cvičné tracky nahradit | 1.7.5: Moje songy, „Které songy se hodí?“; délka intra a outra u nich není ověřená |
 
 ## Ověřeno v rekordboxu 7.3.0 (22. 12. 2026, jeden cvičný track)
 - hot cues: názvy, pořadí i časy na tisícinu, barvy skoro stejné; grid a BPM taky

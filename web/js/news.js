@@ -3,6 +3,7 @@
   'use strict';
   const { h } = window.W, A = window.APP;
   const LOG = [
+    ['1.7.5', 'Tvoje songy v lekcích', ['Tvoje songy hrají i v malých cvičeních, stačí i krátké outro', 'Moje songy: key se odhadne sám a appka poradí, co k sobě sedí', 'Kontrola značek má lupu, na dropu blikne vlajka', 'Bez pultu stačí klávesnice, zkratky ukáže klávesa ?', 'Lekce Potmě: hudba hraje dál, zhasne jen počítadlo']],
     ['1.7.4', 'Na menší notebook', ['Na menším notebooku se všechno vejde do okna', 'Camelot wheel: vybrané pole zůstane žluté']],
     ['1.7.3', 'Bez padů', ['Nová lekce Bez padů: CUE, PLAY a jog místo hot cues, když se kolem tebe tancuje', 'Mise: drop swap bez jediného padu', 'Podržené CUE v simulátoru přehrává track, dokud ho nepustíš']],
     ['1.7.2', 'Tvůj pult na obrazovce', ['Nové pulty zkušebně: DDJ-GRV6, DDJ-FLX2 a DDJ-FLX10', 'Na obrázku je tvůj pult, ne vždycky FLX4. Vybereš ho na stránce Můj pult', 'Mixování ušima: track A i B si pustíš zvlášť, ať víš, který je který', 'První kliknutí se zvukem se už neseká', 'Trénink: pravý sloupec se vejde do okna']],

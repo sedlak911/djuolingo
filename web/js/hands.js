@@ -17,6 +17,18 @@
     const n = [...document.querySelectorAll('.path .nb')]; if (!n.length) return; const c = n.findIndex(b => b.dataset.hw), s = c >= 0 ? c : n.findIndex(b => b.parentNode.classList.contains('next')), k = Math.max(0, Math.min(n.length - 1, s + v));
     n.forEach(b => { delete b.dataset.hw; b.parentNode.classList.remove('pick'); }); n[k].dataset.hw = 'browse'; n[k].parentNode.classList.add('pick'); n[k].scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
+  /* The keyboard. A to H are the pads (1 to 8 too, also on a Czech keyboard), Space plays and taps, Enter is LOAD 2.
+     A button with data-key="a 1" is pressed by these keys, data-kbt is the hint next to its text. Lessons and the set builder read the pads themselves. */
+  const CZ = '+ěščřžýá', free = e => !(e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)), find = q => [...document.querySelectorAll(q)].filter(seen).pop();
+  const name = e => { const k = e.key.toLowerCase(), c = CZ.indexOf(k); return k.length !== 1 ? '' : k === ' ' ? 'space' : /[a-h1-8]/.test(k) ? k : c >= 0 ? String(c + 1) : ''; };
+  const K = window.KEYS = {
+    free, pad(e) { const n = name(e), l = 'abcdefgh'.indexOf(n); return n.length !== 1 ? -1 : l >= 0 ? l : n - 1; },
+    own(e) { const n = name(e); return n && find(`[data-key~="${n}"]`); }, hint(b, t) { b.dataset.kbt = t; return b; }, on: e => e.target.closest('button,a,summary,[tabindex="0"]')
+  };
+  addEventListener('keydown', e => {
+    if (e.repeat || e.defaultPrevented || !free(e) || document.querySelector('.hlp') || (K.on(e) && /^(Enter| )$/.test(e.key))) return;
+    const b = e.key === 'Enter' ? find('.sim-load') || (!document.body.classList.contains('focus') && find('.pri[data-hw=load2]')) : K.own(e); if (b) { e.preventDefault(); b.click(); }
+  });
   /* the browser allows sound only after the first click or key, a message from the controller is not enough */
   const tip = h('div', 'hw-tip', 'Klikni jednou kamkoli do okna, jinak prohlížeč nepustí zvuk. Pak už stačí pult.'); tip.setAttribute('role', 'status');
   const up = () => { const on = MI.state === 'on'; document.body.classList.toggle('hw', on); if (on && navigator.userActivation && !navigator.userActivation.hasBeenActive) document.body.append(tip); else tip.remove(); };

@@ -11,7 +11,7 @@
     if (cond(s)) return t < at - early ? { fail: 'Moc brzo. Tahle změna patří na začátek fráze.' } : { ok: okText || 'Přesně na frázi.' }; } });
   const onBar = (i, bar, cond, okText, early, late) => onTime(s => s.bar(i), bar, cond, okText, early, late);
   /* own songs: [bars before the anchor, bars after it, minimum bars before the drop of B]; without it the mission always runs on practice tracks */
-  const fit = (id, f) => { const M = MISSIONS[id]; M.fit = (m, i) => { if (!f) return false; if (i) return m.drop - (m.intro || 0) >= f[2] && m.total - m.drop >= 32; const a = { 33: m.drop, 97: m.drop2, 129: m.outro }[M.anchor]; return a - f[0] >= 0 && a + f[1] <= m.total; }; };
+  const fit = (id, f) => { const M = MISSIONS[id]; M.fit = (m, i) => { if (!f) return false; if (i) return m.drop - (m.intro || 0) >= f[2] && m.total - m.drop >= 32; const a = { 33: m.drop, 97: m.drop2, 129: m.out ?? m.outro }[M.anchor]; return a - f[0] >= 0 && a + f[1] <= m.total; }; };
   Object.assign(C.fn, { swapped, bDrop, onTime, onBar, fit });
 
   /* ---- plans ---- */
